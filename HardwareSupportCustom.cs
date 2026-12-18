@@ -134,7 +134,7 @@ namespace OpenKNXproducer
         {
             txtFileName = Path.ChangeExtension(txtFileName, ".hardware.txt");
             File.Delete(txtFileName);
-            string lOutput = OutputShortCustom();
+            string lOutput = OutputLong();
             if (lOutput != "")
                 File.WriteAllText(txtFileName, lOutput, Encoding.UTF8);
         }

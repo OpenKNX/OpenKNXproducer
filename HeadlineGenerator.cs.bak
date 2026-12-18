@@ -1,0 +1,71 @@
+using SixLabors.Fonts;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
+using SixLabors.ImageSharp.Drawing.Processing;
+using System.IO;
+
+public static class HeadlineGenerator
+{
+    public static void CreateHeadingPng(string text, string outputPath)
+    {
+        const int width = 531;
+        const int height = 20;
+
+        const int leftBarWidth = 6;
+        const int textStartX = 10;
+        const int underlineGap = 5;
+        const int underlineThickness = 1;
+
+        var green = Color.FromRgb(0, 153, 0);
+
+        // Bild erzeugen
+        using var img = new Image<Rgba32>(width, height);
+        img.Mutate(x => x.BackgroundColor(Color.White));
+
+        // Font laden (Fontdatei muss existieren!)
+        var collection = new FontCollection();
+        var family = collection.Add("fonts/segoeui.ttf");
+        var font = family.CreateFont(12, FontStyle.Bold);
+
+        // Text messen
+        var textOptions = new TextOptions(font)
+        {
+            Dpi = 96,
+            Origin = new PointF(textStartX, 0)
+        };
+
+        var textSize = TextMeasurer.Measure(text, textOptions);
+
+        // Baseline berechnen
+        float baselineY = font.FontMetrics.Ascender * font.Size / font.FontMetrics.UnitsPerEm;
+
+        // 1) Linken grünen Balken zeichnen
+        img.Mutate(ctx =>
+        {
+            ctx.Fill(green, new RectangleF(0, 0, leftBarWidth, height));
+        });
+
+        // 2) Text zeichnen
+        img.Mutate(ctx =>
+        {
+            ctx.DrawText(textOptions, text, Color.Black);
+        });
+
+        // 3) Unterstrich rechts
+        float underlineStartX = textStartX + textSize.Width + underlineGap;
+
+        img.Mutate(ctx =>
+        {
+            ctx.Fill(green, new RectangleF(
+                underlineStartX,
+                baselineY,
+                width - underlineStartX,
+                underlineThickness
+            ));
+        });
+
+        // 4) PNG speichern
+        img.Save(outputPath);
+    }
+}

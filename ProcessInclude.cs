@@ -1,16 +1,7 @@
 using System.Xml;
 using System.Text.RegularExpressions;
 using System.Text;
-using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
-using System.Xml.Serialization;
 using System.Globalization;
-using System.Diagnostics;
-using System.Security.Principal;
-using System.Collections.Specialized;
-using System.Runtime.InteropServices;
-using System.Collections;
-using System.Drawing;
 
 namespace OpenKNXproducer
 {
@@ -798,6 +789,7 @@ namespace OpenKNXproducer
             XmlNode lMcVersionNode = iTargetNode.SelectSingleNode("//oknxp:version", nsmgr);
             string lInlineData = "";
             string lVersionMessage = "";
+            string lVersionInfoProducer = "";
             StringBuilder lVersionInformation = new StringBuilder();
             if (lMcVersionNode != null)
             {
@@ -828,6 +820,7 @@ namespace OpenKNXproducer
                 // now we calculate according versioning verification string
                 int lDerivedVersion = lAppVersion - lAppRevision;
                 lInlineData = string.Format("0000{0:X4}{1:X2}00", lCalcAppNumber, lDerivedVersion);
+                lVersionInfoProducer = string.Format("00FA{0:X4}{1:X2}", lCalcAppNumber, lDerivedVersion);
                 lVersionMessage = string.Format("{0}.{1}", (lDerivedVersion >> 4), (lDerivedVersion & 0x0F));
                 // XmlNode lLdCtrlCompareProp = iTargetNode.SelectSingleNode("//LdCtrlCompareProp");
                 // if (lLdCtrlCompareProp != null) {
@@ -1023,6 +1016,7 @@ namespace OpenKNXproducer
                     lValue = lValue.Replace("%OrderNumberEncoded%", lOrderNumberEncoded);
                     lValue = lValue.Replace("%SerialNumberEncoded%", lSerialNumberEncoded);
                     lValue = lValue.Replace("%VersionCheck%", lInlineData);
+                    lValue = lValue.Replace("%VersionInfoProducer%", lVersionInfoProducer);
                     lValue = lValue.Replace("%VersionMessage%", lVersionMessage);
                     // TODO: solve this in a more generic way
                     lValue = lValue.Replace("%MaxKoNumber%", sMaxKoNumber.ToString());

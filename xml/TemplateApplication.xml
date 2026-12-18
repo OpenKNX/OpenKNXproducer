@@ -46,20 +46,54 @@
             <AddressTable MaxEntries="2047" />
             <AssociationTable MaxEntries="2047" />
             <LoadProcedures>
-              <LoadProcedure MergeId="1">
-                  <LdCtrlCompareProp InlineData="%VersionCheck%" ObjIdx="0" PropId="78">
-                      <OnError Cause="CompareMismatch" MessageRef="%AID%_M-1" />
-                  </LdCtrlCompareProp>
-              </LoadProcedure>
-              <LoadProcedure MergeId="2">
-                  <LdCtrlRelSegment LsmIdx="4" Size="%MemorySize%" Mode="1" Fill="0" AppliesTo="full" />
-                  <LdCtrlRelSegment LsmIdx="4" Size="%MemorySize%" Mode="0" Fill="0" AppliesTo="par" />
-              </LoadProcedure>
-              <LoadProcedure MergeId="4">
-                  <LdCtrlWriteRelMem ObjIdx="4" Offset="0" Size="%MemorySize%" Verify="true" AppliesTo="full,par" />
-              </LoadProcedure>
-              <LoadProcedure MergeId="7">
-                  <LdCtrlLoadImageProp ObjIdx="4" PropId="27" />
+              <LoadProcedure>
+                <LdCtrlConnect AppliesTo="all" />
+                <!-- bisher Merge 1 -->
+                <LdCtrlCompareProp InlineData="%VersionCheck%" ObjIdx="0" PropId="78" AppliesTo="full">
+                  <OnError Cause="CompareMismatch" MessageRef="%AID%_M-1" />
+                </LdCtrlCompareProp>
+                <!-- Entladen; LSM 5 darf "nicht vorhanden" melden (wie Master ap1) -->
+                <LdCtrlMapError OriginalError="3221498632" MappedError="0" AppliesTo="full" />
+                <LdCtrlUnload LsmIdx="5" AppliesTo="full" />
+                <LdCtrlMapError OriginalError="3221498632" MappedError="3221498632" AppliesTo="full" />
+                <LdCtrlUnload LsmIdx="4" AppliesTo="full,par" />
+                <LdCtrlUnload LsmIdx="3" AppliesTo="full,grp" />
+                <LdCtrlUnload LsmIdx="2" AppliesTo="full,grp" />
+                <LdCtrlUnload LsmIdx="1" AppliesTo="full,grp" />
+                <!-- Parameter (LSM 4), bisher Merge 2 -->
+                <LdCtrlLoad LsmIdx="4" AppliesTo="full,par" />
+                <LdCtrlRelSegment LsmIdx="4" Size="%MemorySize%" Mode="1" Fill="0" AppliesTo="full" />
+                <LdCtrlRelSegment LsmIdx="4" Size="%MemorySize%" Mode="0" Fill="0" AppliesTo="par" />
+                <!-- Tabellen: 3 = KO-Tabelle, 1 = Adresstabelle, 2 = Zuordnungstabelle -->
+                <LdCtrlLoad LsmIdx="3" AppliesTo="full,grp" />
+                <LdCtrlRelSegment LsmIdx="3" Size="2" Mode="1" Fill="0" AppliesTo="full" />
+                <LdCtrlRelSegment LsmIdx="3" Size="2" Mode="0" Fill="0" AppliesTo="grp" />
+                <LdCtrlLoad LsmIdx="1" AppliesTo="full,grp" />
+                <LdCtrlRelSegment LsmIdx="1" Size="2" Mode="1" Fill="0" AppliesTo="full" />
+                <LdCtrlRelSegment LsmIdx="1" Size="2" Mode="0" Fill="0" AppliesTo="grp" />
+                <LdCtrlLoad LsmIdx="2" AppliesTo="full,grp" />
+                <LdCtrlRelSegment LsmIdx="2" Size="2" Mode="1" Fill="0" AppliesTo="full" />
+                <LdCtrlRelSegment LsmIdx="2" Size="2" Mode="0" Fill="0" AppliesTo="grp" />
+                <!-- Schreiben; bisher Merge 4, dann die Tabellen -->
+                <LdCtrlWriteRelMem ObjIdx="4" Offset="0" Size="%MemorySize%" Verify="true" AppliesTo="full,par" />
+                <LdCtrlWriteRelMem ObjIdx="3" Offset="0" Size="1048576" Verify="true" AppliesTo="full,grp" />
+                <LdCtrlWriteRelMem ObjIdx="2" Offset="0" Size="1048576" Verify="true" AppliesTo="full,grp" />
+                <LdCtrlWriteRelMem ObjIdx="1" Offset="0" Size="1048576" Verify="true" AppliesTo="full,grp" />
+                <!-- Kennung der Applikation: Hersteller(2) + Applikationsnummer(2) + Version(1), in deinem Log 00FAA01164 -->
+                <!-- <LdCtrlWriteProp ObjIdx="4" PropId="13" Verify="true" InlineData="00FAA0116A" AppliesTo="full,par" /> -->
+                <LdCtrlWriteProp ObjIdx="4" PropId="13" Verify="true" InlineData="%VersionInfoProducer%" AppliesTo="full,par" />
+                <LdCtrlLoadCompleted LsmIdx="4" AppliesTo="full,par" />
+                <LdCtrlLoadCompleted LsmIdx="3" AppliesTo="full,grp" />
+                <LdCtrlLoadCompleted LsmIdx="2" AppliesTo="full,grp" />
+                <LdCtrlLoadCompleted LsmIdx="1" AppliesTo="full,grp" />
+                <!-- bisher Merge 7 (im Master bei allen Ladearten) -->
+                <LdCtrlLoadImageProp ObjIdx="1" PropId="27" AppliesTo="all" />
+                <LdCtrlLoadImageProp ObjIdx="2" PropId="27" AppliesTo="all" />
+                <!-- Skip the following to avoid ETS-Bug -->
+                <!-- <LdCtrlLoadImageProp ObjIdx="3" PropId="27" AppliesTo="all" /> -->
+                <LdCtrlLoadImageProp ObjIdx="4" PropId="27" AppliesTo="all" />
+                <LdCtrlRestart AppliesTo="all" />
+                <LdCtrlDisconnect AppliesTo="all" />
               </LoadProcedure>
             </LoadProcedures>
             <Extension />
