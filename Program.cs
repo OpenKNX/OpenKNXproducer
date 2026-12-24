@@ -13,107 +13,10 @@ using System.Numerics;
 namespace OpenKNXproducer
 {
 
-    struct EtsVersion
-    {
-        public EtsVersion(string iSubdir, string iEts)
-        {
-            Subdir = iSubdir;
-            ETS = iEts;
-        }
-
-        public string Subdir { get; private set; }
-        public string ETS { get; private set; }
-    }
     class Program
     {
         public static string WorkingDir = "";
-        private static Dictionary<string, EtsVersion> EtsVersions = new Dictionary<string, EtsVersion>() {
-            {"http://knx.org/xml/project/11", new EtsVersion("4.0.1997.50261", "ETS 4")},
-            {"http://knx.org/xml/project/12", new EtsVersion("5.0.204.12971", "ETS 5")},
-            {"http://knx.org/xml/project/13", new EtsVersion("5.1.84.17602", "ETS 5.5")},
-            {"http://knx.org/xml/project/14", new EtsVersion("5.6.241.33672", "ETS 5.6")},
-            {"http://knx.org/xml/project/20", new EtsVersion("5.7", "ETS 5.7")},
-            {"http://knx.org/xml/project/21", new EtsVersion("6.0", "ETS 6.0")},
-            {"http://knx.org/xml/project/22", new EtsVersion("6.1", "ETS 6.1")},
-            {"http://knx.org/xml/project/23", new EtsVersion("6.2", "ETS 6.2")}
-        };
 
-        //installation path of a valid ETS instance (only ETS5 or ETS6 supported)
-        private static List<string> gPathETS = new List<string> {
-            @"C:\Program Files (x86)\ETS6",
-            @"C:\Program Files (x86)\ETS5",
-            @"C:\Program Files\ETS6",
-            @"C:\Program Files\ETS5",
-            AppDomain.CurrentDomain.BaseDirectory
-        };
-
-        static string FindEtsPath(string lXmlns)
-        {
-            string lResult = "";
-
-            int lProjectVersion = int.Parse(lXmlns.Substring(27));
-
-            if (EtsVersions.ContainsKey(lXmlns))
-            {
-                string lEts = "";
-                string lPath = "";
-
-                if (Environment.Is64BitOperatingSystem)
-                    lPath = @"C:\Program Files (x86)\ETS6";
-                else
-                    lPath = @"C:\Program Files\ETS6";
-                //if we found an ets6, we can generate all versions with it
-                if (Directory.Exists(lPath))
-                {
-                    lResult = lPath;
-                    lEts = "ETS 6.x";
-                }
-
-                //if we found ets6 dlls, we can generate all versions with it
-                if (Directory.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CV", "6.0")))
-                {
-                    lResult = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CV", "6.0");
-                    lEts = "ETS 6 (local)";
-                }
-
-                //else search for an older ETS or CV files
-                if (string.IsNullOrEmpty(lResult))
-                {
-                    string lSubdir = EtsVersions[lXmlns].Subdir;
-                    lEts = EtsVersions[lXmlns].ETS;
-
-                    foreach (string path in gPathETS)
-                    {
-                        if (!Directory.Exists(path)) continue;
-                        if (Directory.Exists(Path.Combine(path, "CV", lSubdir))) //If subdir exists everything ist fine
-                        {
-                            lResult = Path.Combine(path, "CV", lSubdir);
-                            break;
-                        }
-                        else
-                        { //otherwise it might be the file in the root folder
-                            if (!File.Exists(Path.Combine(path, "Knx.Ets.XmlSigning.dll"))) continue;
-                            System.Diagnostics.FileVersionInfo versionInfo = System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(path, "Knx.Ets.XmlSigning.dll"));
-                            string newVersion = versionInfo.FileVersion;
-                            if (lSubdir.Split('.').Length == 2) newVersion = string.Join('.', newVersion.Split('.').Take(2));
-                            // if(newVersion.Split('.').Length != 4) newVersion += ".0";
-
-                            if (lSubdir == newVersion)
-                            {
-                                lResult = path;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(lResult))
-                    Console.WriteLine("Found namespace {1} in xml, using {0} for conversion... (Path: {2})", lEts, lXmlns, lResult);
-            }
-            if (string.IsNullOrEmpty(lResult)) Console.WriteLine("No valid conversion engine available for xmlns {0}", lXmlns);
-
-            return lResult;
-        }
 
         // Node cache
         static Dictionary<string, XmlNode> gIds = new Dictionary<string, XmlNode>();
@@ -1768,7 +1671,6 @@ namespace OpenKNXproducer
             if (opts.OutputFile == "") lOutputFileName = Path.ChangeExtension(opts.XmlFileName, "knxprod");
             if (lSuccess)
             {
-                // string lEtsPath = FindEtsPath(lInclude.GetNamespace());
                 lResult = ExportKnxprod(WorkingDir, lOutputFileName, lTempXmlFileName, opts.XsdFileName, opts.Debug, !opts.NoXsd, lBaggageDirName);
             }
             else
