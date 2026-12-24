@@ -1323,11 +1323,11 @@ namespace OpenKNXproducer
                 Console.WriteLine();
                 Console.Write("Generating knxprod file...");
                 Thread.Sleep(500);
-                for (int i = 0; i < 200; i++)
+                // no time limit, big applications might need some minutes on slow computers
+                while (!lTask.IsCompleted)
                 {
                     Console.Write(".");
                     Thread.Sleep(500);
-                    if (lTask.IsCanceled || lTask.IsCompleted) break;
                 }
                 Console.WriteLine();
                 Console.WriteLine();
