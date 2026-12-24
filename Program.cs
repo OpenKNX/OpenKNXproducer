@@ -1661,7 +1661,21 @@ namespace OpenKNXproducer
                 Console.WriteLine("--> Skipping creation of {0} due to check errors! <--", lOutputFileName);
                 Console.ResetColor();
             }
+            // in case of errors we keep the file, messages of the xsd validation contain its line numbers
+            if (lResult == 0 && !opts.Debug) DeleteTempFile(lTempXmlFileName);
             return lResult;
+        }
+
+        private static void DeleteTempFile(string iFileName)
+        {
+            try
+            {
+                File.Delete(iFileName);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // the result is complete, a remaining temporary file is no reason to fail
+            }
         }
 
         private static bool PushUpdateChannelToFirstPosition(XmlDocument iXml)
@@ -1722,7 +1736,10 @@ namespace OpenKNXproducer
             lTempXmlFileName = Path.ChangeExtension(lTempXmlFileName, "debug.xml");
             if (opts.Debug) Console.WriteLine("Writing debug file to {0}", lTempXmlFileName);
             lXml.Save(lTempXmlFileName);
-            lSuccess = ValidateXsd(lWorkingDir, lTempXmlFileName, opts.XmlFileName, opts.XsdFileName, !opts.NoXsd) || lSuccess;
+            bool lXsdError = ValidateXsd(lWorkingDir, lTempXmlFileName, opts.XmlFileName, opts.XsdFileName, !opts.NoXsd);
+            // in case of errors we keep the file, messages of the xsd validation contain its line numbers
+            if (lSuccess && !lXsdError && !opts.Debug) DeleteTempFile(lTempXmlFileName);
+            lSuccess = lXsdError || lSuccess;
             return lSuccess ? 1 : 0;
         }
 
