@@ -57,7 +57,7 @@
               </ParameterType>
               <!-- Parameter type for an 16 bit float value like temperature -->
               <ParameterType Id="%AID%_PT-ValueDpt9" Name="ValueDpt9">
-                <TypeFloat Encoding="IEEE-754 Single" minInclusive="-671088" maxInclusive="670760" />
+                <TypeFloat Encoding="DPT 9" minInclusive="-671088" maxInclusive="670760" />
               </ParameterType>
               <!-- Parameter type for an 8 bit enumeration -->
               <ParameterType Id="%AID%_PT-DptSelect" Name="DptSelect">
@@ -126,8 +126,8 @@
               <ComObject Id="%AID%_O-1" Name="Heartbeat" Text="In Betieb" Number="1" FunctionText="Ausgang (zyklisch)" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-2" />
               <!-- ComOject sending a temperature (float) value, DPT 9.001 (2 Bytes) -->
               <ComObject Id="%AID%_O-2" Name="Temperature" Text="Temperaturmesswert" Number="2" FunctionText="Ausgang" ObjectSize="2 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-9-1" />
-              <!-- ComObject sending a humidity value, DPT and Size are taken from according ComObjectRef, see comment there -->
-              <ComObject Id="%AID%_O-3" Name="Humidity" Text="Luftfeuchtemesswert" Number="3" FunctionText="Ausgang" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <!-- ComObject sending a humidity value, DPT and Size are overridden by according ComObjectRef, see comment there -->
+              <ComObject Id="%AID%_O-3" Name="Humidity" Text="Luftfeuchtemesswert" Number="3" FunctionText="Ausgang" ObjectSize="2 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
               <!-- ComObject as an input example, alows the requert of all measured values at once -->
               <ComObject Id="%AID%_O-4" Name="Request" Text="Alle Messwerte anfordern" Number="4" FunctionText="Eingang" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-16" />
             </ComObjectTable>
