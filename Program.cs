@@ -6,7 +6,6 @@ using CommandLine;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
-// using OpenKNXproducer.Signing;
 using System.Globalization;
 using System.Diagnostics;
 using System.Numerics;
