@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.Design.Serialization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
@@ -117,7 +116,6 @@ namespace OpenKNXproducer
 
         public string IncludeName { get { return mInclude.XmlFileName; } }
 
-        readonly string mName;
         public readonly int Instances;
 
 
@@ -151,7 +149,6 @@ namespace OpenKNXproducer
         protected ProcessPart(XmlNode iIncludeNode, string iName, int iInstances)
         {
             mPartNode = iIncludeNode;
-            mName = iName;
             Instances = iInstances;
             mDocuments = new XmlDocument[Instances];
             sParts.Add(iName, this);

@@ -10,7 +10,6 @@ namespace OpenKNXproducer
 
         private string mName;
         private DefineContent mDefine;
-        private int mChannel;
         private XmlNode mRootNode;
         private ProcessInclude mInclude;
         private int mModuleCount = 0;
@@ -34,7 +33,6 @@ namespace OpenKNXproducer
         protected ProcessModule(DefineContent iDefine, int iChannel, XmlNode iRootNode, ProcessInclude iInclude)
         {
             mDefine = iDefine;
-            mChannel = iChannel;
             mRootNode = iRootNode;
             mInclude = iInclude;
         }

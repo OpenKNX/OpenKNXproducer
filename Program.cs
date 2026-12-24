@@ -7,7 +7,6 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
 using System.Globalization;
-using System.Diagnostics;
 using System.Numerics;
 
 namespace OpenKNXproducer
