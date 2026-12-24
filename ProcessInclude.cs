@@ -273,18 +273,6 @@ namespace OpenKNXproducer
             mHeaderPrefixName = iHeaderPrefixName;
         }
 
-        static int GetHeaderParameter(string iHeaderFileContent, string iDefineName)
-        {
-            string lPattern = "#define.*" + iDefineName + @"\s*(\d{1,4})";
-            Match m = Regex.Match(iHeaderFileContent, lPattern, RegexOptions.None);
-            int lResult = -1;
-            if (m.Groups.Count > 1)
-            {
-                int.TryParse(m.Groups[1].Value, out lResult);
-            }
-            return lResult;
-        }
-
         public XmlNodeList SelectNodes(string iXPath)
         {
             return mDocument.SelectNodes(iXPath, nsmgr);
@@ -342,11 +330,6 @@ namespace OpenKNXproducer
                     mDocument.DocumentElement.RemoveAttribute("oldxmlns");
                 }
             }
-        }
-
-        public string GetNamespace()
-        {
-            return mDocument.DocumentElement.GetAttribute("xmlns");
         }
 
         public bool Expand()
@@ -719,22 +702,6 @@ namespace OpenKNXproducer
                     }
                 }
             }
-        }
-
-        private string DetermineBaggagePath(string iPath)
-        {
-            var lDirInfo = new DirectoryInfo(Path.Combine(mCurrentDir, "Baggages"));
-            if (lDirInfo.Exists)
-            {
-                var lSubDirInfos = lDirInfo.EnumerateDirectories("??");
-                if (lSubDirInfos != null && lSubDirInfos.Any())
-                {
-                    var lSubSubDirInfos = lSubDirInfos.First().EnumerateDirectories("??");
-                    if (lSubSubDirInfos != null && lSubSubDirInfos.Any())
-                        iPath = Path.Combine(lSubDirInfos.First().Name, lSubSubDirInfos.First().Name);
-                }
-            }
-            return iPath;
         }
 
         void ProcessTemplate(DefineContent iDefine, int iChannel, XmlNode iTargetNode, ProcessInclude iInclude)
@@ -1260,7 +1227,6 @@ namespace OpenKNXproducer
             }
         }
 
-        Dictionary<string, string> mParameterBlockMap = new Dictionary<string, string>();
         string mLastParameterBlockId = "";
         private int RenumberParameterBlock(int lParameterBlockCount, XmlNode lAttr)
         {
@@ -1276,7 +1242,6 @@ namespace OpenKNXproducer
                 // this is a subblock, we assume, that its main block was already renumbered
                 // lValue = lAttr.Value.Substring(0, lAttr.Value.LastIndexOf("_"));
                 lValue = lValue[..lValue.LastIndexOf("_")];
-                // lAttr.Value = lAttr.Value.Replace(lValue, mParameterBlockMap[lValue]);
                 lAttr.Value = lAttr.Value.Replace(lValue, mLastParameterBlockId);
             }
             else

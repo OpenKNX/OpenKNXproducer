@@ -7,9 +7,6 @@ namespace OpenKNXproducer
         [GeneratedRegex(@"Id=""M-00FA_A-[0-9A-F]{4}-([0-9A-F]{2})-")]
         public static partial Regex ApplicationId();
 
-        [GeneratedRegex("xmlns=\"(http:\\/\\/knx\\.org\\/xml\\/project\\/[0-9]{1,2})\"")]
-        public static partial Regex EtsProject();
-
         [GeneratedRegex("(_O-|_UP-|_P-|_R-)")]
         public static partial Regex ParamAndComobjectRef();
 
