@@ -234,8 +234,8 @@ namespace OpenKNXproducer
             }
         }
 
-        private static void GetMinVersions(XmlNode iTargetNode) {
-            XmlNodeList lMinVersionNodes = iTargetNode.SelectNodes("//oknxp:minOpenKNXproducerVersion | //oknxp:minModuleVersion", nsmgr);
+        private static void GetMinVersions(XmlNode iTargetNode, XmlNamespaceManager iNsmgr) {
+            XmlNodeList lMinVersionNodes = iTargetNode.SelectNodes("//oknxp:minOpenKNXproducerVersion | //oknxp:minModuleVersion", iNsmgr);
             MinVersionNodes.AddRange(lMinVersionNodes.Cast<XmlNode>());
         }
 
@@ -1950,7 +1950,7 @@ namespace OpenKNXproducer
             lConfig.Load(lConfigFileName);
             XmlNamespaceManager nsmgr = new(lConfig.NameTable);
             nsmgr.AddNamespace("oknxp", ProcessInclude.cOwnNamespace);
-            GetMinVersions(lConfig);
+            GetMinVersions(lConfig, nsmgr);
             // process config
             XmlNodeList lNodes = lConfig.SelectNodes("//oknxp:config", nsmgr);
             if (lNodes != null && lNodes.Count > 0)
@@ -2061,7 +2061,7 @@ namespace OpenKNXproducer
             bool lIsApplicationInclude = false;
             InitNamespaceManager();
             // retrieve min version
-            GetMinVersions(mDocument);
+            GetMinVersions(mDocument, nsmgr);
             // process config
             XmlNodeList lConfigNodes = mDocument.SelectNodes("//oknxp:config", nsmgr);
             if (lConfigNodes != null && lConfigNodes.Count > 0)
