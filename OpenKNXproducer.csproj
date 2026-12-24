@@ -12,7 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Remove="NewDevice.xml" />
-    <Content Remove="TemplateApplication.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="xml/NewDevice.xml" />
