@@ -30,24 +30,20 @@ namespace OpenKNXproducer
 
         public static bool AddNoWarn(uint iId, string iRegex)
         {
-            bool lResult = false;
-            if (NoWarn.ContainsKey(iId) && !NoWarn[iId].Contains(iRegex))
-            {
-                NoWarn[iId].Add(iRegex);
-                lResult = true;
-            }
-            else
-            {
-                NoWarn[iId] = new() { iRegex };
-                lResult = true;
-            }
-            return lResult;
+            if (!NoWarn.TryGetValue(iId, out HashSet<string> lPatterns))
+                NoWarn[iId] = lPatterns = [];
+            return lPatterns.Add(iRegex);
         }
 
+        public static string FormatMessage(string iFormat, params object[] iParams)
+        {
+            // without parameters the message is already complete and might contain curly braces
+            return iParams.Length == 0 ? iFormat : string.Format(iFormat, iParams);
+        }
 
         public void WriteFail(string iFormat, params object[] iParams)
         {
-            string lMessage = string.Format(iFormat, iParams);
+            string lMessage = FormatMessage(iFormat, iParams);
             if (!sDuplicateMessages.Contains(lMessage))
             {
                 if (!mFail && !mWarn) Console.WriteLine();
@@ -63,7 +59,7 @@ namespace OpenKNXproducer
         public void WriteWarn(uint iWarnId, string iFormat, params object[] iParams)
         {
             bool lSuppress = false;
-            string lMessage = String.Format($"  --> WARN {iWarnId:d03}: " + iFormat, iParams);
+            string lMessage = $"  --> WARN {iWarnId:d03}: " + FormatMessage(iFormat, iParams);
             if (sDuplicateMessages.Contains(lMessage))
                 lSuppress = true;
             else lSuppress = CheckWarnSuppress(iWarnId, lMessage);

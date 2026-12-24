@@ -182,13 +182,13 @@ namespace OpenKNXproducer
 #nullable enable
         public static void Message(bool iIsError, string iFormat, params object?[] args)
         {
-            string lMessage = string.Format(iFormat, args);
+            string lMessage = CheckHelper.FormatMessage(iFormat, args);
             if (!additionalMessages.ContainsKey(lMessage))
                 additionalMessages.Add(lMessage, iIsError ? new Version(0,0) : new Version(999,999));
         }
         public static void Message(string iMinVersion, string iFormat, params object?[] args)
         {
-            string lMessage = string.Format(iFormat, args);
+            string lMessage = CheckHelper.FormatMessage(iFormat, args);
             Version lVersion = new(iMinVersion);
             if (!additionalMessages.ContainsKey(lMessage))
                 additionalMessages.Add(lMessage, lVersion);
@@ -996,9 +996,9 @@ namespace OpenKNXproducer
             {
 
                 if (lCheck.CheckVersion(lMessage.Value))
-                    lCheck.WriteFail(lMessage.Key, "");
+                    lCheck.WriteFail(lMessage.Key);
                 else
-                    lCheck.WriteWarn(0, lMessage.Key, "");
+                    lCheck.WriteWarn(0, lMessage.Key);
             }
             lCheck.Finish("NONE");
 
