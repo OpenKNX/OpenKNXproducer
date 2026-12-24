@@ -1,0 +1,6 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version...
+  --> This document requires at least OpenKNXproducer version 99.0.0, but you are using version *. Please update OpenKNXproducer to process this document!
+
+No further check due to outdated OpenKNXproducer version!
+Exit code: 0

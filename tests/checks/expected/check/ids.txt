@@ -1,0 +1,67 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness...
+  --> M-00FA_A-0001-01-0000_P-1000001 is a duplicate Id in Duplicate2
+  --> M-00FA_A-0001-01-0000_UP-1000002 is a duplicate Id (mixture of _P- and _UP-) in Mixed2
+  --> M-00FA_A-0001-01-0000_P-1000003 is a duplicate Id (mixture of _P- and _UP-) in Mixed4
+  --> M-00FA_A-0001-01-0000_P-1 is a duplicate Id in WrongPart
+  --> M-00FA_A-0001-01-0000_PB-1 is a duplicate Id in Duplicate
+- ParameterType-Id-Syntax...
+  --> M-00FA_A-0001-01-0000_PT-With-Dash contains not allowed character - in ParameterType With-Dash
+  --> M-00FA_A-0001-01-0000_PT-With_Underscore contains not allowed character _ in ParameterType With_Underscore
+- Id-R_Suffix-Uniqueness...
+  --> M-00FA_A-0001-01-0000_P-1000002_R-100000101 is a duplicate _R-Suffix in ParameterRef
+  --> M-00FA_A-0001-01-0000_O-1000002_R-100000101 is a duplicate _R-Suffix in ComObjectRef
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison...
+  --> ParameterRef M-00FA_A-0001-01-0000_P-1000007_R-100000701: The first Id-Part _P-1000007 should fit to the RefId-Part _P-1000008 (OpenKNX naming convention)
+  --> WARN 007: ParameterRef M-00FA_A-0001-01-0000_P-1000008_R-100000801: The first Id-Part _P-1000008 should fit to the RefId-Part _P-1000007 (OpenKNX naming convention)
+  --> ComObjectRef M-00FA_A-0001-01-0000_O-1000001_R-100000102: The first Id-Part _O-1000001 should fit to the RefId-Part _O-1000002 (OpenKNX naming convention)
+- RefId-RefRef-Comparison...
+  --> ParameterRefRef M-00FA_A-0001-01-0000_O-1000001_R-100000101: Referenced Id is not a Parameter
+  --> ComObjectRefRef M-00FA_A-0001-01-0000_P-1000001_R-100000101: Referenced Id is not a ComObject
+- Id-Namespace...
+  --> -0002-01-0000 of node Parameter WrongNamespace is in a different namespace than application namespace -0001-01-0000
+- Id-Format...
+  --> Enumeration  has the Id=M-00FA_A-0001-01-0000_PT-Other_EN-0, but this Id is missing the required part _PT-Enum_EN-
+  --> Parameter UnionIdWithoutUnion has the Id=M-00FA_A-0001-01-0000_UP-1000004, but this Id is missing the required part _P-
+  --> Parameter InUnion has the Id=M-00FA_A-0001-01-0000_P-1000005, but this Id is missing the required part _UP-
+  --> Parameter WrongNamespace has the Id=M-00FA_A-0002-01-0000_P-1000006, but this Id is missing the required part _P-
+  --> ComObject WrongPart has the Id=M-00FA_A-0001-01-0000_KO-1000003, but this Id is missing the required part _O-
+  --> Channel WrongPart has the Id=M-00FA_A-0001-01-0000_C-1, but this Id is missing the required part _CH-
+  --> ParameterSeparator  has the Id=M-00FA_A-0001-01-0000_S-1, but this Id is missing the required part _PS-
+  --> Row WrongPart has the Id=M-00FA_A-0001-01-0000_X-1, but this Id is missing the required part _R-
+  --> Row WrongBlock has the Id=M-00FA_A-0001-01-0000_X-1_R-1, but this Id is missing the required part _PB-
+  --> Column WrongPart has the Id=M-00FA_A-0001-01-0000_Y-1, but this Id is missing the required part _C-
+  --> Column WrongBlock has the Id=M-00FA_A-0001-01-0000_Y-1_C-1, but this Id is missing the required part _PB-
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

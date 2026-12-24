@@ -1,0 +1,48 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods...
+  --> WARN 003: Function with name unused was never called from xml
+  --> WARN 003: Function with name commented is commented in <Script> block, you should remove it to reduce application size
+  --> WARN 003: Function with name onlyCommented is commented in <Script> block, you should remove it to reduce application size
+  --> Function with name missingCalculation is missing in <Script> definitions
+  --> Function with name missingValidation is missing in <Script> definitions
+  --> Function with name missingButton is missing in <Script> definitions
+  --> Function with name onlyCommented is missing in <Script> definitions
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

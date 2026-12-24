@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Errors in Ids: duplicates, not allowed characters, wrong namespace and wrong or missing parts. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-With-Dash" Name="With-Dash">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-With_Underscore" Name="With_Underscore">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Enum" Name="Enum">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="WrongType" Value="0" Id="M-00FA_A-0001-01-0000_PT-Other_EN-0" />
+                  <Enumeration Text="Good" Value="1" Id="M-00FA_A-0001-01-0000_PT-Enum_EN-Good-1" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <!-- duplicate Id -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="Duplicate1" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Duplicate1" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="Duplicate2" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Duplicate2" Value="0" />
+              <!-- same Id as Parameter and as Parameter of a Union -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="Mixed1" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Mixed1" Value="0" />
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000002" Name="Mixed2" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="Mixed2" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="1" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000003" Name="Mixed3" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="Mixed3" Value="0" />
+              </Union>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000003" Name="Mixed4" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Mixed4" Value="0" />
+              <!-- wrong kind of Id -->
+              <Parameter Id="M-00FA_A-0001-01-0000_UP-1000004" Name="UnionIdWithoutUnion" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="UnionIdWithoutUnion" Value="0" />
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="2" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_P-1000005" Name="InUnion" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="InUnion" Value="0" />
+              </Union>
+              <!-- wrong namespace -->
+              <Parameter Id="M-00FA_A-0002-01-0000_P-1000006" Name="WrongNamespace" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="WrongNamespace" Value="0" />
+              <!-- the OpenKNX format of Ids is just checked by verb create -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1" Name="ShortId" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="ShortId" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000007" Name="Good7" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Good7" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000008" Name="Good8" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Good8" Value="0" />
+            </Parameters>
+            <ParameterRefs>
+              <!-- duplicate _R- suffix -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_P-1000001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000002_R-100000101" RefId="M-00FA_A-0001-01-0000_P-1000002" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_UP-1000003_R-100000301" RefId="M-00FA_A-0001-01-0000_UP-1000003" />
+              <!-- Id does not fit to RefId, second one is an allowed exception -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000007_R-100000701" RefId="M-00FA_A-0001-01-0000_P-1000008" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000008_R-100000801" RefId="M-00FA_A-0001-01-0000_P-1000007" op:noerror="true" />
+              <!-- not in OpenKNX format, so they are not compared -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000007_R-100000702" RefId="M-00FA_A-0001-01-0000_P-1" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000007_R-9" RefId="M-00FA_A-0001-01-0000_P-1000008" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000001" Name="One" Text="One" Number="1" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000002" Name="Two" Text="Two" Number="2" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="M-00FA_A-0001-01-0000_KO-1000003" Name="WrongPart" Text="WrongPart" Number="3" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <!-- the same suffix as for a ParameterRef is allowed -->
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_O-1000001" />
+              <!-- duplicate _R- suffix -->
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000002_R-100000101" RefId="M-00FA_A-0001-01-0000_O-1000002" />
+              <!-- Id does not fit to RefId -->
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000001_R-100000102" RefId="M-00FA_A-0001-01-0000_O-1000002" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <!-- duplicate and wrong Ids of UI elements -->
+            <Channel Id="M-00FA_A-0001-01-0000_C-1" Name="WrongPart" Number="%UPDATE%" Text="Channel">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_P-1" Name="WrongPart" Text="Block">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_S-1" Text="WrongPart" />
+              </ParameterBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="Table" Text="Table" Layout="Table">
+                <Rows>
+                  <Row Id="M-00FA_A-0001-01-0000_PB-1_R-1" Name="Good" />
+                  <Row Id="M-00FA_A-0001-01-0000_X-1" Name="WrongPart" />
+                  <Row Id="M-00FA_A-0001-01-0000_X-1_R-1" Name="WrongBlock" />
+                </Rows>
+                <Columns>
+                  <Column Id="M-00FA_A-0001-01-0000_PB-1_C-1" Name="Good" Width="50%" />
+                  <Column Id="M-00FA_A-0001-01-0000_Y-1" Name="WrongPart" Width="50%" />
+                  <Column Id="M-00FA_A-0001-01-0000_Y-1_C-1" Name="WrongBlock" Width="50%" />
+                </Columns>
+              </ParameterBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="Duplicate" Text="Block">
+                <!-- a ComObject as Parameter and vice versa -->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_O-1000001_R-100000101" />
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_P-1000001_R-100000101" />
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000001_R-100000101" />
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_UP-1000003_R-100000301" />
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1000001_R-100000101" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by module-list.xml, one Parameter per module is generated from this one -->
+<KNX xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-10009%ProducerModuleId%" Name="BASE_%ProducerModuleName%" ParameterType="%AID%_PT-Bit" Text="%ProducerModuleText%" Value="1" />
+            </Parameters>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

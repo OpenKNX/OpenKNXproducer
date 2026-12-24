@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same errors as in unions.xml, but without a minimal producer version: old documents get less messages and more warnings instead of errors. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Bit" Name="Bit">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Word" Name="Word">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="65535" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <!-- wrong attributes of the Union -->
+              <Union SizeInBit="xyz">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000001" Name="NoNumericSize" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="NoNumericSize" Value="0" />
+              </Union>
+              <Union SizeInBit="0">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="40" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000019" Name="SizeZero" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="SizeZero" Value="0" />
+              </Union>
+              <Union SizeInBit="12">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="1" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000002" Name="NotByteAligned" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="NotByteAligned" Value="0" />
+              </Union>
+              <Union op:nowarn="true" SizeInBit="8">
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000003" Name="WithoutMemory" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="WithoutMemory" Value="0" />
+              </Union>
+              <Union op:nowarn="true" SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="abc" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000004" Name="NoNumericMemoryOffset" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="NoNumericMemoryOffset" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="5" BitOffset="4" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000005" Name="WithBitOffset" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="WithBitOffset" Value="0" />
+              </Union>
+              <!-- wrong attributes of the Parameter -->
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="6" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000006" Name="NoNumericOffset" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="x" BitOffset="0" Text="NoNumericOffset" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="7" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000007" Name="NoNumericBitOffset" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Offset="0" BitOffset="y" Text="NoNumericBitOffset" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="8" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000008" Name="BitOffsetTooBig" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Offset="0" BitOffset="8" Text="BitOffsetTooBig" Value="0" />
+              </Union>
+              <!-- Parameters are larger than the Union -->
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="10" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000009" Name="TooLarge" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="TooLarge" Value="0" />
+              </Union>
+              <!-- empty Unions are ignored -->
+              <Union SizeInBit="empty" />
+              <!-- overlapping Unions, the last one is excluded -->
+              <Union SizeInBit="16">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="20" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000010" Name="Overlap1" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="Overlap1" Value="0" />
+              </Union>
+              <Union SizeInBit="16">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="21" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000011" Name="Overlap2" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="Overlap2" Value="0" />
+              </Union>
+              <Union SizeInBit="16" op:nowarn="true">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="21" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000012" Name="OverlapNoWarn" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="OverlapNoWarn" Value="0" />
+              </Union>
+              <!-- the first one is excluded -->
+              <Union SizeInBit="8" op:nowarn="true">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="50" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000020" Name="NoWarnFirst" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="NoWarnFirst" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="50" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000021" Name="AfterNoWarn" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="AfterNoWarn" Value="0" />
+              </Union>
+              <!-- not reported: the search stops at the first Union which is more than 100 bytes away -->
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="300" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000022" Name="BeforeGap" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="BeforeGap" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="500" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000023" Name="Gap" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="Gap" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="300" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000024" Name="AfterGap" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="AfterGap" Value="0" />
+              </Union>
+              <!-- overlapping Parameters: two groups, the last Parameter is not mentioned -->
+              <Union SizeInBit="32">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="30" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000013" Name="GroupA1" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="GroupA1" Value="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000014" Name="GroupA2" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="1" BitOffset="0" Text="GroupA2" Value="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000015" Name="GroupB1" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Offset="2" BitOffset="3" Text="GroupB1" Value="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000016" Name="GroupB2" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="2" BitOffset="0" Text="GroupB2" Value="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000017" Name="Separate" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="3" BitOffset="0" Text="Separate" Value="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000018" Name="GroupB3NoWarn" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Offset="2" BitOffset="3" Text="GroupB3NoWarn" Value="0" op:nowarn="true" />
+              </Union>
+            </Parameters>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

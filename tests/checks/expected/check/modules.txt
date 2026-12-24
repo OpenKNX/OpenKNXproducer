@@ -1,0 +1,49 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value M-00FA_A-0001-01-0000_RS-04-00000 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions...
+  --> Module with prefix 'REQUIRED' is required but missing
+  --> This document requires at least version 1.3 of module with prefix 'OLD', but you are using version 1.2.
+  --> This document requires at least version 0.1 of module with prefix 'NOVERSION', but you are using version -.-.
+- Further messages during document processing...
+  --> WARN 000: Verify for module NOVERSION was not specified or could not be parsed. You should enable this for consistent ETS Applications, see https://github.com/OpenKNX/OpenKNX/wiki/Versionierung-von-Modulen-(OFM)
+  --> ReplaceKeys and ReplaceValues of op:define with prefix WRONG need the same number of entries, but there are 2 keys and 1 values
+  --> ModuleType 'abc' of op:define with prefix WRONG is invalid, it has to be a number between 1 and 99
+  --> Inconsistent ModuleType definitions found: 1x and 1. Use always 2-digit ModuleTypes except you know what you are doing!
+Exit code: 0

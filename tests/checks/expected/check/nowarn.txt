@@ -1,0 +1,46 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity...
+  --> WARN 009: Union 0 (SizeInBit="8" / Offset="0") is overlapping (1 Bytes) with Union 1 (SizeInBit="8" / Offset="0")
+  --> WARN 010: In Union 2 (SizeInBit="8" / Offset="10") found overlapping parameter bucket 1:
+  --> WARN 010:     Parameter Report, Offset="0", BitOffset="0"
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity...
+  --> WARN 005: Value of Parameter ReportValue cannot be greater than MaxInclusive 16, value is '17'
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %Reported% with value 2 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 1

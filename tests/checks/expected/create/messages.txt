@@ -1,0 +1,48 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness...
+  --> Duplicate is a duplicate Name in Parameter 'Duplicate'
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing...
+  --> You need to >>> INCREASE YOUR <<< ETS ApplicationVersion and manually synchronize op:verify of the ONE Module to ModuleVersion 2.0, see https://github.com/OpenKNX/OpenKNX/wiki/Versionierung-von-Modulen-(OFM)
+  --> Version file missing.json not found, please check name and path.
+  --> Enumeration value 'Same' is used twice in ParameterType 'Exported'
+  --> ParameterType PT_Exported contains non-numeric value abc for Text NoNumber
+  --> Type PT_Exported was generated twice in header File, second occurence is in ParameterType SameName
+Exit code: 1

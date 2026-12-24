@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Errors in ParameterTypes and in values of Parameters. Compared with debug.xml, because some values are corrected there. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-NoSize" Name="NoSize">
+                <TypeNumber Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-WrongSize" Name="WrongSize">
+                <TypeNumber SizeInBit="abc" Type="unsignedInt" minInclusive="0" maxInclusive="0" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-NoMin" Name="NoMin">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-NoMax" Name="NoMax">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-WrongMinMax" Name="WrongMinMax">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="a" maxInclusive="b" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-UnsignedMin" Name="UnsignedMin">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="-1" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-UnsignedMax" Name="UnsignedMax">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="300" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-UnsignedMaxByOne" Name="UnsignedMaxByOne">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="256" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-SignedMin" Name="SignedMin">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-129" maxInclusive="127" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-SignedMax" Name="SignedMax">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-128" maxInclusive="200" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-SignedMaxByOne" Name="SignedMaxByOne">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-128" maxInclusive="128" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Range" Name="Range">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-10" maxInclusive="10" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-TextNoSize" Name="TextNoSize">
+                <TypeText />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Text" Name="Text">
+                <TypeText SizeInBit="40" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Float" Name="Float">
+                <TypeFloat Encoding="DPT 9" minInclusive="-100" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Color" Name="Color">
+                <TypeColor Space="RGB" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Ip" Name="Ip">
+                <TypeIPAddress AddressType="HostAddress" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Date" Name="Date">
+                <TypeDate Encoding="DPT 11" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Raw" Name="Raw">
+                <TypeRawData MaxSize="10" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Picture" Name="Picture">
+                <TypePicture HorizontalAlignment="Left" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Enum" Name="Enum">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <!-- a comment between enumerations -->
+                  <Enumeration Text="Zero" Value="0" Id="M-00FA_A-0001-01-0000_PT-Enum_EN-0" />
+                  <Enumeration Text="TooBig" Value="2" Id="M-00FA_A-0001-01-0000_PT-Enum_EN-2" />
+                  <Enumeration Text="NoNumber" Value="abc" Id="M-00FA_A-0001-01-0000_PT-Enum_EN-abc" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <!-- missing attributes -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="NoValue" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="NoValue" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="NoType" Text="NoType" Value="0" />
+              <!-- errors in TypeNumber, the values are correct -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000003" Name="NoSize" ParameterType="M-00FA_A-0001-01-0000_PT-NoSize" Text="NoSize" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000004" Name="WrongSize" ParameterType="M-00FA_A-0001-01-0000_PT-WrongSize" Text="WrongSize" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000005" Name="NoMin" ParameterType="M-00FA_A-0001-01-0000_PT-NoMin" Text="NoMin" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000006" Name="NoMax" ParameterType="M-00FA_A-0001-01-0000_PT-NoMax" Text="NoMax" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000007" Name="WrongMinMax" ParameterType="M-00FA_A-0001-01-0000_PT-WrongMinMax" Text="WrongMinMax" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000008" Name="UnsignedMin" ParameterType="M-00FA_A-0001-01-0000_PT-UnsignedMin" Text="UnsignedMin" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000009" Name="UnsignedMax" ParameterType="M-00FA_A-0001-01-0000_PT-UnsignedMax" Text="UnsignedMax" Value="0" />
+              <!-- reported once per ParameterType -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000010" Name="UnsignedMaxByOne1" ParameterType="M-00FA_A-0001-01-0000_PT-UnsignedMaxByOne" Text="UnsignedMaxByOne1" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000011" Name="UnsignedMaxByOne2" ParameterType="M-00FA_A-0001-01-0000_PT-UnsignedMaxByOne" Text="UnsignedMaxByOne2" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000012" Name="SignedMin" ParameterType="M-00FA_A-0001-01-0000_PT-SignedMin" Text="SignedMin" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000013" Name="SignedMax" ParameterType="M-00FA_A-0001-01-0000_PT-SignedMax" Text="SignedMax" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000014" Name="SignedMaxByOne" ParameterType="M-00FA_A-0001-01-0000_PT-SignedMaxByOne" Text="SignedMaxByOne" Value="0" />
+              <!-- wrong values -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000015" Name="NumberNoNumber" ParameterType="M-00FA_A-0001-01-0000_PT-Range" Text="NumberNoNumber" Value="abc" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000016" Name="NumberEmpty" ParameterType="M-00FA_A-0001-01-0000_PT-Range" Text="NumberEmpty" Value="" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000017" Name="NumberTooSmall" ParameterType="M-00FA_A-0001-01-0000_PT-Range" Text="NumberTooSmall" Value="-11" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000018" Name="NumberTooBig" ParameterType="M-00FA_A-0001-01-0000_PT-Range" Text="NumberTooBig" Value="11" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000019" Name="FloatNoNumber" ParameterType="M-00FA_A-0001-01-0000_PT-Float" Text="FloatNoNumber" Value="abc" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000020" Name="FloatWithComma" ParameterType="M-00FA_A-0001-01-0000_PT-Float" Text="FloatWithComma" Value="1,5" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000021" Name="FloatGood" ParameterType="M-00FA_A-0001-01-0000_PT-Float" Text="FloatGood" Value="1.500000000000000E+000" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000022" Name="ColorWithoutHash" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorWithoutHash" Value="#A0B1C2" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000023" Name="ColorNoHex" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorNoHex" Value="#GGGGGG" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000024" Name="ColorTooShort" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorTooShort" Value="#FFF" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000025" Name="ColorTooShortWithoutHash" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorTooShortWithoutHash" Value="FFF" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000026" Name="ColorSixCharacters" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorSixCharacters" Value="#FFFFF" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000027" Name="ColorGood" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="ColorGood" Value="#A0B1C2" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000028" Name="EnumNotContained" ParameterType="M-00FA_A-0001-01-0000_PT-Enum" Text="EnumNotContained" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000029" Name="EnumGood" ParameterType="M-00FA_A-0001-01-0000_PT-Enum" Text="EnumGood" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000030" Name="TextNoSize" ParameterType="M-00FA_A-0001-01-0000_PT-TextNoSize" Text="TextNoSize" Value="" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000031" Name="TextTooLong" ParameterType="M-00FA_A-0001-01-0000_PT-Text" Text="TextTooLong" Value="123456" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000032" Name="TextGood" ParameterType="M-00FA_A-0001-01-0000_PT-Text" Text="TextGood" Value="12345" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000033" Name="IpTooBig" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpTooBig" Value="192.168.0.256" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000034" Name="IpTooShort" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpTooShort" Value="192.168.0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000035" Name="IpGood" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpGood" Value="192.168.0.1" />
+              <!-- these types are not checked -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000036" Name="Date" ParameterType="M-00FA_A-0001-01-0000_PT-Date" Text="Date" Value="abc" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000037" Name="Raw" ParameterType="M-00FA_A-0001-01-0000_PT-Raw" Text="Raw" Value="abc" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000038" Name="Picture" ParameterType="M-00FA_A-0001-01-0000_PT-Picture" Text="Picture" Value="abc" />
+              <!-- values are also checked without a Name -->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000039" ParameterType="M-00FA_A-0001-01-0000_PT-Range" Text="NoName" Value="x" />
+            </Parameters>
+            <ParameterRefs>
+              <!-- the Value of a ParameterRef is checked with the type of the Parameter -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000018_R-100001801" RefId="M-00FA_A-0001-01-0000_P-1000018" Value="99" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000021_R-100002101" RefId="M-00FA_A-0001-01-0000_P-1000021" Value="2,5" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000027_R-100002701" RefId="M-00FA_A-0001-01-0000_P-1000027" Value="#C0C0C0" />
+              <!-- no Value, no check -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000015_R-100001501" RefId="M-00FA_A-0001-01-0000_P-1000015" />
+            </ParameterRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

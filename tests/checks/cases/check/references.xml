@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All attributes which reference something that is not defined. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="Good" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Good" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="MissingType" ParameterType="M-00FA_A-0001-01-0000_PT-Missing" Text="MissingType" Value="0" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_P-1000001" />
+              <!-- due to the missing Parameter it is not possible to check the Value of a ParameterRef -->
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000099_R-100009901" RefId="M-00FA_A-0001-01-0000_P-1000099" Value="1" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000001" Name="Good" Text="Good" Number="1" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_O-1000001" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000099_R-100009901" RefId="M-00FA_A-0001-01-0000_O-1000099" ObjectSize="1 Bit" />
+            </ComObjectRefs>
+            <ModuleDefs>
+              <ModuleDef Id="M-00FA_A-0001-01-0000_MD-1" Name="Module">
+                <Arguments>
+                  <Argument Id="M-00FA_A-0001-01-0000_MD-1_A-1" Name="Good" />
+                  <Argument Id="M-00FA_A-0001-01-0000_MD-1_A-2" Name="MissingAllocator" AllocatorRefId="M-00FA_A-0001-01-0000_L-99" />
+                </Arguments>
+              </ModuleDef>
+            </ModuleDefs>
+          </Static>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="General" Text="General">
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000099_R-100009999" />
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1000099_R-100009999" />
+                <choose ParamRefId="M-00FA_A-0001-01-0000_P-1000099_R-100009998">
+                  <when test="1">
+                    <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-1000099_R-100009996" SourceParamRefRef="M-00FA_A-0001-01-0000_P-1000099_R-100009995" />
+                    <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-1000099_R-100009994" Value="1" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+            </ChannelIndependentBlock>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-1" Name="Channel" Number="%UPDATE%" Text="Channel" TextParameterRefId="M-00FA_A-0001-01-0000_P-1000099_R-100009997">
+              <Module Id="M-00FA_A-0001-01-0000_MD-1_M-1" RefId="M-00FA_A-0001-01-0000_MD-1">
+                <NumericArg RefId="M-00FA_A-0001-01-0000_MD-1_A-1" BaseValue="M-00FA_A-0001-01-0000_MD-1_A-98" Value="0" />
+                <NumericArg RefId="M-00FA_A-0001-01-0000_MD-1_A-99" Value="0" />
+              </Module>
+              <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="0" BitOffset="0" BaseOffset="M-00FA_A-0001-01-0000_MD-1_A-97" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

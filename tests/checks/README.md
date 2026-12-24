@@ -1,0 +1,45 @@
+# Tests of the sanity checks
+
+These tests show whether OpenKNXproducer still finds the errors it is supposed to find.
+They run the producer for small documents with deliberate errors and compare all check messages and the exit code with a stored reference.
+
+The [reference tests](../reference/README.md) use real applications, which contain (nearly) no errors. Therefore they do not notice if a check does not work anymore.
+
+## Usage
+
+```powershell
+./tests/checks/Test-Checks.ps1                # all documents, takes a few seconds
+./tests/checks/Test-Checks.ps1 -Name unions   # just one
+```
+
+Requirements are the .NET SDK, git and `OpenKNX.Toolbox.Sign` next to this repository. ETS and internet access are not necessary.
+The exit code is 0 if everything is identical, otherwise 1.
+
+## Files
+
+| Directory | Content |
+|---|---|
+| `cases/check` | documents for the verb `check` |
+| `cases/create` | documents for the verb `create`, if a check depends on modules, `op:version` or the header file |
+| `expected` | output of the checks and exit code for each document |
+
+- Each document starts with a comment which tells what is tested. Names of the elements describe the error.
+- `*-old.xml` contains the same errors as the document without `-old`, but no `op:minOpenKNXproducerVersion`. Some checks behave differently for old documents.
+- `valid.xml` and `limits.xml` have no errors, so there must not be any message.
+- `abort-*.xml` documents that the producer currently aborts instead of writing a message.
+- For some documents there is also an expected `debug.xml`, because the checks change the document (values are corrected, comments are added and `op:` attributes are removed).
+
+`expected` contains the **current** behaviour, even where a message could be better. The exit codes of `check` are 1 for "no errors" and 0 for "errors".
+
+## If there are differences
+
+Output of the last run is in `.cache/actual`.
+
+- **Not intended:** the change has a side effect, fix it.
+- **Intended:** run the script with `-Update` and commit the changed files in `expected` together with the change.
+
+## New tests
+
+Add a document to `cases/check` or `cases/create` and run the script with `-Name <document> -Update`. Check the new file in `expected`: does it contain exactly the messages you want to see?
+
+A document in `cases/create` needs at least one error, otherwise the producer tries to create a knxprod file and this requires ETS. If the `debug.xml` has to be compared, create an empty file `expected/<verb>/<document>.debug.xml` before.

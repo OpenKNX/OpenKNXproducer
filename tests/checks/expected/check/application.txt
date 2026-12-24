@@ -1,0 +1,57 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number...
+  --> Hardware.SerialNumber=0-1, it contains a dash (-), this will cause problems in knxprod.
+- HelpContext-Ids...
+  --> HelpContext MissingHelp not found in HelpContext baggage
+- Icon-Ids...
+  --> Icon missing-icon not found in Icon baggage
+- Baggage-File-Existence...
+  --> File application.baggages/Missing.png not found in baggage dir
+  --> File application.baggages/00/FA/Missing.png not found in baggage dir
+- Application data...
+  --> ApplicationProgram.ApplicationNumber is incorrect or could not be parsed
+  --> ApplicationProgram.ApplicationVersion is incorrect or could not be parsed
+- Memory size...
+  --> Size-Attribute of RelativeSegment is incorrect (%MemorySize%), are you missing %MemorySize% replacement?
+  --> Size-Attribute of LdCtrlRelSegment is incorrect (0), are you missing %MemorySize% replacement?
+  --> Size-Attribute of LdCtrlWriteRelMem is incorrect (-5), are you missing %MemorySize% replacement?
+- Channel-Number-Prefix consistency...
+  --> WARN 008: Channel number for Channel Outer should be same as module prefix, but is XYZ. Use Number="%PREFIX%"
+- Channel-in-Channel prevention...
+  --> WARN 008: Channel Inner is a child of an other Channel, ETS has problems with this construct. Use as child a ParameterBlock with ShowInComObjectTree Attribute.
+- Unused config entries...
+  --> WARN 001: Config name %Unused% with value 1 was never replaced
+  --> WARN 001: Config name %AlsoUnused% with value 2 was never replaced
+- Not replaced config entries...
+  --> WARN 002: The value %MemorySize% of attribute Size in node RelativeSegment might be an unreplaced config entry
+  --> WARN 002: The value %NotReplaced% of attribute Text in node Channel might be an unreplaced config entry
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

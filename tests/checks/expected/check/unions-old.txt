@@ -1,0 +1,50 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity...
+  --> Union has invalid SizeInBit value 'xyz'
+  --> WARN 009: The Parameters of Union 0 (SizeInBit="0" / Offset="0") takes '8' bits, which is larger than the defined size 0
+  --> Found Union without Memory definition
+  --> Found Union with invalid Memory.Offset value 'abc'
+  --> WARN 009: Found Union with BitOffset != '0'! Be careful, there is no producer support (checks, calculations) for Unions with unaligned BitOffset
+  --> Found Union Parameter 'NoNumericOffset' with invalid Offset value 'x'
+  --> Union has invalid SizeInBit value '0'
+  --> WARN 009: The Parameters of Union 1 (SizeInBit="0" / Offset="40") takes '8' bits, which is larger than the defined size 0
+  --> WARN 009: Union SizeInBit '12' is not byte aligned
+  --> WARN 009: The Parameters of Union 9 (SizeInBit="8" / Offset="10") takes '16' bits, which is larger than the defined size 8
+  --> WARN 009: Union 11 (SizeInBit="16" / Offset="20") is overlapping (1 Bytes) with Union 12 (SizeInBit="16" / Offset="21")
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

@@ -1,0 +1,81 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity...
+  --> Parameter NoValue has no Value attribute
+  --> Parameter NoType has no ParameterType attribute
+  --> SizeInBit of Parameter NoSize cannot be converted to a number, value is 'empty'
+  --> MaxInclusive of Parameter NoSize cannot be greater than -1, value is '1'
+  --> SizeInBit of Parameter WrongSize cannot be converted to a number, value is 'abc'
+  --> MaxInclusive of ParameterType WrongSize (SizeInBit="abc", unsignedInt) cannot be greater than -1, value is '0'
+  --> MinInclusive of Parameter NoMin cannot be converted to a number, value is 'empty'
+  --> MaxInclusive of Parameter NoMax cannot be converted to a number, value is 'empty'
+  --> MinInclusive of Parameter WrongMinMax cannot be converted to a number, value is 'a'
+  --> MaxInclusive of Parameter WrongMinMax cannot be converted to a number, value is 'b'
+  --> MinInclusive of Parameter UnsignedMin cannot be smaller than 0, value is '-1'
+  --> MaxInclusive of Parameter UnsignedMax cannot be greater than 255, value is '300'
+  --> MaxInclusive of ParameterType UnsignedMaxByOne (SizeInBit="8", unsignedInt) cannot be greater than 255, value is '256'
+  --> MinInclusive of Parameter SignedMin cannot be smaller than -128, value is '-129'
+  --> MaxInclusive of Parameter SignedMax cannot be greater than 127, value is '200'
+  --> MaxInclusive of ParameterType SignedMaxByOne (SizeInBit="8", signedInt) cannot be greater than 127, value is '128'
+  --> Value of Parameter NumberNoNumber cannot be converted to a number, value is 'abc'
+  --> Value of Parameter NumberEmpty cannot be converted to a number, value is ''
+  --> WARN 004: Value of Parameter NumberTooSmall cannot be smaller than MinInclusive -10, value is '-11'
+  --> WARN 005: Value of Parameter NumberTooBig cannot be greater than MaxInclusive 10, value is '11'
+  --> Value of Parameter FloatNoNumber cannot be converted to a float, value is 'abc'
+  --> Value of Parameter FloatWithComma cannot be converted to a float, value is '1,5'
+  --> WARN 006: Value of Parameter ColorWithoutHash should be preceded by a '#' character, this is corrected by OpenKNXproducer in knxprod
+  --> Value of Parameter ColorNoHex should be a color in hex format #RRGGBB, but is #GGGGGG
+  --> Value of Parameter ColorTooShort should be a color in hex format #RRGGBB, but is #FFF
+  --> Value of Parameter ColorTooShortWithoutHash should be a color in hex format #RRGGBB, but is FFF
+  --> Value of Parameter ColorSixCharacters should be a color in hex format #RRGGBB, but is #FFFFF
+  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumNotContained cannot be converted to an int, value is '1'
+  --> Value of Parameter EnumNotContained is not contained in enumeration M-00FA_A-0001-01-0000_PT-Enum, value is '1'
+  --> Max Enum Value of Parameter EnumNotContained can not be greater than 1, value is '2'
+  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumGood cannot be converted to an int, value is '0'
+  --> Max Enum Value of Parameter EnumGood can not be greater than 1, value is '2'
+  --> SizeInBit of Parameter TextNoSize cannot be converted to a number, value is 'empty'
+  --> String Length of Parameter TextTooLong can not be greater than 5, length is '6'
+  --> Value 192.168.0.256 for IPAddress is not in the expected format xxx.xxx.xxx.xxx
+  --> Value 192.168.0 for IPAddress is not in the expected format xxx.xxx.xxx.xxx
+  --> Value of Parameter  cannot be converted to a number, value is 'x'
+- ParameterRef-Value-Integrity...
+  --> WARN 005: Value of ParameterRef M-00FA_A-0001-01-0000_P-1000018_R-100001801, referencing Parameter NumberTooBig, cannot be greater than MaxInclusive 10, value is '99'
+  --> Value of ParameterRef M-00FA_A-0001-01-0000_P-1000021_R-100002101, referencing Parameter FloatGood, cannot be converted to a float, value is '2,5'
+  --> WARN 006: Value of ParameterRef M-00FA_A-0001-01-0000_P-1000027_R-100002701, referencing Parameter ColorGood, should be preceded by a '#' character, this is corrected by OpenKNXproducer in knxprod
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

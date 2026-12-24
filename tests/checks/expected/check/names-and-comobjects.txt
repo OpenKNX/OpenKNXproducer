@@ -1,0 +1,54 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness...
+  --> Duplicate is a duplicate Name in Parameter 'Second'
+  --> Duplicate is a duplicate Name in Parameter 'Duplicate'
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness...
+  --> Duplicate is a duplicate Name in ComObject number 2
+- ComObject-Number-Uniqueness...
+  --> 3 is a duplicate Number in ComObject with name SameNumber
+  --> ComObject Number 0 is not allowed in ComObject with name NumberZero
+  --> ComObject.Number is not an Integer in ComObject with name NumberNoInteger
+- ComObject-ObjectSize-Integrity...
+  --> ComObject 'WrongSize': ObjectSize '1 Byte' does not fit with DatePointType 'DPST-9-1'
+  --> ComObject 'UnknownSize': ObjectSize '9 Bits' does not fit with DatePointType 'DPST-1-1'
+  --> ComObject 'MainTypeOnly': ObjectSize '1 Bit' does not fit with DatePointType 'DPT-5'
+  --> ComObject 'NotConfusedWithDpt1': ObjectSize '1 Bit' does not fit with DatePointType 'DPST-12-1'
+- ComObjectRef-ObjectSize-Integrity...
+  --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000010_R-100001001': ObjectSize '1 Byte' does not fit with DatePointType 'DPST-9-1' (one might me derived from ComObject Good)
+  --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000010_R-100001002': ObjectSize '2 Bytes' does not fit with DatePointType 'DPST-14-1' (one might me derived from ComObject Good)
+  --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000010_R-100001003': ObjectSize '4 Bytes' does not fit with DatePointType 'DPST-5-1' (one might me derived from ComObject Good)
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

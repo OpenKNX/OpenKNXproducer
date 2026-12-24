@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Functions in Script which are missing, unused or commented. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="One" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="One" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="Two" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Two" Value="0" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_P-1000001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000002_R-100000201" RefId="M-00FA_A-0001-01-0000_P-1000002" />
+            </ParameterRefs>
+            <ParameterCalculations>
+              <ParameterCalculation Id="M-00FA_A-0001-01-0000_PC-1" Name="Calculate" Language="JavaScript" LRTransformationFunc="used" RLTransformationFunc="missingCalculation" />
+            </ParameterCalculations>
+            <ParameterValidations>
+              <ParameterValidation Id="M-00FA_A-0001-01-0000_PV-1" Name="Validate" ValidationFunc="missingValidation" />
+            </ParameterValidations>
+            <Script>
+              function used(input, output, context) { }
+              function unused(input, output, context) { }
+              // function commented(input, output, context) { }
+              //function onlyCommented(input, output, context) { }
+            </Script>
+          </Static>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="General" Text="General">
+                <Button Id="M-00FA_A-0001-01-0000_B-1" Text="Missing" EventHandler="missingButton" />
+                <Button Id="M-00FA_A-0001-01-0000_B-2" Text="Used" EventHandler="used" />
+                <Button Id="M-00FA_A-0001-01-0000_B-3" Text="Commented" EventHandler="onlyCommented" />
+              </ParameterBlock>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
