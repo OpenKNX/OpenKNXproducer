@@ -147,8 +147,10 @@ partial class TemplateApplication
         if (File.Exists(lFileName))
         {
             string lJson = File.ReadAllText(lFileName, Encoding.UTF8);
-            lJson = FastRegex.LibraryJsonVersion().Replace(lJson, $"\"version\": \"{iVersion}\"");
-            File.WriteAllText(lFileName, lJson, Encoding.UTF8);
+            // replace just the first version, further ones belong to dependencies
+            string lNewJson = FastRegex.LibraryJsonVersion().Replace(lJson, $"\"version\": \"{iVersion}\"", 1);
+            if (lNewJson != lJson)
+                File.WriteAllText(lFileName, lNewJson, new UTF8Encoding(false));
         }
     }
 
