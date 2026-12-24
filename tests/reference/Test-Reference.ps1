@@ -10,11 +10,14 @@
   All sources are downloaded to .cache, no other OpenKNX directory is touched.
 .PARAMETER Name
   Run only these OAMs (names from oams.json).
+.PARAMETER NoBuild
+  Use the producer of the last run instead of building it.
 .PARAMETER Update
   Accept the current output as new reference.
 #>
 param(
     [string[]] $Name,
+    [switch] $NoBuild,
     [switch] $Update
 )
 $ErrorActionPreference = "Stop"
@@ -107,10 +110,45 @@ if ($Name) {
     $lOams = $lOams | Where-Object { $_.name -in $Name }
 }
 
-Write-Host "Building OpenKNXproducer..."
 $lBin = Join-Path $lCache "bin"
-& dotnet build (Join-Path $lRoot "../../OpenKNXproducer.csproj") -c Release -o $lBin --nologo -v quiet
-if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+if (-not $NoBuild) {
+    Write-Host "Building OpenKNXproducer..."
+    & dotnet build (Join-Path $lRoot "../../OpenKNXproducer.csproj") -c Release -o $lBin --nologo -v quiet
+    if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+}
+
+# Each OAM needs up to 1.5 GB of memory
+function Test-EnoughMemory([int] $iCount) {
+    if (-not (Get-Command Get-CimInstance -ErrorAction SilentlyContinue)) { return $false }
+    return (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory * 1KB -gt $iCount * 1.75GB
+}
+
+# Process OAMs in parallel. Not in the first run, because downloads share the same files.
+$lCompleteFile = Join-Path $lCache "complete-$((Get-FileHash (Join-Path $lRoot "oams.json")).Hash)"
+$lCount = @($lOams).Count
+if ($lCount -gt 1 -and (Test-Path $lCompleteFile) -and (Test-EnoughMemory $lCount)) {
+    $lShell = (Get-Process -Id $PID).Path
+    $lRuns = foreach ($lOam in $lOams) {
+        $lLog = Join-Path $lCache "run-$($lOam.name).log"
+        $lArguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Name $($lOam.name) -NoBuild"
+        if ($Update) { $lArguments += " -Update" }
+        $lProcess = Start-Process $lShell -ArgumentList $lArguments -NoNewWindow -PassThru -RedirectStandardOutput $lLog -RedirectStandardError "$lLog.err"
+        $null = $lProcess.Handle # otherwise the exit code is not available later on
+        @{ Name = $lOam.name; Process = $lProcess; Log = $lLog }
+    }
+    $lFailed = @()
+    foreach ($lRun in $lRuns) {
+        $lRun.Process.WaitForExit()
+        Get-Content $lRun.Log, "$($lRun.Log).err" | Where-Object { $_ -and $_ -notin "Done", "FAILED: $($lRun.Name)" } | Out-Host
+        if ($lRun.Process.ExitCode -ne 0) { $lFailed += $lRun.Name }
+    }
+    if ($lFailed) {
+        Write-Host "FAILED: $($lFailed -join ', ')" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "Done" -ForegroundColor Green
+    exit 0
+}
 
 $lFailed = @()
 foreach ($lOam in $lOams) {
@@ -122,11 +160,16 @@ foreach ($lOam in $lOams) {
     foreach ($lDir in $lActual, $lExpected, $lReference) { $null = New-Item -ItemType Directory -Force $lDir }
     Get-ChildItem $lActual | Remove-Item -Force
 
+    # the producer uses a Temp directory next to its executable, so each OAM needs its own copy
+    $lProducer = Join-Path $lCache "producer/$($lOam.name)"
+    $null = New-Item -ItemType Directory -Force $lProducer
+    Get-ChildItem $lBin -Exclude "Temp" | Copy-Item -Destination $lProducer -Recurse -Force
+
     $lWatch = [System.Diagnostics.Stopwatch]::StartNew()
     Push-Location $lOamDir
     try {
         # stderr goes to a file: PowerShell 5.1 turns redirected stderr of native programs into errors
-        $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" create --Debug --NoXsd -h knxprod.h $($lOam.xml)" `
+        $lProcess = Start-Process dotnet -ArgumentList "`"$lProducer/OpenKNXproducer.dll`" create --Debug --NoXsd -h knxprod.h $($lOam.xml)" `
             -WorkingDirectory $lOamDir -NoNewWindow -Wait -PassThru `
             -RedirectStandardOutput "$lActual/console.log" -RedirectStandardError "$lActual/error.log"
     }
@@ -181,5 +224,7 @@ if ($lFailed) {
     Write-Host "FAILED: $($lFailed -join ', ')" -ForegroundColor Red
     exit 1
 }
+# all sources are available now, the next run can work in parallel
+if (-not $Name) { $null = New-Item -ItemType File -Force $lCompleteFile }
 Write-Host "Done" -ForegroundColor Green
 exit 0
