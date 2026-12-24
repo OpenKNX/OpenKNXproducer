@@ -1020,25 +1020,28 @@ namespace OpenKNXproducer
             { "1 Byte", "DPT-4, DPT-5, DPT-6, DPT-17, DPT-18, DPT-20, DPT-21, DPT-25, DPT-26, DPT-236, DPT-238," },
             { "2 Bytes", "DPT-7, DPT-8, DPT-9, DPT-22, DPT-207, DPT-217, DPT-234, DPT-237, DPT-244, DPT-246," },
             { "3 Bytes", "DPT-10, DPT-11, DPT-30, DPT-206, DPT-225, DPT-232, DPT-240, DPT-250, DPT-254," },
-            { "4 Bytes", "DPT-12, DPT-13, DPT-14, DPT-15, DPT-27, DPT-241," },
-            { "5 Bytes", "DPT-252," },
+            { "4 Bytes", "DPT-12, DPT-13, DPT-14, DPT-15, DPT-27, DPT-241, DPT-253," },
+            { "5 Bytes", "DPT-248, DPT-252," },
             { "6 Bytes", "DPT-219, DPT-222, DPT-229, DPT-235, DPT-242, DPT-245, DPT-249, DPT-251," },
-            { "8 Bytes", "DPT-19, DPT-29, DPT-230, DPT-255, DPT-275," },
+            { "7 Bytes", "DPT-272," },
+            { "8 Bytes", "DPT-19, DPT-29, DPT-230, DPT-255, DPT-273, DPT-275, DPT-288," },
+            { "12 Bytes", "DPT-247," },
             { "14 Bytes", "DPT-16," },
             { "16 Bytes", "DPT-285," }
         };
         private static bool CheckComObjectSize(string iObjectSize, string iDatapointType)
         {
             if (string.IsNullOrEmpty(iDatapointType)) return true; // nothing to check
-            if (!sValidDptSizes.ContainsKey(iObjectSize)) return false; // unknown size
 
             string lDpt = iDatapointType;
             if (lDpt.StartsWith("DPST"))
             {
                 lDpt = lDpt[..lDpt.LastIndexOf('-')];
-                lDpt = lDpt.Replace("DPST", "DPT") + ',';
+                lDpt = lDpt.Replace("DPST", "DPT");
             }
+            lDpt += ','; // otherwise DPT-1 is also found in DPT-12
             if ("DPT-24, DPT-28,".Contains(lDpt)) return true; // any object size allowed
+            if (!sValidDptSizes.ContainsKey(iObjectSize)) return false; // unknown size
             return sValidDptSizes[iObjectSize].Contains(lDpt);
         }
 
