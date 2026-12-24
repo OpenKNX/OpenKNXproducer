@@ -1356,71 +1356,11 @@ namespace OpenKNXproducer
             return lValue;
         }
 
-        #region Reflection
-        private static object InvokeMethod(Type type, string methodName, object[] args)
-        {
-
-            var mi = type.GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic);
-            return mi.Invoke(null, args);
-        }
-
-        private static void SetProperty(Type type, string propertyName, object value)
-        {
-            PropertyInfo prop = type.GetProperty(propertyName, BindingFlags.NonPublic | BindingFlags.Static);
-            prop.SetValue(null, value, null);
-        }
-        #endregion
-
         private static string GetAbsWorkingDir(string iFilename)
         {
             string lResult = Path.GetFullPath(iFilename);
             lResult = Path.GetDirectoryName(lResult);
             return lResult;
-        }
-
-        private enum DocumentCategory
-        {
-            None,
-            Catalog,
-            Hardware,
-            Application
-        }
-
-        private static DocumentCategory GetDocumentCategory(XElement iTranslationUnit)
-        {
-            DocumentCategory lCategory = DocumentCategory.None;
-            string lId = iTranslationUnit.Attribute("RefId").Value;
-
-            lId = lId.Substring(6);
-            if (lId.StartsWith("_A-"))
-                lCategory = DocumentCategory.Application;
-            else if (lId.StartsWith("_CS-"))
-                lCategory = DocumentCategory.Catalog;
-            else if (lId.StartsWith("_H-") && lId.Contains("_CI-"))
-                lCategory = DocumentCategory.Catalog;
-            else if (lId.StartsWith("_H-") && lId.Contains("_P-"))
-                lCategory = DocumentCategory.Hardware;
-            else if (lId.StartsWith("_H-"))
-                lCategory = DocumentCategory.Hardware;
-
-            return lCategory;
-        }
-
-        private static void AddTranslationUnit(XElement iTranslationUnit, List<XElement> iLanguageList, string iNamespaceName)
-        {
-            // we assume, that here are adding just few TranslationUnits
-            // get parent element (Language)
-            XElement lSourceLanguage = iTranslationUnit.Parent;
-            string lSourceLanguageId = lSourceLanguage.Attribute("Identifier").Value;
-            XElement lTargetLanguage = iLanguageList.Elements("Child").FirstOrDefault(child => child.Attribute("Name").Value == lSourceLanguageId);
-            if (lTargetLanguage == null)
-            {
-                // we create language element
-                lTargetLanguage = new XElement(XName.Get("Language", iNamespaceName), new XAttribute("Identifier", lSourceLanguageId));
-                iLanguageList.Add(lTargetLanguage);
-            }
-            iTranslationUnit.Remove();
-            lTargetLanguage.Add(iTranslationUnit);
         }
 
         private static bool ValidateXsd(string iWorkingDir, string iTempFileName, string iXmlFileName, string iXsdFileName, bool iAutoXsd)
