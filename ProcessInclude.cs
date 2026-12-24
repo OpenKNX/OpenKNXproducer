@@ -1885,7 +1885,18 @@ namespace OpenKNXproducer
         {
             XmlDocument lConfig = new();
             string lConfigFileName = Path.Combine(iCurrentDir, iConfigFileName);
-            lConfig.Load(lConfigFileName);
+            try
+            {
+                lConfig.Load(lConfigFileName);
+            }
+            catch (IOException e)
+            {
+                throw new DocumentException(e.Message, e);
+            }
+            catch (XmlException e)
+            {
+                throw new DocumentException($"File {lConfigFileName} is not valid XML: {e.Message}", e);
+            }
             XmlNamespaceManager nsmgr = new(lConfig.NameTable);
             nsmgr.AddNamespace("oknxp", ProcessInclude.cOwnNamespace);
             GetMinVersions(lConfig, nsmgr);
