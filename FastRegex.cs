@@ -87,8 +87,3 @@ namespace OpenKNXproducer
         public static partial Regex JavaScriptCalcMessageId();
     }
 }
-// // No longer partial!
-// public class FastRegex
-// {
-//   public bool DoesItMatch(string input) => MyRegex.Foo().IsMatch(input);
-// }

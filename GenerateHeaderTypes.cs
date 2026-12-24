@@ -109,7 +109,6 @@ namespace OpenKNXproducer
 
         private static void OutputDefine(StringBuilder iHeader, string iTypeName, Dictionary<string, int> iValues)
         {
-            // iHeader.AppendLine($"#define {iTypeName}_COUNT {iValues.Count}");
             foreach (var lValue in iValues)
             {
                 iHeader.AppendLine($"#define {iTypeName}_{lValue.Key} {lValue.Value}");

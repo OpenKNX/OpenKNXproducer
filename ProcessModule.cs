@@ -139,7 +139,6 @@ namespace OpenKNXproducer
                         {
                             // we have to calculate module parameter size
                             XmlNodeList lParams = mRootNode.SelectNodes("./Static/Parameters/Parameter|./Static/Parameters/Union");
-                            // mModuleParamSize = CalcSubmodulesSize();
                             mModuleParamSize = ProcessInclude.CalcParamSize(lParams);
                             lAllocates.Value = (mModuleParamSize + SubmodulesParamSize).ToString();
                         }

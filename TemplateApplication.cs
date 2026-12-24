@@ -252,38 +252,6 @@ partial class TemplateApplication
             lTemplate.ParentNode.RemoveChild(lTemplate);
     }
 
-    // private void AddVersionAttribute(ProcessInclude iInclude)
-    // {
-    //     // find version attribute
-    //     XmlNodeList lVersionList = iInclude.SelectNodes("//oknxp:version");
-    //     if (lVersionList.Count > 0)
-    //     {
-    //         XmlNode lVersion = mDocument.ImportNode(lVersionList[0], false);
-    //         XmlNode lApplication = mDocument.SelectSingleNode("//ApplicationProgram", nsmgr);
-    //         lApplication?.ParentNode.InsertBefore(lVersion, lApplication);
-
-    //         // we calculate the default
-    //         string lAppId = lVersion.NodeAttr("OpenKnxId");
-    //         lAppId = lAppId.Replace("0x", "");
-    //         string lAppNumber = lVersion.NodeAttr("ApplicationNumber");
-    //         bool lDefault = int.TryParse(lAppId, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lAppIdInt);
-    //         int lAppNumberInt = 0;
-    //         if (lDefault)
-    //             lDefault = int.TryParse(lAppNumber, out lAppNumberInt);
-    //         // we also handle a preset BaggagesRootDir
-    //         string lRootDir = lVersion.NodeAttr("BaggagesRootDir");
-    //         if (lRootDir == "")
-    //             if (lDefault)
-    //                 lRootDir = $"{lAppIdInt:X02}/{lAppNumberInt:X02}";
-    //         if (lRootDir != "") iInclude.BaggagesBaseDir = lRootDir.Replace('/', '\\');
-    //         string lSerialNumber = lVersion.NodeAttr("SerialNumber");
-    //         if (lSerialNumber == "")
-    //             if (lDefault)
-    //                 lSerialNumber = $"0x{lAppIdInt:X02}{lAppNumberInt:X02}";
-    //         if (lSerialNumber != "") ProcessInclude.AddConfig("SerialNumber", lSerialNumber);
-    //     }
-    // }
-
     private void AddDynamicPart(ProcessInclude iInclude)
     {
         // find dynamic Element

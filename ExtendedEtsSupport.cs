@@ -106,7 +106,6 @@ static class ExtendedEtsSupport
                 lParameterInsert.ParentNode.AppendChild(lParameter);
             }
             lParameterInsert.ParentNode.RemoveChild(lParameterInsert);
-            // lParameterInsert.Attributes["Id"].Value = lParameterInsert.Attributes["Id"].Value.Replace("%ProducerModuleId%", "%OpenKNXProducerModuleId%");
             if (moduleCount <= 0)
                 Console.WriteLine("OK (skipped, Common too old)");
             else
@@ -252,9 +251,6 @@ static class ExtendedEtsSupport
             string lText = lEntry.Key.prefix;
             if (lEntry.Key.ConfigTransferName != "")
                 lText = lEntry.Key.ConfigTransferName;
-            // if (lText == "BASE")
-            //     lText = "Allgemein";
-            // else
             for (int lIndex = 0; lIndex < lChannels.Count; lIndex++)
             {
                 if (!lIterator.MoveNext())
@@ -318,7 +314,6 @@ static class ExtendedEtsSupport
         if (lScript == null)
             return false;
         lScript.InnerText = ParameterInfo + "\n\n" + lScript.InnerText;
-        // return true;
         GenerateModuleSelector(iInclude, iApplicationVersion, iApplicationNumber);
         GenerateModuleListPostprocess(iInclude);
         return true;
@@ -440,7 +435,6 @@ static class ExtendedEtsSupport
             Program.Message(true, "Duplicate suffix {0} for module {1}, usually this means you included module {1} twice (copy/paste without changing prefix?)", lSuffix, iDefine.prefix);
         else
             lDict.Add(lSuffix, lOutput);
-        // Console.WriteLine("{2}: {0}, {1} Bytes", lOutput, lOutput.Length, iDefine.prefix);
     }
 
 }

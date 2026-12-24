@@ -17,7 +17,6 @@ namespace OpenKNXproducer
     {
         public static string WorkingDir = "";
 
-
         // Node cache
         static Dictionary<string, XmlNode> gIds = new Dictionary<string, XmlNode>();
 
@@ -558,9 +557,6 @@ namespace OpenKNXproducer
                         {
                             lCheck.WriteFail("{0} {1}: The first Id-Part {2}{3} should fit to the RefId-Part {2}{4} (OpenKNX naming convention)", lNode.Name, lId, lIds[1], lIds[2], lRefIds[2]);
                         }
-                        // if (!lIds[4].StartsWith(lIds[2])) {
-                        //     lCheck.WriteFail("{0} {1}: The first Id-Part {2} should fit to the second Id-Part {3} (OpenKNX naming convention)", lNode.Name, lId, lIds[2], lIds[4]);
-                        // }   
                     } 
                 }
             }
@@ -793,9 +789,6 @@ namespace OpenKNXproducer
             foreach (XmlNode lNode in lNodes)
             {
                     string lText = string.Format("Channel {0} is a child of an other Channel, ETS has problems with this construct. Use as child a ParameterBlock with ShowInComObjectTree Attribute.", lNode.NodeAttr("Name"));
-                    // if (ExtendedEtsSupport.ModulesListGenerated)
-                    //     lCheck.WriteFail(lText);
-                    // else
                         lCheck.WriteWarn(8, lText);
             }
             lCheck.Finish();
@@ -813,12 +806,9 @@ namespace OpenKNXproducer
             Regex lConfigName = FastRegex.ConfigName();
             foreach (XmlAttribute lAttr in lNodes)
             {
-                // if (lAttr.Value.Contains('%'))
-                // {
                 Match lMatch = lConfigName.Match(lAttr.Value);
                     if (lMatch.Success)
                         lCheck.WriteWarn(2, "The value {0} of attribute {1} in node {2} might be an unreplaced config entry", lAttr.Value, lAttr.Name, lAttr.OwnerElement.Name);
-                // }
             }
             lCheck.Finish();
 
@@ -1268,7 +1258,6 @@ namespace OpenKNXproducer
 
         private static bool ValidateXsd(string iWorkingDir, string iTempFileName, string iXmlFileName, string iXsdFileName, bool iAutoXsd)
         {
-            // iDocument.Save("validationTest.xml");
             string lContent = File.ReadAllText(iTempFileName);
             XDocument lDocument = XDocument.Parse(lContent, LoadOptions.SetLineInfo);
             lDocument.Root.Attribute("oldxmlns")?.Remove();
@@ -1320,11 +1309,6 @@ namespace OpenKNXproducer
 
         private static int ExportKnxprod(string iWorkingDir, string iKnxprodFileName, string iTempXmlFileName, string iXsdFileName, bool iIsDebug, bool iAutoXsd, string iBaggagesDirName = "")
         {
-            // if (iPathETS == "")
-            // {
-            //     Console.WriteLine("No ETS found, skipped knxprod creation!");
-            //     return 0;
-            // }
             if (ValidateXsd(iWorkingDir, iTempXmlFileName, iTempXmlFileName, iXsdFileName, iAutoXsd)) return 1;
             // delete output in case it exists
             File.Delete(iKnxprodFileName);
@@ -1365,9 +1349,6 @@ namespace OpenKNXproducer
                 Console.WriteLine(e.ToString());
                 lResult = 1;
             }
-
-            // if (!iIsDebug)
-            //     System.IO.Directory.Delete(Path.Combine(localPath, "Temp"), true);
 
             if (lResult == 0) {
                 Console.ForegroundColor = ConsoleColor.Green;
@@ -1599,11 +1580,8 @@ namespace OpenKNXproducer
             lXmlFile = lXmlFile.Replace("%ApplicationVersion%", opts.ApplicationVersion.ToString().Trim());
             lXmlFile = lXmlFile.Replace("%HardwareName%", SecurityElement.Escape(opts.HardwareName.Trim()));
             lXmlFile = lXmlFile.Replace("%HardwareVersion%", opts.HardwareVersion.ToString().Trim());
-            // lXmlFile = lXmlFile.Replace("%HardwareVersionEncoded%", GetEncoded(opts.HardwareVersion.ToString()));
             lXmlFile = lXmlFile.Replace("%SerialNumber%", SecurityElement.Escape(opts.SerialNumber.Trim()));
-            // lXmlFile = lXmlFile.Replace("%SerialNumberEncoded%", GetEncoded(opts.SerialNumber));
             lXmlFile = lXmlFile.Replace("%OrderNumber%", SecurityElement.Escape(opts.OrderNumber.Trim()));
-            // lXmlFile = lXmlFile.Replace("%OrderNumberEncoded%", GetEncoded(opts.OrderNumber));
             lXmlFile = lXmlFile.Replace("%ProductName%", SecurityElement.Escape(opts.ProductName.Trim()));
             lXmlFile = lXmlFile.Replace("%MaskVersion%", SecurityElement.Escape(opts.MaskVersion.Trim()));
             lXmlFile = lXmlFile.Replace("%MediumTypes%", SecurityElement.Escape(opts.MediumTypes.Trim()));
@@ -1629,7 +1607,6 @@ namespace OpenKNXproducer
             string lBaggageDirName = Path.Combine(WorkingDir, lInclude.BaggagesName);
             if (Directory.Exists(lBaggageDirName)) Directory.Delete(lBaggageDirName, true);
             if (opts.Debug) TemplateApplication.IsDebugMode = true;
-            // Directory.CreateDirectory(lBaggageDirName);
             bool lWithVersions = lInclude.Expand();
             // We restore the original namespace in File
             lInclude.SetNamespace();
@@ -1649,7 +1626,6 @@ namespace OpenKNXproducer
             if (opts.Debug) Console.WriteLine("Writing debug file to {0}", lTempXmlFileName);
             lXml.Save(lTempXmlFileName);
             HardwareSupportCustom.Save(opts.XmlFileName);
-            // File.WriteAllText(Path.ChangeExtension(lTempXmlFileName, ".params.js"), ProcessInclude.ParameterInfo);
             // we check against old file content
             bool lIsEqual = false;
             string lHeaderGenerated = lInclude.HeaderGenerated;
@@ -1732,7 +1708,6 @@ namespace OpenKNXproducer
             string lFileName = Path.ChangeExtension(opts.XmlFileName, "xml");
             Console.WriteLine("Reading and resolving xml file {0}", lFileName);
             ProcessInclude lInclude = ProcessInclude.Factory(opts.XmlFileName, "");
-            // ProcessInclude.Renumber = !opts.NoRenumber;
             lInclude.LoadAdvanced(lFileName);
             lInclude.SetNamespace();
             XmlDocument lXml = lInclude.GetDocument();

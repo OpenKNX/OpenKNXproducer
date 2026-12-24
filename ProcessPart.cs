@@ -295,7 +295,6 @@ namespace OpenKNXproducer
                         for (int lCount = lFrom + 1; lCount <= lTo; lCount++)
                         {
                             XmlNode lNewInclude = lNode.CloneNode(true);
-                            // XmlNode lNewInclude = lNode.OwnerDocument.ImportNode(lNode, true);
                             lNode.ParentNode.InsertAfter(lNewInclude, lLastInsert);
                             lNewInclude.Attributes["instance"].Value = lCount.ToString();
                             lIncludeNodes.Add(lNewInclude);

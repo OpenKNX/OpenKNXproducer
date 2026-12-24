@@ -123,7 +123,6 @@ namespace OpenKNXproducer
                     lResult.VerifyFile = lVerify.NodeAttr("File");
                     lResult.VerifyRegex = lVerify.NodeAttr("Regex", "\\s\"version\":\\s\"(\\d{1,2}).(\\d{1,2}).*\",");
                     lResult.VerifyVersion = TemplateApplication.ParseNumberValue("ModuleVersion", lVerify.NodeAttr("ModuleVersion", "-1"));
-                    // int.TryParse(lVerify.NodeAttr("ModuleVersion", "-1"), out lResult.VerifyVersion);
                 }
                 lResult.share = iDefineNode.NodeAttr("share");
                 lResult.NoConfigTransfer = iDefineNode.NodeAttr("noConfigTransfer") == "true";

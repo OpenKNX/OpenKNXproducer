@@ -25,7 +25,6 @@ namespace OpenKNXproducer
         private readonly XmlDocument mDocument = new();
         private bool mLoaded = false;
         readonly StringBuilder mHeaderGenerated = new();
-        // public static Version MinVersion = new(0, 0, 0);
         private static readonly Dictionary<string, XmlNode> sParameterTypes = new();
         private bool mParameterTypesFetched;
         private static readonly Dictionary<string, ProcessInclude> gIncludes = new();
@@ -253,7 +252,6 @@ namespace OpenKNXproducer
             string lXmlFileName = Path.GetFileName(iXmlFileName);
             if (gIncludes.ContainsKey(lXmlFileName))
             {
-                // Console.WriteLine("Reusing existing include {0}", iXmlFileName);
                 lInclude = gIncludes[lXmlFileName];
             }
             else
@@ -434,7 +432,6 @@ namespace OpenKNXproducer
                     if (lDefine != null)
                     {
                         int lBlockSize = lDefine.KoBlockSize;
-                        // if (lBlockSize == 0) return;
                         int lOffset = lDefine.KoOffset;
                         _ = int.TryParse(lMatch.Groups[2].Value, out int lChannel);
                         if (int.TryParse(lMatch.Groups[1].Value, out int lShift))
@@ -507,11 +504,6 @@ namespace OpenKNXproducer
             string lValue = iAttr.Value;
             if ((lValue.Contains("%T%") || lValue.Contains("%TT%")))
             {
-                // if (!lAttr.Value.Contains("_MD-"))
-                // {
-                //     lValue = lValue.Replace("_PS-", "_PST-");
-                //     lValue = lValue.Replace("_PB-", "_PBT-");
-                // }
                 string lModuleType = iInclude.ModuleType.ToString();
                 if (lValue.Contains("%TT%"))
                 {
@@ -525,7 +517,6 @@ namespace OpenKNXproducer
             }
             lValue = ReplaceChannelTemplate(lValue, iChannel);
             lValue = ReplaceKoTemplate(iDefine, lValue, iChannel, iInclude, iAttr.Name == "Number", iAttr);
-            // lAttr.Value = lAttr.Value.Replace("%N%", mChannelCount.ToString());
             if (iAttr.Name == "Name" && iAttr.OwnerElement.Name != "ParameterType" && iTargetNode.Name != "Argument" && !iInclude.IsInnerInclude)
                 if (!lValue.StartsWith(iInclude.mHeaderPrefixName))
                     lValue = iInclude.mHeaderPrefixName + lValue;
@@ -563,7 +554,6 @@ namespace OpenKNXproducer
                         XmlNode lParameter = lParameterLookup[lId];
                         string lText = lParameter.NodeAttr("Text");
                         lText = ParseDocumentation.GetChapterId(lText, iDefine.prefixDoc);
-                        // Console.WriteLine(lText);
                         lAttribute.Value = lText;
                     }
                 }
@@ -584,7 +574,6 @@ namespace OpenKNXproducer
             {
                 XmlNode lAttr = lMemory.Attributes.GetNamedItem("Offset");
                 int lOffset = int.Parse(lAttr.Value);
-                // if (iInclude.ChannelCount > (AbsoluteSingleParameters ? 1 : 0))
                 if (iInclude.ChannelCount > (AbsoluteSingleParameters ? 1 : 0))
                     lOffset += iInclude.ParameterBlockOffset + (iChannel - 1) * iInclude.ParameterBlockSize;
                 lAttr.Value = lOffset.ToString();
@@ -624,19 +613,10 @@ namespace OpenKNXproducer
                 ProcessChannel(iDefine, iChannel, lChild, iInclude);
             }
         }
-        // static void ProcessChannel(DefineContent iDefine, int iChannel, XmlNode iTargetNode, ProcessInclude iInclude)
-        // {
-        //     XmlNodeList lAttrs = iTargetNode.SelectNodes("*/@*");
-        //     foreach (XmlAttribute lAttr in lAttrs)
-        //     {
-        //         ProcessAttribute(iDefine, iChannel, lAttr, iInclude);
-        //     }
-        // }
 
         void ProcessBaggage(DefineContent iDefine, int iChannel, XmlNode iTargetNode, ProcessInclude iInclude)
         {
             // Baggage-node
-            // Console.WriteLine($"Processing baggages of {iInclude.mXmlFileName}");
             XmlNode lBaggageIdAttr = iTargetNode.Attributes.GetNamedItem("Id");
             if (lBaggageIdAttr != null)
             {
@@ -664,10 +644,8 @@ namespace OpenKNXproducer
                     // for ETS, we need a zip and ensure, that it is generated
                     lFileNameAttr.Value = lFileName + ".zip";
                     // the path has to go to the specific application folder of the root application
-                    // lPath = DetermineBaggagePath(lPath);
                     if (mCurrentDir == iInclude.mCurrentDir)
                     {
-                        // BaggagesBaseDir = lPath;
                         if (!mBaggageTargetZipDirName.ContainsKey(lBaggageId))
                         {
                             mBaggageTargetZipDirName.Add(lBaggageId, lFileName);
@@ -799,10 +777,6 @@ namespace OpenKNXproducer
                 lInlineData = string.Format("0000{0:X4}{1:X2}00", lCalcAppNumber, lDerivedVersion);
                 lVersionInfoProducer = string.Format("00FA{0:X4}{1:X2}", lCalcAppNumber, lDerivedVersion);
                 lVersionMessage = string.Format("{0}.{1}", (lDerivedVersion >> 4), (lDerivedVersion & 0x0F));
-                // XmlNode lLdCtrlCompareProp = iTargetNode.SelectSingleNode("//LdCtrlCompareProp");
-                // if (lLdCtrlCompareProp != null) {
-                //     lLdCtrlCompareProp.Attributes.GetNamedItem("InlineData").Value = lInlineData;
-                // }
                 // we create a comment from version node
                 string lVersion = " " + string.Join(" ", lMcVersionNode.OuterXml.Split().Skip(1).SkipLast(2)) + " ";
                 XmlNode lVersionComment = ((XmlDocument)iTargetNode).CreateComment(lVersion);
@@ -867,8 +841,6 @@ namespace OpenKNXproducer
                             lParameterBlockCount = RenumberParameterBlock(lParameterBlockCount, lAttr);
                         }
                     }
-                    // lAttr.Value = lAttr.Value.Replace("_PST-", "_PS-");
-                    // lAttr.Value = lAttr.Value.Replace("_PBT-", "_PB-");
                 }
             }
             // move OAM-specific definitions to visible channel (common)
@@ -924,16 +896,9 @@ namespace OpenKNXproducer
             {
                 string lReplacesVersions = lReplacesVersionsAttribute.Value;
                 Console.WriteLine("- ReplacesVersions entry is: {0}", lReplacesVersions);
-                // string lOldVersion = string.Format(" {0}", lApplicationVersion - 1);
-                // if (!lReplacesVersions.Contains(lOldVersion) && lReplacesVersions != (lApplicationVersion - 1).ToString()) lReplacesVersionsAttribute.Value += lOldVersion;
             }
             // set the right Size attributes
-            // XmlNodeList lNodes = iTargetNode.SelectNodes("(//RelativeSegment | //LdCtrlRelSegment | //LdCtrlWriteRelMem)[@Size]");
             string lSize = ParameterBlockSize.ToString();
-            // foreach (XmlNode lNode in lNodes) {
-            //     lNode.Attributes.GetNamedItem("Size").Value = lSize;
-            // }
-            // Console.WriteLine("- Final parameter size is {0}", lSize);
             string lPartId = CalculateId(lApplicationNumber, lApplicationVersion);
             string lHardwareId = "M-00FA_H-%SerialNumberEncoded%-%HardwareVersionEncoded%";
             string lHardware2ProgramId = lHardwareId + "_HP" + lPartId;
@@ -972,10 +937,6 @@ namespace OpenKNXproducer
                 }
 
             }
-            // XmlNodeList lCatalog = iTargetNode.SelectNodes("/KNX/ManufacturerData/Manufacturer/Catalog/descendant::*/@*");
-            // XmlNodeList lHardware = iTargetNode.SelectNodes("/KNX/ManufacturerData/Manufacturer/Hardware/descendant::*/@*");
-            // XmlNodeList lStatic = iTargetNode.SelectNodes("/KNX/ManufacturerData/Manufacturer/ApplicationPrograms/ApplicationProgram/Static/descendant::*/@*");
-            // var lNodes = lCatalog.Cast<XmlNode>().Concat(lHardware.Cast<XmlNode>().Concat<XmlNode>(lStatic.Cast<XmlNode>())).ToList();
             var lNodes = iTargetNode.SelectNodes("/KNX/ManufacturerData/Manufacturer/*[self::Catalog or self::Hardware or self::Languages or self::ApplicationPrograms/ApplicationProgram/Static]/descendant::*/@*[contains(.,'%')]");
             foreach (XmlNode lNode in lNodes)
             {
@@ -999,7 +960,6 @@ namespace OpenKNXproducer
                     lValue = lValue.Replace("%MaxKoNumber%", sMaxKoNumber.ToString());
                     lValue = lValue.Replace("-%MaxKoNumber%", (-sMaxKoNumber).ToString());
                     lValue = lValue.Replace("%MaxKoNumber-1%", (sMaxKoNumber - 1).ToString());
-                    // lValue = lValue.Replace("-%MaxKoNumber-1%", (-sMaxKoNumber + 1).ToString());
                     lNode.Value = lValue;
                 }
             }
@@ -1236,11 +1196,9 @@ namespace OpenKNXproducer
             // before the next PB is offered.
             string lValue = lAttr.Value;
             int lPos = lValue.IndexOf("_PB-");
-            // if (lAttr.Value.Substring(lPos + 4).Contains('_'))
             if (lValue[(lPos + 4)..].Contains('_'))
             {
                 // this is a subblock, we assume, that its main block was already renumbered
-                // lValue = lAttr.Value.Substring(0, lAttr.Value.LastIndexOf("_"));
                 lValue = lValue[..lValue.LastIndexOf("_")];
                 lAttr.Value = lAttr.Value.Replace(lValue, mLastParameterBlockId);
             }
@@ -1294,7 +1252,6 @@ namespace OpenKNXproducer
                     {
                         string lParameterTypeId = iParameter.NodeAttr("ParameterType");
                         lSizeNode = ParameterType(lParameterTypeId);
-                        // if (lSizeNode != null) lSizeInBitAttribute = lSizeNode.SelectSingleNode("*/@SizeInBit");
                         if (lSizeNode != null) lSizeInBitAttribute = lSizeNode.Attributes.GetNamedItem("SizeInBit");
                     }
                     if (lSizeNode != null)
@@ -1363,7 +1320,6 @@ namespace OpenKNXproducer
         private static string ReplaceChannelName(string iName)
         {
             string lResult = iName;
-            // if (iName.Contains("%C%")) lResult = iName.Remove(0, iName.IndexOf("%C%") + 3);
             lResult = iName.Replace("%C%", "");
             lResult = lResult.Replace(" ", "_");
             return lResult;
@@ -1462,8 +1418,6 @@ namespace OpenKNXproducer
                 else
                     lOut.AppendFormat("#define Ko{0}{3,-35} (knx.getGroupObject({0}Ko{1}))", iHeaderPrefixName, lName, lNumber, lName);
                 lOut.AppendLine();
-                // lOut.AppendFormat("#define Ko{0}{1,-35} Ko{0}{3}", iHeaderPrefixName, lName, lNumber, lName + "(0)");
-                // lOut.AppendLine();
                 lResult = true;
             }
             if (lResult)
@@ -1504,7 +1458,6 @@ namespace OpenKNXproducer
                     cOut.AppendLine();
                 }
                 int lSize = ExportHeaderParameter(iNodes, iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
-                // if (lSize != mParameterBlockSize) throw new ArgumentException(string.Format("ParameterBlockSize {0} calculation differs from header file calculated ParameterBlockSize {1}", mParameterBlockSize, lSize));
                 mHeaderParameterBlockGenerated = true;
             }
         }
@@ -1512,14 +1465,12 @@ namespace OpenKNXproducer
         static string RemoveControlChars(string iText)
         {
             return iText.Replace("\n", "");
-            // return new string(iText.Where(c => !char.IsControl(c)).ToArray());
         }
 
         public int ExportHeaderParameter(XmlNodeList iNodes, DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName, bool iWithAbsoluteOffset, string iChannelCalculation = "", string iChannelArgs = "")
         {
             int lMaxSize = 0;
             StringBuilder lOut = new StringBuilder();
-            // XmlNodeList lNodes = mDocument.SelectNodes("//ApplicationProgram/Static/Parameters/Parameter|//ApplicationProgram/Static/Parameters/Union/Parameter");
             foreach (XmlNode lNode in iNodes)
             {
                 XmlNode lMemoryNode;
@@ -1841,7 +1792,6 @@ namespace OpenKNXproducer
                 lIsNew = true;
                 if (IsScript)
                 {
-                    // mDocument.CreateXmlDeclaration("1.0", "UTF-8", "no");
                     XmlElement lElement = mDocument.CreateElement("Script");
                     mDocument.AppendChild(lElement);
                     lElement.AppendChild(mDocument.CreateTextNode(lFileData));
@@ -1919,9 +1869,7 @@ namespace OpenKNXproducer
                 }
                 else
                 {
-                    // int lEnd = lFileData.IndexOf("\"", lStart + 8) + 1;
                     iXmlString = iXmlString.Remove(lStart, 38);
-                    // lFileData = lFileData.Substring(0, lStart) + lFileData.Substring(lEnd);
                 }
             }
             else
@@ -2096,7 +2044,6 @@ namespace OpenKNXproducer
                 // generate application facade
                 TemplateApplication lTemplateApplication = new();
                 var lDocument = lTemplateApplication.Generate(this, lGenerate[0]);
-                // lDocument = ReplaceXmlns(lDocument);
                 mDocument.LoadXml(lDocument);
                 InitNamespaceManager();
             }
@@ -2218,7 +2165,6 @@ namespace OpenKNXproducer
                         // TODO: Improve this in a more generic way
                         ReplaceDocumentStrings(lInclude.mDocument, "%N%", lInclude.OriginalChannelCount.ToString());
                         ReplaceDocumentStrings(lInclude.mDocument, "%N-1%", (lInclude.OriginalChannelCount - 1).ToString());
-                        // ReplaceDocumentStrings(lInclude.mDocument, "-%N-1%", (-lInclude.OriginalChannelCount + 1).ToString());
                     }
                 }
                 // here we do template processing and repeat the template as many times as
@@ -2267,18 +2213,14 @@ namespace OpenKNXproducer
                 // mDocument.Save("xml/" + lFileName);
                 if (lHeaderPrefixName != "" && !lInclude.IsScript)
                 {
-                    // if (lInclude.mHeaderParameterBlockGenerated)
-                    //     ReplaceKoTemplateFinal(lDefine, lInclude, mDocument);
                     if (lIsDynamicPart && !lInclude.IsInnerInclude)
                         ProcessHelpContext(lDefine, mDocument, lInclude);
                 }
-                // if (lHeaderPrefixName != "") ProcessIncludeFinish(lChildren);
                 //if this fails, something is wrong
             }
             if (lDefineNodes != null && lDefineNodes.Count > 0)
                 foreach (XmlNode lDefineNode in lDefineNodes)
                     lDefineNode.ParentNode.RemoveChild(lDefineNode);
-            // catch { }
         }
 
         private static void ReplacePrefix(DefineContent iDefine, ProcessInclude iInclude)
@@ -2304,14 +2246,10 @@ namespace OpenKNXproducer
 
         private void ExportHeader(DefineContent iDefine, string iHeaderPrefixName, ProcessInclude iInclude, XmlNodeList iChildren = null)
         {
-            // iInclude.ParseHeaderFile(iHeaderFileName);
-            // if (iInclude.IsInnerInclude)
-            //     return;
             XmlNodeList lParameterNodes;
             if (sParameterTypes.Count > 0)
             {
                 // the main document contains necessary ParameterTypes definitions
-                // lParameterNodes = mDocument.SelectNodes("//ApplicationProgram/Static/Parameters/Parameter|//ApplicationProgram/Static/Parameters/Union");
                 // there are new parameters in include, we have to calculate a new parameter offset
                 lParameterNodes = mDocument.SelectNodes("//ApplicationProgram/Static/Parameters/Parameter|//ApplicationProgram/Static/Parameters/Union");
                 if (lParameterNodes != null)
