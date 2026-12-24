@@ -1750,9 +1750,25 @@ namespace OpenKNXproducer
             if (opts.OutputFile == "") lOutputFileName = Path.ChangeExtension(opts.XmlFileName, "knxprod");
             Console.WriteLine("Reading xml file {0} writing to {1}", opts.XmlFileName, lOutputFileName);
 
+            try
+            {
+                return ExportXmlFile(opts, lOutputFileName);
+            }
+            catch (XmlException e)
+            {
+                throw new DocumentException($"File {opts.XmlFileName} is not valid XML: {e.Message}", e);
+            }
+            catch (IOException e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                throw new DocumentException(e.Message, e);
+            }
+        }
+
+        private static int ExportXmlFile(KnxprodOptions opts, string iOutputFileName)
+        {
             string lWorkingDir = GetAbsWorkingDir(opts.XmlFileName);
             if (!opts.ExchangeKoTexts)
-                return ExportKnxprod(lWorkingDir, lOutputFileName, opts.XmlFileName, opts.XsdFileName, false, !opts.NoXsd);
+                return ExportKnxprod(lWorkingDir, iOutputFileName, opts.XmlFileName, opts.XsdFileName, false, !opts.NoXsd);
 
             // we never change the input file, a second call would exchange the texts back
             string lTempXmlFileName = Path.GetTempFileName();
@@ -1762,7 +1778,7 @@ namespace OpenKNXproducer
                 lXml.Load(opts.XmlFileName);
                 ExchangeKoTextAndFunctionText(lXml);
                 lXml.Save(lTempXmlFileName);
-                return ExportKnxprod(lWorkingDir, lOutputFileName, lTempXmlFileName, opts.XsdFileName, false, !opts.NoXsd);
+                return ExportKnxprod(lWorkingDir, iOutputFileName, lTempXmlFileName, opts.XsdFileName, false, !opts.NoXsd);
             }
             finally
             {
