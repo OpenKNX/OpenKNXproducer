@@ -287,12 +287,12 @@ Invoke-DotnetExecute -message "- Publish OpenKNXproducer for Linux arm64 ..." -a
 
 # Copy publish version to release folder structure
 Write-Host "- Copy publish openKNXproducer binaries to release folder structure ..." -ForegroundColor Green -NoNewline
-Copy-Item bin/Debug/net9.0/win-x64/publish/OpenKNXproducer.exe   release/tools/Windows/OpenKNXproducer-x64.exe
-Copy-Item bin/Debug/net9.0/win-x86/publish/OpenKNXproducer.exe   release/tools/Windows/OpenKNXproducer-x86.exe
-Copy-Item bin/Debug/net9.0/osx-x64/publish/OpenKNXproducer       release/tools/MacOS/x64/OpenKNXproducer
-Copy-Item bin/Debug/net9.0/osx-arm64/publish/OpenKNXproducer     release/tools/MacOS/arm64/OpenKNXproducer
-Copy-Item bin/Debug/net9.0/linux-x64/publish/OpenKNXproducer     release/tools/Linux/x64/OpenKNXproducer
-Copy-Item bin/Debug/net9.0/linux-arm64/publish/OpenKNXproducer   release/tools/Linux/arm64/OpenKNXproducer
+Copy-Item bin/Debug/net10.0/win-x64/publish/OpenKNXproducer.exe   release/tools/Windows/OpenKNXproducer-x64.exe
+Copy-Item bin/Debug/net10.0/win-x86/publish/OpenKNXproducer.exe   release/tools/Windows/OpenKNXproducer-x86.exe
+Copy-Item bin/Debug/net10.0/osx-x64/publish/OpenKNXproducer       release/tools/MacOS/x64/OpenKNXproducer
+Copy-Item bin/Debug/net10.0/osx-arm64/publish/OpenKNXproducer     release/tools/MacOS/arm64/OpenKNXproducer
+Copy-Item bin/Debug/net10.0/linux-x64/publish/OpenKNXproducer     release/tools/Linux/x64/OpenKNXproducer
+Copy-Item bin/Debug/net10.0/linux-arm64/publish/OpenKNXproducer   release/tools/Linux/arm64/OpenKNXproducer
 Write-Host "`t$checkmarkChar Done" -ForegroundColor Green
 
 
