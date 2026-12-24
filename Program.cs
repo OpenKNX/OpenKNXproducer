@@ -1166,6 +1166,20 @@ namespace OpenKNXproducer
 
         static Dictionary<string, XmlNode> sParameterTypes = null;
 
+        /// <summary>
+        /// MaxInclusive is exactly one too large, this was not detected before producer 4.5.0.
+        /// The message contains just the ParameterType, so it is written once and not for each parameter
+        /// </summary>
+        private static void ReportMaxInclusiveExceeded(CheckHelper iCheck, XmlNode iParameterType, XmlNode iTypeNumber, long iMax)
+        {
+            const string lMessage = "MaxInclusive of ParameterType {0} (SizeInBit=\"{1}\", {2}) cannot be greater than {3}, value is '{4}'";
+            object[] lParams = [iParameterType.NodeAttr("Name"), iTypeNumber.NodeAttr("SizeInBit"), iTypeNumber.NodeAttr("Type"), iMax - 1, iMax];
+            if (iCheck.CheckVersion("4.5.0"))
+                iCheck.WriteFail(lMessage, lParams);
+            else
+                iCheck.WriteWarn(11, lMessage, lParams);
+        }
+
         private static string CheckParameterValueIntegrity(XmlNode iTargetNode, CheckHelper iCheck, XmlNode iParameterNode, string iValue, string iMessage)
         {
             string lValue = iValue;
@@ -1258,6 +1272,8 @@ namespace OpenKNXproducer
                                         iCheck.WriteFail("MinInclusive of {0} cannot be smaller than 0, value is '{1}'", iMessage, min);
                                     if (max > maxSize)
                                         iCheck.WriteFail("MaxInclusive of {0} cannot be greater than {1}, value is '{2}'", iMessage, maxSize - 1, max);
+                                    else if (max == maxSize)
+                                        ReportMaxInclusiveExceeded(iCheck, sParameterTypes[lParameterType], lChild, max);
                                     break;
 
                                 case "signedInt":
@@ -1265,6 +1281,8 @@ namespace OpenKNXproducer
                                         iCheck.WriteFail("MinInclusive of {0} cannot be smaller than {1}, value is '{2}'", iMessage, ((maxSize / 2) * (-1)), min);
                                     if (max > ((maxSize / 2)))
                                         iCheck.WriteFail("MaxInclusive of {0} cannot be greater than {1}, value is '{2}'", iMessage, ((maxSize / 2) - 1), max);
+                                    else if (max == maxSize / 2)
+                                        ReportMaxInclusiveExceeded(iCheck, sParameterTypes[lParameterType], lChild, max);
                                     break;
                             }
                             if (lDummyLong < min)
