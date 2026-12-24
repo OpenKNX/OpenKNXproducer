@@ -219,8 +219,8 @@ namespace OpenKNXproducer
             (time & 0xC000) == 0xC000 ? (time & 0x3FFF) * 100 : \
             (time & 0xC000) == 0x0000 ? (time & 0x3FFF) * 1000 : \
             (time & 0xC000) == 0x4000 ? (time & 0x3FFF) * 60000 : \
-            (time & 0xC000) == 0x8000 ? ((time & 0x3FFF) > 1000 ? 3600000 : \
-                                         (time & 0x3FFF) * 3600000 ) : 0 )
+            (time & 0xC000) == 0x8000 ? ((time & 0x3FFF) > 1000 ? 3600000000U : \
+                                         (time & 0x3FFF) * 3600000U ) : 0 )
                                              
 ");
                     mHeaderGenerated.Insert(0, "#pragma once\n\n");
