@@ -5,6 +5,11 @@ using System.Globalization;
 
 namespace OpenKNXproducer
 {
+    /// <summary>
+    /// A document cannot be processed due to an error of the user (i.e. missing file), the message is sufficient to fix it
+    /// </summary>
+    public class DocumentException(string iMessage, Exception iInner) : Exception(iMessage, iInner) { }
+
     public partial class ProcessInclude
     {
 
@@ -1854,7 +1859,15 @@ namespace OpenKNXproducer
                 string labsoluteFilePath = PathHelper.BuildFullPath(Directory.GetCurrentDirectory(), iFileName);;
                 string lCurrentDir = Path.GetDirectoryName(labsoluteFilePath);
                 mCurrentDir = lCurrentDir;
-                string lFileData = File.ReadAllText(labsoluteFilePath);
+                string lFileData;
+                try
+                {
+                    lFileData = File.ReadAllText(labsoluteFilePath);
+                }
+                catch (IOException e)
+                {
+                    throw new DocumentException(e.Message, e);
+                }
                 lFileData = ReplaceXmlns(lFileData);
                 mLoaded = true;
                 lIsNew = true;
@@ -1868,7 +1881,14 @@ namespace OpenKNXproducer
                 else
                 {
                     using StringReader sr = new(lFileData);
-                    mDocument.Load(sr);
+                    try
+                    {
+                        mDocument.Load(sr);
+                    }
+                    catch (XmlException e)
+                    {
+                        throw new DocumentException($"File {labsoluteFilePath} is not valid XML: {e.Message}", e);
+                    }
                     // ResolveNaming();
                     ResolveIncludes(lCurrentDir);
                 }

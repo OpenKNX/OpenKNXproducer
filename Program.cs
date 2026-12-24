@@ -1840,7 +1840,37 @@ namespace OpenKNXproducer
             public string CommentDebug { get; set; } = "auto";
         }
 
+        // exit code if processing was aborted, has to differ from 0 and 1, which are the results of the verbs
+        const int cExitCodeAborted = 2;
+
         static int Main(string[] args)
+        {
+            try
+            {
+                return ProcessVerb(args);
+            }
+            catch (DocumentException e)
+            {
+                return Abort(e.Message);
+            }
+            catch (Exception e)
+            {
+                // unexpected error, we need the details to find the reason
+                return Abort($"Unexpected error: {e.Message}", e.ToString());
+            }
+        }
+
+        private static int Abort(string iMessage, string iDetails = "")
+        {
+            Console.WriteLine();
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("--> {0}", iMessage);
+            Console.ResetColor();
+            if (iDetails != "") Console.WriteLine(iDetails);
+            return cExitCodeAborted;
+        }
+
+        private static int ProcessVerb(string[] args)
         {
             return new CommandLine.Parser(settings => settings.HelpWriter = Console.Out)
               .ParseArguments<CreateOptions, CheckOptions, KnxprodOptions, NewOptions, BaggagesOptions>(args)
