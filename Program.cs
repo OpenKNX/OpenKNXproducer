@@ -1744,7 +1744,7 @@ namespace OpenKNXproducer
         [Verb("new", HelpText = "Create new xml file with a fully commented and working mini exaple")]
         class NewOptions : CreateOptions
         {
-            [Option('x', "ProductName", Required = true, HelpText = "Product name - appears in catalog and in property dialog", MetaValue = "STRING")]
+            [Option("ProductName", Required = true, HelpText = "Product name - appears in catalog and in property dialog", MetaValue = "STRING")]
             public string ProductName { get; set; }
             [Option('n', "AppName", Required = false, HelpText = "(Default: Product name) Application name - appears in catalog and necessary for application upgrades", MetaValue = "STRING")]
             public string ApplicationName { get; set; } = "";
@@ -1795,7 +1795,7 @@ namespace OpenKNXproducer
         {
             [Option('o', "Output", Required = false, HelpText = "Output file name", MetaValue = "FILE")]
             public string OutputFile { get; set; } = "";
-            [Option('x', "ExchangeKoTexts", Required = false, HelpText = "Exchange KO Text and FunctionText")]
+            [Option('x', "ExchangeKoTexts", Required = false, HelpText = "Exchange KO Text and FunctionText. Do not use it for knxprod, if the xml file was already created with this option, this would exchange the texts back")]
             public bool ExchangeKoTexts { get; set; } = false;
         }
 
@@ -2011,7 +2011,8 @@ namespace OpenKNXproducer
         private static void ExchangeKoTextAndFunctionText(XmlDocument iXml)
         {
             // XPath: alle Elemente mit Attribut Text oder FunctionText
-            XmlNodeList lNodes = iXml.SelectNodes("//ComObject[@Text or @FunctionText] | //ComObjectRef[@Text or @FunctionText]");
+            // local-name() is necessary, because with knxprod the document still has its default namespace
+            XmlNodeList lNodes = iXml.SelectNodes("//*[local-name()='ComObject' or local-name()='ComObjectRef'][@Text or @FunctionText]");
             foreach (XmlNode lNode in lNodes)
             {
                 bool lWithText = lNode.Attributes["Text"] != null;
@@ -2066,13 +2067,23 @@ namespace OpenKNXproducer
             Console.WriteLine("Reading xml file {0} writing to {1}", opts.XmlFileName, lOutputFileName);
 
             string lWorkingDir = GetAbsWorkingDir(opts.XmlFileName);
-            if (opts.ExchangeKoTexts) {
+            if (!opts.ExchangeKoTexts)
+                return ExportKnxprod(lWorkingDir, lOutputFileName, opts.XmlFileName, opts.XsdFileName, false, !opts.NoXsd);
+
+            // we never change the input file, a second call would exchange the texts back
+            string lTempXmlFileName = Path.GetTempFileName();
+            try
+            {
                 XmlDocument lXml = new XmlDocument();
                 lXml.Load(opts.XmlFileName);
                 ExchangeKoTextAndFunctionText(lXml);
-                lXml.Save(opts.XmlFileName);
+                lXml.Save(lTempXmlFileName);
+                return ExportKnxprod(lWorkingDir, lOutputFileName, lTempXmlFileName, opts.XsdFileName, false, !opts.NoXsd);
             }
-            return ExportKnxprod(lWorkingDir, lOutputFileName, opts.XmlFileName, opts.XsdFileName, false, !opts.NoXsd);
+            finally
+            {
+                File.Delete(lTempXmlFileName);
+            }
         }
 
         static private int VerbBaggages(BaggagesOptions opts)
