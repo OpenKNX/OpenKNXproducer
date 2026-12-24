@@ -1,0 +1,6 @@
+[
+  { "name": "RaumController",   "repo": "OAM-RaumController",   "commit": "8c92fbfc428a3be2da93db102d7a1fdf810a82ab", "version": "v5.5.1", "xml": "src/RaumController-Release.xml" },
+  { "name": "StateEngine",      "repo": "OAM-StateEngine",      "commit": "766fa4897aff8756edf90afbba5b15345438520d", "version": "v0.8.2", "xml": "src/StateEngine-DFA16-Release.xml" },
+  { "name": "InternetServices", "repo": "OAM-InternetServices", "commit": "9268373fc0323cd45509c593992a36188631b4ab", "version": "1.6.0",  "xml": "src/InternetServices-Release.xml" },
+  { "name": "AccessControl",    "repo": "OAM-AccessControl",    "commit": "810e212ea6ba4c41bd44e82a65c18e5a468919db", "version": "0.15.0", "xml": "src/AccessControl-ReleaseR503.xml" }
+]

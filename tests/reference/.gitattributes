@@ -1,0 +1,2 @@
+# expected files are compared byte by byte
+expected/** -text
