@@ -81,7 +81,7 @@ namespace OpenKNXproducer
             {
                 // we have to check the parameter types, if they are compatible
                 // if not, we cannot merge them
-                Program.Message(true, "Merging ParameterType {0}: Source and Target are not compatible!", iMergeTarget.Name);
+                Program.Message(true, "Merging ParameterType {0}: Source and Target are not compatible!", iMergeSource.NodeAttr("Name"));
                 return false;
             }
 
@@ -100,6 +100,9 @@ namespace OpenKNXproducer
                     _ = int.TryParse(lTargetNode.NodeAttr("Value"), out int lTargetValue);
                     if (lSourceValue == lTargetValue)
                     {
+                        // the enumeration of the source is dropped, its text would get lost silently
+                        if (lSourceNode.NodeAttr("Text") != lTargetNode.NodeAttr("Text"))
+                            Program.Message(false, "Merging ParameterType {0}: Value {1} has different texts '{2}' and '{3}', just '{2}' is used", iMergeSource.NodeAttr("Name"), lSourceNode.NodeAttr("Value"), lTargetNode.NodeAttr("Text"), lSourceNode.NodeAttr("Text"));
                         lFound = true;
                         break;
                     }

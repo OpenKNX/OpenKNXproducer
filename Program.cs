@@ -1266,7 +1266,7 @@ namespace OpenKNXproducer
                             if (!long.TryParse(lChild.Attributes["minInclusive"]?.Value, out min))
                                 iCheck.WriteFail("MinInclusive of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["minInclusive"]?.Value ?? "empty");
                             if (!long.TryParse(lChild.Attributes["maxInclusive"]?.Value, out max))
-                                iCheck.WriteFail("MaxInclusive of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["minInclusive"]?.Value ?? "empty");
+                                iCheck.WriteFail("MaxInclusive of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["maxInclusive"]?.Value ?? "empty");
 
                             switch (lChild.Attributes["Type"]?.Value)
                             {
@@ -1337,12 +1337,12 @@ namespace OpenKNXproducer
                                 iCheck.WriteFail("Value of {0} is not contained in enumeration {2}, value is '{1}'", iMessage, iValue, lParameterType);
                             }
                             if (maxEnumValue >= maxSize)
-                                iCheck.WriteFail("Max Enum Value of {0} can not be greater than {2}, value is '{1}'", iMessage, maxEnumValue, maxSize);
+                                iCheck.WriteFail("Max Enum Value of {0} can not be greater than {2}, value is '{1}'", iMessage, maxEnumValue, maxSize - 1);
                             break;
                         case "TypeText":
                             //TODO add string length validation
                             if (iValue.Length > maxSize)
-                                iCheck.WriteFail("String Length of {0} can not be greater than {2}, length is '{1}'", iMessage, maxSize, iValue.Length);
+                                iCheck.WriteFail("String Length of {0} can not be greater than {2}, length is '{1}'", iMessage, iValue.Length, maxSize);
                             break;
                         case "TypeIPAddress":
                             Regex lRegex = FastRegex.IpAddress();
