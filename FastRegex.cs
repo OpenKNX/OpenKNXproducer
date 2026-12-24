@@ -25,7 +25,8 @@ namespace OpenKNXproducer
         [GeneratedRegex(@"(//[ \t]*)?function[ \t\t]*([A-Za-z0-9_]*)\s*\(")]
         public static partial Regex ScriptMethodName();
 
-        [GeneratedRegex(@"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}")]
+        // complete IPv4 address, each part has to be between 0 and 255
+        [GeneratedRegex(@"^((25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\z")]
         public static partial Regex IpAddress();
 
         [GeneratedRegex("<\\?xml-model.* href=\"(.*.xsd)\" ")]
