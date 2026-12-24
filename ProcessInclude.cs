@@ -396,10 +396,12 @@ namespace OpenKNXproducer
                     {
                         int lLen = lMatch.Groups[1].Value.Length;
                         string lFormat = string.Format("D{0}", lLen);
+                        // each occurrence is calculated from the original channel number
+                        int lChannel = iChannel;
                         for (int lGroup = 2; lGroup < lMatch.Groups.Count; lGroup++)
                             if (lMatch.Groups[lGroup].Success)
-                                iChannel = ChannelCalculationHelper(iChannel, lMatch.Groups[lGroup].Value);
-                        lResult = lResult.Replace(lMatch.Value, iChannel.ToString(lFormat));
+                                lChannel = ChannelCalculationHelper(lChannel, lMatch.Groups[lGroup].Value);
+                        lResult = lResult.Replace(lMatch.Value, lChannel.ToString(lFormat));
                         lReplaced = true;
                     }
                 } while (lReplaced);
