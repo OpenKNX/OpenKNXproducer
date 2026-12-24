@@ -1563,6 +1563,11 @@ namespace OpenKNXproducer
                 Console.WriteLine("ApplicationNumber {0} is reserved for OpenKNX applications!", opts.ApplicationNumber);
                 lFail = true;
             }
+            if (File.Exists(opts.XmlFileName))
+            {
+                Console.WriteLine("File {0} already exists and will not be overwritten! Choose an other name or delete the file first.", opts.XmlFileName);
+                lFail = true;
+            }
             if (lFail) return 1;
 
             // create initial xml file
