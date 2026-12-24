@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Runtime.InteropServices;
+using System.Security;
 using OpenKNXproducer;
 using static OpenKNXproducer.ProcessInclude;
 using StringDict = System.Collections.Generic.Dictionary<string, string>;
@@ -84,6 +85,7 @@ partial class TemplateApplication
     private static StringDict GetEtsParams(XmlNode iEtsNode)
     {
         StringDict lResult = [];
+        string lReplacesVersionsDownTo = null;
         foreach (XmlAttribute lAttribute in iEtsNode.Attributes)
         {
             string lValue;
@@ -126,17 +128,25 @@ partial class TemplateApplication
             }
             else if (lAttribute.Name == "ReplacesVersionsDownTo")
             {
-                int lFrom = ParseNumberValue("ReplacesVersionsDownTo", lResult["%ApplicationVersion%"]);
-                int lTo = ParseNumberValue("ReplacesVersionsDownTo", lValue);
-                // generate replaces versions list
-                string lReplacesVersions = "";
-                for (int lVersion = lFrom - 1; lVersion >= lTo; lVersion--)
-                    lReplacesVersions += $" {lVersion}";
-                lValue = lReplacesVersions.Trim();
-                lConfigName = "%ReplacesVersions%";
+                // needs ApplicationVersion, which might be defined by a later attribute
+                lReplacesVersionsDownTo = lValue;
+                continue;
             }
             // TODO: we have to check, if these values should also go to config (additional replacement option)?
             lResult[lConfigName] = lValue;
+        }
+        if (lReplacesVersionsDownTo != null)
+        {
+            // generate replaces versions list, a missing ApplicationVersion is reported later
+            string lReplacesVersions = "";
+            if (lResult.TryGetValue("%ApplicationVersion%", out string lApplicationVersion))
+            {
+                int lFrom = ParseNumberValue("ReplacesVersionsDownTo", lApplicationVersion);
+                int lTo = ParseNumberValue("ReplacesVersionsDownTo", lReplacesVersionsDownTo);
+                for (int lVersion = lFrom - 1; lVersion >= lTo; lVersion--)
+                    lReplacesVersions += $" {lVersion}";
+            }
+            lResult["%ReplacesVersions%"] = lReplacesVersions.Trim();
         }
         return lResult;
     }
@@ -206,9 +216,9 @@ partial class TemplateApplication
             if (lParams.TryGetValue("%UpdateLibraryJson%", out string value))
                 if (value.ToLower() == "true")
                     UpdateLibraryJson($"{lApplicationVersionInt / 16}.{lApplicationVersionInt % 16}.{(lFirmwareRevisionInt < 0 ? 0 : lFirmwareRevisionInt)}", iInclude);
-            // finally its a simple string replace
+            // finally its a simple string replace, values are plain text and have to be escaped for xml
             foreach (var lParam in lParams)
-                iXml = iXml.Replace(lParam.Key, lParam.Value);
+                iXml = iXml.Replace(lParam.Key, SecurityElement.Escape(lParam.Value));
         }
         return iXml;
     }

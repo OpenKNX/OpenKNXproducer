@@ -102,8 +102,19 @@ namespace OpenKNXproducer
                 {
                     lResult.ReplaceKeys = lReplaceKeys.Split(" ");
                     lResult.ReplaceValues = lReplaceValues.Split(" ");
+                    if (lResult.ReplaceKeys.Length != lResult.ReplaceValues.Length)
+                    {
+                        Program.Message(true, "ReplaceKeys and ReplaceValues of op:define with prefix {0} need the same number of entries, but there are {1} keys and {2} values", lPrefix, lResult.ReplaceKeys.Length, lResult.ReplaceValues.Length);
+                        lResult.ReplaceKeys = Array.Empty<string>();
+                        lResult.ReplaceValues = Array.Empty<string>();
+                    }
                 }
-                lResult.ModuleType = int.Parse(iDefineNode.NodeAttr("ModuleType"));
+                string lModuleType = iDefineNode.NodeAttr("ModuleType");
+                if (!int.TryParse(lModuleType, out lResult.ModuleType) || lResult.ModuleType < 1 || lResult.ModuleType > 99)
+                {
+                    Program.Message(true, "ModuleType '{0}' of op:define with prefix {1} is invalid, it has to be a number between 1 and 99", lModuleType, lPrefix);
+                    lResult.ModuleType = 1;
+                }
                 XmlNode lVerify = iDefineNode.FirstChild;
                 while (lVerify != null && lVerify.NodeType != XmlNodeType.Element)
                     lVerify = lVerify.NextSibling;

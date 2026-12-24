@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Security;
 using System.Text;
 using System.Text.RegularExpressions;
 using CommandLine;
@@ -613,7 +614,8 @@ namespace OpenKNXproducer
                     string lObjectSize = lNode.NodeAttr("ObjectSize");
                     string lDatapointType = lNode.NodeAttr("DatapointType");
                     string lRefId = lNode.NodeAttr("RefId");
-                    XmlNode lComObject = lComObjects[lRefId];
+                    // a missing ComObject is already reported by RefId-Integrity
+                    if (!lComObjects.TryGetValue(lRefId, out XmlNode lComObject)) continue;
                     if (string.IsNullOrEmpty(lObjectSize))
                     {
                         // we get the Size from according ComObject
@@ -1284,8 +1286,8 @@ namespace OpenKNXproducer
                                 iCheck.WriteWarn(6, "Value of {0} should be preceded by a '#' character, this is corrected by OpenKNXproducer in knxprod", iMessage, iValue);
                                 lValue = '#' + iValue;
                             }
-                            lSuccess = int.TryParse(lValue[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lDummyInt);
-                            if (!lSuccess || lValue.Length != 7)
+                            lSuccess = lValue.Length == 7 && int.TryParse(lValue[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lDummyInt);
+                            if (!lSuccess)
                                 iCheck.WriteFail("Value of {0} should be a color in hex format #RRGGBB, but is {1}", iMessage, iValue);
                             break;
                         case "TypeRestriction":
@@ -1905,19 +1907,20 @@ namespace OpenKNXproducer
             {
                 lXmlFile = reader.ReadToEnd();
             }
-            lXmlFile = lXmlFile.Replace("%ApplicationName%", opts.ApplicationName.Trim());
+            // values are plain text and have to be escaped for xml
+            lXmlFile = lXmlFile.Replace("%ApplicationName%", SecurityElement.Escape(opts.ApplicationName.Trim()));
             lXmlFile = lXmlFile.Replace("%ApplicationNumber%", opts.ApplicationNumber.ToString().Trim());
             lXmlFile = lXmlFile.Replace("%ApplicationVersion%", opts.ApplicationVersion.ToString().Trim());
-            lXmlFile = lXmlFile.Replace("%HardwareName%", opts.HardwareName.Trim());
+            lXmlFile = lXmlFile.Replace("%HardwareName%", SecurityElement.Escape(opts.HardwareName.Trim()));
             lXmlFile = lXmlFile.Replace("%HardwareVersion%", opts.HardwareVersion.ToString().Trim());
             // lXmlFile = lXmlFile.Replace("%HardwareVersionEncoded%", GetEncoded(opts.HardwareVersion.ToString()));
-            lXmlFile = lXmlFile.Replace("%SerialNumber%", opts.SerialNumber.Trim());
+            lXmlFile = lXmlFile.Replace("%SerialNumber%", SecurityElement.Escape(opts.SerialNumber.Trim()));
             // lXmlFile = lXmlFile.Replace("%SerialNumberEncoded%", GetEncoded(opts.SerialNumber));
-            lXmlFile = lXmlFile.Replace("%OrderNumber%", opts.OrderNumber.Trim());
+            lXmlFile = lXmlFile.Replace("%OrderNumber%", SecurityElement.Escape(opts.OrderNumber.Trim()));
             // lXmlFile = lXmlFile.Replace("%OrderNumberEncoded%", GetEncoded(opts.OrderNumber));
-            lXmlFile = lXmlFile.Replace("%ProductName%", opts.ProductName.Trim());
-            lXmlFile = lXmlFile.Replace("%MaskVersion%", opts.MaskVersion.Trim());
-            lXmlFile = lXmlFile.Replace("%MediumTypes%", opts.MediumTypes.Trim());
+            lXmlFile = lXmlFile.Replace("%ProductName%", SecurityElement.Escape(opts.ProductName.Trim()));
+            lXmlFile = lXmlFile.Replace("%MaskVersion%", SecurityElement.Escape(opts.MaskVersion.Trim()));
+            lXmlFile = lXmlFile.Replace("%MediumTypes%", SecurityElement.Escape(opts.MediumTypes.Trim()));
             Console.WriteLine("Creating xml file {0}", opts.XmlFileName);
             File.WriteAllText(opts.XmlFileName, lXmlFile);
             return VerbCreate(opts);
