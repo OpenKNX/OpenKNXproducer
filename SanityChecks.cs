@@ -611,7 +611,7 @@ namespace OpenKNXproducer
                 if (int.TryParse(lEnumValue, out int lNumber))
                     lMaxEnumValue = Math.Max(lMaxEnumValue, lNumber);
                 else
-                    mCheck.WriteFail("Enum Value of {2} in {0} cannot be converted to an int, value is '{1}'", iMessage, iValue, iParameterTypeId);
+                    mCheck.WriteFail("Enum Value of {2} in {0} cannot be converted to an int, value is '{1}'", iMessage, lEnumValue, iParameterTypeId);
             }
             if (!lFound)
                 mCheck.WriteFail("Value of {0} is not contained in enumeration {2}, value is '{1}'", iMessage, iValue, iParameterTypeId);

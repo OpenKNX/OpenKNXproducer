@@ -43,10 +43,10 @@ Sanity checks...
   --> Value of Parameter ColorTooShort should be a color in hex format #RRGGBB, but is #FFF
   --> Value of Parameter ColorTooShortWithoutHash should be a color in hex format #RRGGBB, but is FFF
   --> Value of Parameter ColorSixCharacters should be a color in hex format #RRGGBB, but is #FFFFF
-  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumNotContained cannot be converted to an int, value is '1'
+  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumNotContained cannot be converted to an int, value is 'abc'
   --> Value of Parameter EnumNotContained is not contained in enumeration M-00FA_A-0001-01-0000_PT-Enum, value is '1'
   --> Max Enum Value of Parameter EnumNotContained can not be greater than 1, value is '2'
-  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumGood cannot be converted to an int, value is '0'
+  --> Enum Value of M-00FA_A-0001-01-0000_PT-Enum in Parameter EnumGood cannot be converted to an int, value is 'abc'
   --> Max Enum Value of Parameter EnumGood can not be greater than 1, value is '2'
   --> SizeInBit of Parameter TextNoSize cannot be converted to a number, value is 'empty'
   --> String Length of Parameter TextTooLong can not be greater than 5, length is '6'
