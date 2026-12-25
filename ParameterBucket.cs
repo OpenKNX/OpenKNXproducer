@@ -88,7 +88,7 @@ namespace OpenKNXproducer
             foreach (XmlNode lParameter in mParameters)
             {   
                 string lMessage = string.Format("    Parameter {0}, Offset=\"{1}\", BitOffset=\"{2}\"", lParameter.NodeAttr("Name"), lParameter.NodeAttr("Offset"), lParameter.NodeAttr("BitOffset"));
-                if (!Program.GetNoWarnAttribute(lParameter) && !CheckHelper.CheckWarnSuppress(10, lMessage))
+                if (!SanityChecks.GetNoWarnAttribute(lParameter) && !CheckHelper.CheckWarnSuppress(10, lMessage))
                     lMessages.Add(lMessage);
             }
             if (lMessages.Count > 0)
