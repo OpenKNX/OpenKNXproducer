@@ -16,24 +16,26 @@ Sanity checks...
 - Union-Integrity...
   --> Union has invalid SizeInBit value 'xyz'
   --> The Parameters of Union 0 (SizeInBit="0" / Offset="0") takes '8' bits, which is larger than the defined size 0
+  --> Union has invalid SizeInBit value '0'
+  --> The Parameters of Union 1 (SizeInBit="0" / Offset="40") takes '8' bits, which is larger than the defined size 0
+  --> WARN 009: Union SizeInBit '12' is not byte aligned
   --> Found Union without Memory definition
   --> Found Union with invalid Memory.Offset value 'abc'
   --> WARN 009: Found Union with BitOffset != '0'! Be careful, there is no producer support (checks, calculations) for Unions with unaligned BitOffset
   --> Found Union Parameter 'NoNumericOffset' with invalid Offset value 'x'
-  --> Union has invalid SizeInBit value '0'
-  --> The Parameters of Union 1 (SizeInBit="0" / Offset="40") takes '8' bits, which is larger than the defined size 0
-  --> WARN 009: Union SizeInBit '12' is not byte aligned
-  --> Found Union Parameter 'NoNumericOffset' with invalid BitOffset value '0'
   --> Found Union Parameter 'NoNumericBitOffset' with invalid BitOffset value 'y'
   --> Found Union Parameter 'BitOffsetTooBig' with invalid BitOffset value '8'
   --> The Parameters of Union 9 (SizeInBit="8" / Offset="10") takes '16' bits, which is larger than the defined size 8
-  --> WARN 009: Union 11 (SizeInBit="16" / Offset="20") is overlapping (1 Bytes) with Union 12 (SizeInBit="16" / Offset="21")
   --> WARN 010: In Union 19 (SizeInBit="32" / Offset="30") found overlapping parameter bucket 1:
   --> WARN 010:     Parameter GroupA2, Offset="1", BitOffset="0"
   --> WARN 010:     Parameter GroupA1, Offset="0", BitOffset="0"
   --> WARN 010: In Union 19 (SizeInBit="32" / Offset="30") found overlapping parameter bucket 2:
   --> WARN 010:     Parameter GroupB2, Offset="2", BitOffset="0"
   --> WARN 010:     Parameter GroupB1, Offset="2", BitOffset="3"
+  --> WARN 009: Union 11 (SizeInBit="16" / Offset="20") is overlapping (1 Bytes) with Union 12 (SizeInBit="16" / Offset="21")
+  --> WARN 009: Union 16 (SizeInBit="8" / Offset="300") is overlapping (1 Bytes) with Union 18 (SizeInBit="8" / Offset="300")
+  --> WARN 009: Union 20 (SizeInBit="16" / Offset="71") is overlapping (1 Bytes) with Union 21 (SizeInBit="16" / Offset="70")
+  --> WARN 009: Union 22 (SizeInBit="32" / Offset="60") is overlapping (1 Bytes) with Union 23 (SizeInBit="8" / Offset="61")
 - Parameter-Name-Uniqueness... OK
 - Parameter-Value-Integrity... OK
 - ParameterRef-Value-Integrity... OK

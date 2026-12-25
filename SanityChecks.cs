@@ -258,14 +258,19 @@ namespace OpenKNXproducer
         {
             mCheck.Start("- Union-Integrity...");
             XmlNodeList lNodes = mXml.SelectNodes("//Union");
+            List<UnionRange> lRanges = []; // all Unions which are checked for overlaps
             for (int lUnionCount = 0; lUnionCount < lNodes.Count; lUnionCount++)
             {
                 XmlNode lNode = lNodes[lUnionCount];
-                if (!lNode.HasChildNodes) continue;
+                if (!lNode.HasChildNodes)
+                {
+                    // an empty Union has no Memory definition, this was always reported just after a Union with content
+                    if (lRanges.Count > 0) GetUnionOffset(mCheck, lNode);
+                    continue;
+                }
                 // add a comment with union number for orientation within debug document
                 XmlNode lComment = mXml.CreateComment($" Union {lUnionCount} ");
                 lNode.InsertBefore(lComment, lNode.FirstChild);
-                bool lNoWarn = GetNoWarnAttribute(lNode);
                 int lSize = GetUnionSize(mCheck, lNode);
 
                 // first check parameter overlap in this union, starting with producer 4.2.5
@@ -279,22 +284,50 @@ namespace OpenKNXproducer
                     else
                         mCheck.WriteWarn(9, "The Parameters of Union {3} (SizeInBit=\"{0}\" / Offset=\"{1}\") takes '{2}' bits, which is larger than the defined size {0}", lSize * 8, lCurrentOffset, (lCurrentEnd - lCurrentOffset) * 8, lUnionCount);
                     
-                // compare with subsequent Unions to detect overlaps
-                if (lNoWarn)
-                    continue;
-                for (int lUnionInnerCount = lUnionCount + 1; lUnionInnerCount < lNodes.Count; lUnionInnerCount++)
+                if (!GetNoWarnAttribute(lNode))
+                    lRanges.Add(new UnionRange(lNode, lUnionCount, lCurrentOffset, lCurrentEnd));
+            }
+            CheckUnionOverlap(lRanges);
+            mCheck.Finish();
+        }
+
+        /// <summary>
+        /// Memory which is occupied by the Parameters of a Union: [Start, End)
+        /// </summary>
+        private record UnionRange(XmlNode Node, int Number, int Start, int End);
+
+        /// <summary>
+        /// Report all pairs of Unions which are using the same memory. Unions of a document are not sorted by Offset
+        /// </summary>
+        private void CheckUnionOverlap(List<UnionRange> iRanges)
+        {
+            List<(UnionRange First, UnionRange Second)> lOverlaps = [];
+            // Offsets are just comparable within the same segment and with the same BaseOffset (Unions of modules)
+            foreach (var lGroup in iRanges.Where(lRange => lRange.End > lRange.Start).GroupBy(lRange => GetUnionSegment(lRange.Node)))
+            {
+                List<UnionRange> lSorted = [.. lGroup.OrderBy(lRange => lRange.Start)];
+                for (int lIndex = 0; lIndex < lSorted.Count; lIndex++)
                 {
-                    XmlNode lOther = lNodes[lUnionInnerCount];
-                    bool lOtherNoWarn = GetNoWarnAttribute(lOther);
-                    GetUnionRange(mCheck, lOther, out int lOtherOffset, out int lOtherEnd);
-                    // ranges: [lCurrentOffset, lCurrentEnd) and [lOtherOffset, lOtherEnd)
-                    if (!lOtherNoWarn && lCurrentOffset < lOtherEnd && lCurrentEnd > lOtherOffset)
-                        mCheck.WriteWarn(9, "Union {5} (SizeInBit=\"{0}\" / Offset=\"{1}\") is overlapping ({2} Bytes) with Union {6} (SizeInBit=\"{3}\" / Offset=\"{4}\")", lNode.NodeAttr("SizeInBit"), lCurrentOffset, (lCurrentEnd - lOtherOffset), lOther.NodeAttr("SizeInBit"), lOtherOffset, lUnionCount, lUnionInnerCount);
-                    if (lOtherOffset > lCurrentEnd + 100)
-                        break; // no further overlaps possible
+                    UnionRange lRange = lSorted[lIndex];
+                    for (int lNext = lIndex + 1; lNext < lSorted.Count && lSorted[lNext].Start < lRange.End; lNext++)
+                    {
+                        UnionRange lOther = lSorted[lNext];
+                        lOverlaps.Add(lRange.Number < lOther.Number ? (lRange, lOther) : (lOther, lRange));
+                    }
                 }
             }
-            mCheck.Finish();
+            // messages are written in the order of the document
+            foreach (var (lFirst, lSecond) in lOverlaps.OrderBy(lPair => lPair.First.Number).ThenBy(lPair => lPair.Second.Number))
+            {
+                int lBytes = Math.Min(lFirst.End, lSecond.End) - Math.Max(lFirst.Start, lSecond.Start);
+                mCheck.WriteWarn(9, "Union {5} (SizeInBit=\"{0}\" / Offset=\"{1}\") is overlapping ({2} Bytes) with Union {6} (SizeInBit=\"{3}\" / Offset=\"{4}\")", lFirst.Node.NodeAttr("SizeInBit"), lFirst.Start, lBytes, lSecond.Node.NodeAttr("SizeInBit"), lSecond.Start, lFirst.Number, lSecond.Number);
+            }
+        }
+
+        private static (string, string) GetUnionSegment(XmlNode iNode)
+        {
+            XmlNode lMemory = iNode.SelectSingleNode("Memory");
+            return (lMemory?.NodeAttr("CodeSegment"), lMemory?.NodeAttr("BaseOffset"));
         }
 
         private static int GetUnionSize(CheckHelper iCheck, XmlNode iNode)

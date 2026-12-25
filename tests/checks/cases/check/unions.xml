@@ -14,6 +14,7 @@
           <Static>
             <Code>
               <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00001" Name="Second" Offset="0" Size="100" LoadStateMachine="4" />
             </Code>
             <ParameterTypes>
               <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
@@ -93,7 +94,7 @@
                 <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="50" BitOffset="0" />
                 <Parameter Id="M-00FA_A-0001-01-0000_UP-1000021" Name="AfterNoWarn" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="AfterNoWarn" Value="0" />
               </Union>
-              <!-- not reported: the search stops at the first Union which is more than 100 bytes away -->
+              <!-- Unions are not sorted by Offset: there is a Union far away between the overlapping ones -->
               <Union SizeInBit="8">
                 <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="300" BitOffset="0" />
                 <Parameter Id="M-00FA_A-0001-01-0000_UP-1000022" Name="BeforeGap" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="BeforeGap" Value="0" />
@@ -116,8 +117,54 @@
                 <Parameter Id="M-00FA_A-0001-01-0000_UP-1000017" Name="Separate" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="3" BitOffset="0" Text="Separate" Value="0" />
                 <Parameter Id="M-00FA_A-0001-01-0000_UP-1000018" Name="GroupB3NoWarn" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Offset="2" BitOffset="3" Text="GroupB3NoWarn" Value="0" op:nowarn="true" />
               </Union>
+              <!-- the second Union starts before the first one -->
+              <Union SizeInBit="16">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="71" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000025" Name="StartsLater" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="StartsLater" Value="0" />
+              </Union>
+              <Union SizeInBit="16">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="70" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000026" Name="StartsEarlier" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="StartsEarlier" Value="0" />
+              </Union>
+              <!-- the second Union is part of the first one -->
+              <Union SizeInBit="32">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="60" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000027" Name="Outer" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="2" BitOffset="0" Text="Outer" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="61" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000028" Name="Inner" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="Inner" Value="0" />
+              </Union>
+              <!-- no overlap: Offsets of different segments or with different BaseOffset are not comparable -->
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="80" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000029" Name="FirstSegment" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="FirstSegment" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00001" Offset="80" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000030" Name="SecondSegment" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="SecondSegment" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="80" BitOffset="0" BaseOffset="M-00FA_A-0001-01-0000_MD-1_A-1" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000031" Name="WithBaseOffset" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Offset="0" BitOffset="0" Text="WithBaseOffset" Value="0" />
+              </Union>
+              <!-- no overlap: a Union without Parameters does not occupy memory -->
+              <Union SizeInBit="16">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="90" BitOffset="0" />
+                <Parameter Id="M-00FA_A-0001-01-0000_UP-1000032" Name="AroundEmpty" ParameterType="M-00FA_A-0001-01-0000_PT-Word" Offset="0" BitOffset="0" Text="AroundEmpty" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="91" BitOffset="0" />
+              </Union>
             </Parameters>
           </Static>
+          <ModuleDefs>
+            <ModuleDef Id="M-00FA_A-0001-01-0000_MD-1" Name="Module">
+              <Arguments>
+                <Argument Id="M-00FA_A-0001-01-0000_MD-1_A-1" Name="Base" />
+              </Arguments>
+            </ModuleDef>
+          </ModuleDefs>
         </ApplicationProgram>
       </ApplicationPrograms>
       <Hardware>

@@ -14,10 +14,11 @@ namespace OpenKNXproducer
             Valid = int.TryParse(iParameter.NodeAttr("Offset"), out int lParamOffset);
             if (!Valid)
                 iCheck.WriteFail("Found Union Parameter '{0}' with invalid Offset value '{1}'", iParameter.NodeAttr("Name"), iParameter.NodeAttr("Offset"));
-            Valid = int.TryParse(iParameter.NodeAttr("BitOffset"), out int lParamBitOffset) && Valid;
-            Valid = Valid && lParamBitOffset < 8;
-            if (!Valid)
+            if (!int.TryParse(iParameter.NodeAttr("BitOffset"), out int lParamBitOffset) || lParamBitOffset >= 8)
+            {
+                Valid = false;
                 iCheck.WriteFail("Found Union Parameter '{0}' with invalid BitOffset value '{1}'", iParameter.NodeAttr("Name"), iParameter.NodeAttr("BitOffset"));
+            }
             int lParamSize = ProcessInclude.CalcParamSizeInBit(iParameter, true);
 
             mBitField = new(1);

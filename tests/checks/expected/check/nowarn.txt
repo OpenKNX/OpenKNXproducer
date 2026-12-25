@@ -14,9 +14,9 @@ Sanity checks...
 - TargetParamRefRef-Integrity... OK
 - ParameterType-Integrity... OK
 - Union-Integrity...
-  --> WARN 009: Union 0 (SizeInBit="8" / Offset="0") is overlapping (1 Bytes) with Union 1 (SizeInBit="8" / Offset="0")
   --> WARN 010: In Union 2 (SizeInBit="8" / Offset="10") found overlapping parameter bucket 1:
   --> WARN 010:     Parameter Report, Offset="0", BitOffset="0"
+  --> WARN 009: Union 0 (SizeInBit="8" / Offset="0") is overlapping (1 Bytes) with Union 1 (SizeInBit="8" / Offset="0")
 - Parameter-Name-Uniqueness... OK
 - Parameter-Value-Integrity...
   --> WARN 005: Value of Parameter ReportValue cannot be greater than MaxInclusive 16, value is '17'
