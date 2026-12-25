@@ -8,12 +8,13 @@ namespace OpenKNXproducer
     /// <summary>
     /// A document cannot be processed due to an error of the user (i.e. missing file), the message is sufficient to fix it
     /// </summary>
-    public class DocumentException(string iMessage, Exception iInner) : Exception(iMessage, iInner) { }
+    public class DocumentException(string iMessage, Exception iInner = null) : Exception(iMessage, iInner) { }
 
     public partial class ProcessInclude
     {
 
         public const string cOwnNamespace = "http://github.com/OpenKNX/OpenKNXproducer";
+        public const string cApplicationProgramPath = "/KNX/ManufacturerData/Manufacturer/ApplicationPrograms/ApplicationProgram";
         public class ConfigEntry
         {
             public string ConfigValue;
@@ -741,7 +742,7 @@ namespace OpenKNXproducer
                 if (int.TryParse(lKoNumber.Value, out int lKoValue))
                     sMaxKoNumber = (lKoValue > sMaxKoNumber) ? lKoValue : sMaxKoNumber;
             bool lWithVersions = false;
-            XmlNode lApplicationProgramNode = iTargetNode.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/ApplicationPrograms/ApplicationProgram");
+            XmlNode lApplicationProgramNode = iTargetNode.RequiredNode(cApplicationProgramPath);
             // evaluate oknxp:version, if available
             XmlNode lMcVersionNode = iTargetNode.SelectSingleNode("//oknxp:version", nsmgr);
             string lInlineData = "";
@@ -752,25 +753,25 @@ namespace OpenKNXproducer
             {
                 // found oknxp:version, we apply its attributes to knxprod-xml
                 int lOpenKnxId = 175;
-                string lValue = lMcVersionNode.Attributes.GetNamedItem("OpenKnxId").Value;
+                string lValue = lMcVersionNode.RequiredAttr("OpenKnxId").Value;
                 lValue = lValue.Replace("0x", "");
                 if (!int.TryParse(lValue, System.Globalization.NumberStyles.HexNumber, CultureInfo.InvariantCulture, out lOpenKnxId))
-                    Program.Message(true, "OpenKnxId could not be parsed, given value was {0}", lMcVersionNode.Attributes.GetNamedItem("OpenKnxId").Value);
+                    Program.Message(true, "OpenKnxId could not be parsed, given value was {0}", lMcVersionNode.RequiredAttr("OpenKnxId").Value);
                 int lAppNumber = 0;
-                if (!int.TryParse(lMcVersionNode.Attributes.GetNamedItem("ApplicationNumber").Value, out lAppNumber))
-                    Program.Message(true, "ApplicationNumber could not be parsed, given value was {0}", lMcVersionNode.Attributes.GetNamedItem("ApplicationNumber").Value);
+                if (!int.TryParse(lMcVersionNode.RequiredAttr("ApplicationNumber").Value, out lAppNumber))
+                    Program.Message(true, "ApplicationNumber could not be parsed, given value was {0}", lMcVersionNode.RequiredAttr("ApplicationNumber").Value);
                 int lCalcAppNumber = lAppNumber + (lOpenKnxId << 8);
-                lApplicationProgramNode.Attributes.GetNamedItem("ApplicationNumber").Value = lCalcAppNumber.ToString();
+                lApplicationProgramNode.RequiredAttr("ApplicationNumber").Value = lCalcAppNumber.ToString();
                 int lAppVersion = 1;
-                if (!int.TryParse(lMcVersionNode.Attributes.GetNamedItem("ApplicationVersion").Value, out lAppVersion))
-                    Program.Message(true, "ApplicationVersion could not be parsed, given value was {0}", lMcVersionNode.Attributes.GetNamedItem("ApplicationVersion").Value);
-                lApplicationProgramNode.Attributes.GetNamedItem("ApplicationVersion").Value = lAppVersion.ToString();
-                string lReplVersions = lMcVersionNode.Attributes.GetNamedItem("ReplacesVersions").Value;
+                if (!int.TryParse(lMcVersionNode.RequiredAttr("ApplicationVersion").Value, out lAppVersion))
+                    Program.Message(true, "ApplicationVersion could not be parsed, given value was {0}", lMcVersionNode.RequiredAttr("ApplicationVersion").Value);
+                lApplicationProgramNode.RequiredAttr("ApplicationVersion").Value = lAppVersion.ToString();
+                string lReplVersions = lMcVersionNode.RequiredAttr("ReplacesVersions").Value;
                 if (lReplVersions == "") lReplVersions = "0";
-                lApplicationProgramNode.Attributes.GetNamedItem("ReplacesVersions").Value = lReplVersions;
+                lApplicationProgramNode.RequiredAttr("ReplacesVersions").Value = lReplVersions;
                 int lAppRevision = 0;
-                if (!int.TryParse(lMcVersionNode.Attributes.GetNamedItem("ApplicationRevision").Value, out lAppRevision))
-                    Program.Message(true, "ApplicationRevision could not be parsed, given value was {0}", lMcVersionNode.Attributes.GetNamedItem("ApplicationRevision").Value);
+                if (!int.TryParse(lMcVersionNode.RequiredAttr("ApplicationRevision").Value, out lAppRevision))
+                    Program.Message(true, "ApplicationRevision could not be parsed, given value was {0}", lMcVersionNode.RequiredAttr("ApplicationRevision").Value);
                 int lFirmwareRevision = -1;
                 if (!int.TryParse(lMcVersionNode.NodeAttr("FirmwareRevision", "-1"), out lFirmwareRevision))
                     Program.Message(true, "FirmwareRevision could not be parsed, given value was {0}", lMcVersionNode.Attributes.GetNamedItem("FirmwareRevision").Value);
@@ -800,11 +801,11 @@ namespace OpenKNXproducer
                 lVersionInformation.AppendLine();
             }
             // change all Id-Attributes / renumber ParameterSeparator and ParameterBlock
-            string lApplicationId = lApplicationProgramNode.Attributes.GetNamedItem("Id").Value;
+            string lApplicationId = lApplicationProgramNode.ApplicationId();
             int lApplicationNumber = -1;
-            bool lIsInt = int.TryParse(lApplicationProgramNode.Attributes.GetNamedItem("ApplicationNumber").Value, out lApplicationNumber);
+            bool lIsInt = int.TryParse(lApplicationProgramNode.RequiredAttr("ApplicationNumber").Value, out lApplicationNumber);
             int lApplicationVersion = -1;
-            lIsInt = int.TryParse(lApplicationProgramNode.Attributes.GetNamedItem("ApplicationVersion").Value, out lApplicationVersion);
+            lIsInt = int.TryParse(lApplicationProgramNode.RequiredAttr("ApplicationVersion").Value, out lApplicationVersion);
             XmlNode lReplacesVersionsAttribute = lApplicationProgramNode.Attributes.GetNamedItem("ReplacesVersions");
             string lOldId = lApplicationId;//.Replace("M-00FA_A", ""); // CalculateId(1, 1);
             if (lOldId.StartsWith("M-") && lOldId.Length > 8) lOldId = lOldId.Substring(8);
@@ -879,10 +880,10 @@ namespace OpenKNXproducer
             Console.WriteLine("- ApplicationNumber: {0:X4} ({0}), ApplicationVersion: {1}, old ID is: {3}, new (calculated) ID is: {2}", lApplicationNumber, lApplicationVersion, lNewId, lOldId);
             if (lInlineData != "") Console.WriteLine("- Calculated InlineData for Versioning: {0}", lInlineData);
             // create registration entry
-            XmlNode lHardwareNode = iTargetNode.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/Hardware/Hardware");
+            XmlNode lHardwareNode = iTargetNode.RequiredNode("/KNX/ManufacturerData/Manufacturer/Hardware/Hardware");
             int lHardwareVersion = 1;
-            int.TryParse(lHardwareNode.Attributes.GetNamedItem("VersionNumber").Value, out lHardwareVersion);
-            string lSerialNumber = lHardwareNode.Attributes.GetNamedItem("SerialNumber").Value;
+            int.TryParse(lHardwareNode.RequiredAttr("VersionNumber").Value, out lHardwareVersion);
+            string lSerialNumber = lHardwareNode.RequiredAttr("SerialNumber").Value;
             XmlNode lRegistrationNumber = iTargetNode.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/Hardware/Hardware/Hardware2Programs/Hardware2Program/RegistrationInfo/@RegistrationNumber");
             if (lRegistrationNumber == null)
             {
@@ -909,7 +910,7 @@ namespace OpenKNXproducer
 
             string lHardwareVersionEncoded = Program.GetEncoded(lHardwareVersion.ToString());
             string lSerialNumberEncoded = Program.GetEncoded(lSerialNumber);
-            XmlNode lOrderNumberAttribute = iTargetNode.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/Hardware/Hardware/Products/Product/@OrderNumber");
+            XmlNode lOrderNumberAttribute = iTargetNode.RequiredNode("/KNX/ManufacturerData/Manufacturer/Hardware/Hardware/Products/Product/@OrderNumber");
             string lOrderNumberEncoded = Program.GetEncoded(lOrderNumberAttribute.Value);
             if (lMcVersionNode != null)
             {

@@ -35,6 +35,10 @@ function Get-CheckOutput($iLines, [int] $iExitCode) {
             $lResult += $lLine
             break
         }
+        elseif (-not $lIsCheck -and $lLine.StartsWith("--> ") -and -not $lLine.StartsWith("--> Skipping")) {
+            # processing was stopped with a message before the checks
+            $lResult += $lLine
+        }
         if ($lIsCheck) { $lResult += $lLine }
     }
     $lResult = ($lResult -join "`n").TrimEnd()

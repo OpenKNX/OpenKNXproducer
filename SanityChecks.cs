@@ -71,7 +71,7 @@ namespace OpenKNXproducer
             }
         }
 
-        private string ApplicationId => mApplicationId ??= mXml.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/ApplicationPrograms/ApplicationProgram").Attributes.GetNamedItem("Id").Value;
+        private string ApplicationId => mApplicationId ??= mXml.RequiredNode(ProcessInclude.cApplicationProgramPath).ApplicationId();
 
         /// <summary>
         /// Executes all checks. The order is important: CheckIdUniqueness fills the node cache for the following checks,

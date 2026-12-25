@@ -22,6 +22,31 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
+        /// For nodes which are necessary for any further processing
+        /// </summary>
+        public static XmlNode RequiredNode(this XmlNode iNode, string iXPath)
+        {
+            return iNode.SelectSingleNode(iXPath) ?? throw new DocumentException($"The document does not contain the element {iXPath}");
+        }
+
+        /// <summary>
+        /// For attributes which are necessary for any further processing
+        /// </summary>
+        public static XmlNode RequiredAttr(this XmlNode iNode, string iAttributeName)
+        {
+            return iNode.Attributes.GetNamedItem(iAttributeName) ?? throw new DocumentException($"Attribute {iAttributeName} of {iNode.Name} is missing");
+        }
+
+        /// <summary>
+        /// Id of the application, there is no further processing possible without this Id
+        /// </summary>
+        public static string ApplicationId(this XmlNode iApplicationProgram)
+        {
+            string lId = iApplicationProgram.RequiredAttr("Id").Value;
+            return lId != "" ? lId : throw new DocumentException($"Attribute Id of {iApplicationProgram.Name} is empty");
+        }
+
+        /// <summary>
         /// Reads a numeric attribute. A missing or wrong number is reported and treated as 0
         /// </summary>
         /// <param name="iMinVersion">Minimal producer version, from which on a wrong number is an error (before it is a warning)</param>

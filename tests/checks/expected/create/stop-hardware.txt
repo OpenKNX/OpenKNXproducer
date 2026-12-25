@@ -1,0 +1,2 @@
+--> The document does not contain the element /KNX/ManufacturerData/Manufacturer/Hardware/Hardware
+Exit code: 2

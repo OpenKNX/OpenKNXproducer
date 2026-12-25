@@ -1,0 +1,29 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity...
+  --> M-00FA_A-0001-01-0000 is referenced in ApplicationProgramRef , but not defined
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace...
+--> Attribute Id of ApplicationProgram is missing
+Exit code: 2
