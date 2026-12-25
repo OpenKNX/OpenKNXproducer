@@ -486,6 +486,7 @@ namespace OpenKNXproducer
             if (opts.Debug) lTempXmlFileName = opts.XmlFileName;
             lTempXmlFileName = Path.ChangeExtension(lTempXmlFileName, "debug.xml");
             if (opts.Debug) Console.WriteLine("Writing debug file to {0}", lTempXmlFileName);
+            else DeleteTempFileOnCancel(lTempXmlFileName);
             lXml.Save(lTempXmlFileName);
             HardwareSupportCustom.Save(opts.XmlFileName);
             // we check against old file content
@@ -524,15 +525,26 @@ namespace OpenKNXproducer
             return lResult;
         }
 
+        // Processing is just stopped by Ctrl+C, there is no exception and finally is not executed
+        private static void DeleteTempFileOnCancel(string iFileName)
+        {
+            Console.CancelKeyPress += (_, _) => DeleteTempFile(iFileName);
+        }
+
         private static void DeleteTempFile(string iFileName)
         {
-            try
+            // after Ctrl+C the file might still be in use, so we try it for about 2 seconds
+            for (int lAttempt = 0; lAttempt < 20 && File.Exists(iFileName); lAttempt++)
             {
-                File.Delete(iFileName);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // the result is complete, a remaining temporary file is no reason to fail
+                try
+                {
+                    File.Delete(iFileName);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // a remaining temporary file is no reason to fail
+                    Thread.Sleep(100);
+                }
             }
         }
 
@@ -592,6 +604,7 @@ namespace OpenKNXproducer
             if (opts.Debug) lTempXmlFileName = opts.XmlFileName;
             lTempXmlFileName = Path.ChangeExtension(lTempXmlFileName, "debug.xml");
             if (opts.Debug) Console.WriteLine("Writing debug file to {0}", lTempXmlFileName);
+            else DeleteTempFileOnCancel(lTempXmlFileName);
             lXml.Save(lTempXmlFileName);
             bool lXsdError = ValidateXsd(lWorkingDir, lTempXmlFileName, opts.XmlFileName, opts.XsdFileName, !opts.NoXsd);
             // in case of errors we keep the file, messages of the xsd validation contain its line numbers
@@ -629,6 +642,7 @@ namespace OpenKNXproducer
 
             // we never change the input file, a second call would exchange the texts back
             string lTempXmlFileName = Path.GetTempFileName();
+            DeleteTempFileOnCancel(lTempXmlFileName);
             try
             {
                 XmlDocument lXml = new XmlDocument();
