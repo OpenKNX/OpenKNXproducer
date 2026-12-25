@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header file has to contain LShift and RShift for each signed bit field, but not for any other parameter. Mask and Shift are not sufficient for negative values. The missing reference at the end just prevents the creation of a knxprod file. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Signed3" Name="Signed3">
+                <TypeNumber SizeInBit="3" Type="signedInt" minInclusive="-4" maxInclusive="3" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Signed8" Name="Signed8">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-128" maxInclusive="127" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Signed10" Name="Signed10">
+                <TypeNumber SizeInBit="10" Type="signedInt" minInclusive="-300" maxInclusive="300" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Signed16" Name="Signed16">
+                <TypeNumber SizeInBit="16" Type="signedInt" minInclusive="-32768" maxInclusive="32767" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Signed20" Name="Signed20">
+                <TypeNumber SizeInBit="20" Type="signedInt" minInclusive="-500000" maxInclusive="500000" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Signed32" Name="Signed32">
+                <TypeNumber SizeInBit="32" Type="signedInt" minInclusive="-2147483648" maxInclusive="2147483647" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Unsigned3" Name="Unsigned3">
+                <TypeNumber SizeInBit="3" Type="unsignedInt" minInclusive="0" maxInclusive="7" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Unsigned10" Name="Unsigned10">
+                <TypeNumber SizeInBit="10" Type="unsignedInt" minInclusive="0" maxInclusive="1023" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Bit" Name="Bit">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="%AID%_P-1000001" Name="Signed3At0" ParameterType="%AID%_PT-Signed3" Text="Signed3At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000002" Name="Signed3At3" ParameterType="%AID%_PT-Signed3" Text="Signed3At3" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="3" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000003" Name="Signed3At5" ParameterType="%AID%_PT-Signed3" Text="Signed3At5" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="1" BitOffset="5" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000004" Name="Signed10At0" ParameterType="%AID%_PT-Signed10" Text="Signed10At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="2" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000005" Name="Signed10At3" ParameterType="%AID%_PT-Signed10" Text="Signed10At3" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="4" BitOffset="3" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000006" Name="Signed10At6" ParameterType="%AID%_PT-Signed10" Text="Signed10At6" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="6" BitOffset="6" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000007" Name="Signed20At0" ParameterType="%AID%_PT-Signed20" Text="Signed20At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="8" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000008" Name="Signed20At12" ParameterType="%AID%_PT-Signed20" Text="Signed20At12" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="12" BitOffset="12" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000009" Name="Signed8At0" ParameterType="%AID%_PT-Signed8" Text="Signed8At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="16" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000010" Name="Signed16At0" ParameterType="%AID%_PT-Signed16" Text="Signed16At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="18" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000011" Name="Signed32At0" ParameterType="%AID%_PT-Signed32" Text="Signed32At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="20" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000012" Name="Unsigned3At2" ParameterType="%AID%_PT-Unsigned3" Text="Unsigned3At2" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="24" BitOffset="2" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000013" Name="Unsigned10At0" ParameterType="%AID%_PT-Unsigned10" Text="Unsigned10At0" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="26" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000014" Name="BitAt4" ParameterType="%AID%_PT-Bit" Text="BitAt4" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="28" BitOffset="4" />
+              </Parameter>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-1000099_R-100009901" RefId="%AID%_P-1000099" />
+            </ParameterRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

@@ -4,7 +4,8 @@
 .DESCRIPTION
   Builds the producer from the working tree and runs it for each document in "cases" (the name of
   the subdirectory is the verb). The complete output of the sanity checks and the exit code are
-  compared with the files in "expected". If there is also an expected debug.xml, it is compared, too.
+  compared with the files in "expected". If there is also an expected debug.xml or header file (.h),
+  it is compared, too.
 .PARAMETER Name
   Run only these cases (file name without extension).
 .PARAMETER NoBuild
@@ -94,6 +95,12 @@ foreach ($lCase in $lCases) {
         $lDebugXml = Join-Path $lWorkDir "$($lCase.BaseName).debug.xml"
         $lText = if (Test-Path $lDebugXml) { Get-DebugXml $lDebugXml } else { "" }
         [System.IO.File]::WriteAllText("$lActual.debug.xml", $lText, $lUtf8)
+    }
+    if (Test-Path "$lExpected.h") {
+        $lFiles += ".h"
+        $lHeader = Join-Path $lWorkDir "$($lCase.BaseName).h"
+        $lText = if (Test-Path $lHeader) { [System.IO.File]::ReadAllText($lHeader).Replace("`r`n", "`n") } else { "" }
+        [System.IO.File]::WriteAllText("$lActual.h", $lText, $lUtf8)
     }
 
     if ($Update) {

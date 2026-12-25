@@ -1496,6 +1496,7 @@ namespace OpenKNXproducer
                     string lType = "";
                     string lKnxAccessMethod = "";
                     string lCast = "";
+                    string lSignedCast = "";
                     bool lDirectType = false;
                     if (lParameterType != null)
                     {
@@ -1523,7 +1524,8 @@ namespace OpenKNXproducer
                             if (lType == "signedInt")
                             {
                                 lType = "int";
-                                lKnxAccessMethod = string.Format("({0}{1}_t){2}", lType, lBitBaseSize, lKnxAccessMethod);
+                                lSignedCast = string.Format("({0}{1}_t)", lType, lBitBaseSize);
+                                lKnxAccessMethod = lSignedCast + lKnxAccessMethod;
                             }
                             else if (lType == "unsignedInt")
                             {
@@ -1620,6 +1622,9 @@ namespace OpenKNXproducer
                         int lShift = (lBitBaseSize - lBits - lBitOffset);
                         string lSubType = string.Format("{0} Bit{1}, Bit {2}", lBits, (lBits == 1) ? "" : "s", (lBitBaseSize - 1 - lBitOffset));
                         if (lBits > 1) lSubType = string.Format("{0}-{1}", lSubType, lShift);
+                        // Mask and Shift lose the sign of negative values, so signed bit fields need a different calculation
+                        bool lIsSigned = lSignedCast != "" && lBits > 1 && lBits < lBitBaseSize && lShift >= 0;
+                        if (lIsSigned) lSubType = string.Format("{0}, {1}", lSignedCast.Trim('(', ')'), lSubType);
                         // new time base handling
                         if (lParameterTypeId.Contains("_PT-DelayTime"))
                         {
@@ -1633,7 +1638,17 @@ namespace OpenKNXproducer
                             cOut.AppendFormat("#define     {0}{1}Mask 0x{2:X2}", iHeaderPrefixName, lName, lMask);
                             cOut.AppendLine();
                             cOut.AppendFormat("#define     {0}{1}Shift {2}", iHeaderPrefixName, lName, lShift);
-                            if (lBits == 1 && lCast == "") 
+                            if (lIsSigned)
+                            {
+                                // LShift removes all bits left of the value, the cast ensures that RShift fills up with the sign
+                                cOut.AppendLine();
+                                cOut.AppendFormat("#define     {0}{1}LShift {2}", iHeaderPrefixName, lName, lBitOffset);
+                                cOut.AppendLine();
+                                cOut.AppendFormat("#define     {0}{1}RShift {2}", iHeaderPrefixName, lName, lBitBaseSize - lBits);
+                                string lUnsignedArgument = lKnxArgument[lSignedCast.Length..];
+                                lOutput = string.Format("#define Param{3}{4,-35} ({5}(" + lUnsignedArgument + " << {3}{0}LShift) >> {3}{0}RShift)", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lSignedCast);
+                            }
+                            else if (lBits == 1 && lCast == "") 
                                 lOutput = string.Format("#define Param{3}{4,-35} ((bool)(" + lKnxArgument + " & {3}{0}Mask))", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs);
                             else if (lShift == 0)
                                 lOutput = string.Format("#define Param{3}{4,-35} {5}(" + lKnxArgument + " & {3}{0}Mask)", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lCast);
