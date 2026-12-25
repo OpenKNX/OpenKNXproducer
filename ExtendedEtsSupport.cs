@@ -159,8 +159,8 @@ static class ExtendedEtsSupport
                     // Verify that module prefix exists
                     DefineContent lDefine = DefineContent.GetDefineContent(lModulePrefix);
                     if (lDefine.header == null) continue; // skip unknown modules
-                    // get the right parameter for this module  
-                    XmlNode lParameter = lParameterParent.SelectSingleNode($"Parameter[contains(@Name, '{lModulePrefix}')]");
+                    // get the right parameter for this module, the prefix might be part of another prefix
+                    XmlNode lParameter = lParameterParent.SelectSingleNode($"Parameter[@Name='BASE_ModuleEnabled_{lModulePrefix}']");
                     if (lParameter == null) continue;
                     lModuleParam.Next();
                     string lId = lParameter.NodeAttr("Id");

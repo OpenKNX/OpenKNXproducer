@@ -27,7 +27,7 @@ The exit code is 0 if everything is identical, otherwise 1.
 - `*-old.xml` contains the same errors as the document without `-old`, but no `op:minOpenKNXproducerVersion`. Some checks behave differently for old documents.
 - `valid.xml` and `limits.xml` have no errors, so there must not be any message.
 - `stop-*.xml` contains errors which make further processing impossible: the producer stops with a clear message (exit code 2).
-- For some documents there is also an expected `debug.xml`, because the checks change the document (values are corrected, comments are added and `op:` attributes are removed).
+- For some documents there is also an expected `debug.xml`, because the checks change the document (values are corrected, comments are added and `op:` attributes are removed) or because the generated content is tested (`module-prefix`).
 - `header-signed` has an expected header file (`.h`), because the generated macros are tested.
 
 `expected` contains the **current** behaviour, even where a message could be better. The exit codes of `check` are 1 for "no errors" and 0 for "errors".

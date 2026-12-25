@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Each Channel has to be connected to the switch of its own module, even if its prefix is part of another prefix (NEO and NEOEFF). The last Channel has a wrong Number, this prevents the creation of a knxprod file. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="OpenKNXproducer" ToolVersion="*">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-ModuleSelector" Name="ModuleSelector">
+                <TypeRestriction Base="Value" SizeInBit="8" UIHint="DropDown">
+                  <Enumeration Text="Bitte wählen..." Value="255" Id="M-00FA_A-0001-01-0000_PT-ModuleSelector_EN-255" />
+                  <Enumeration Text="Base" Value="0" Id="M-00FA_A-0001-01-0000_PT-ModuleSelector_EN-0" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-ModuleSelectorWithChannels" Name="ModuleSelectorWithChannels">
+                <TypeRestriction Base="Value" SizeInBit="8" UIHint="DropDown">
+                  <Enumeration Text="Bitte wählen..." Value="255" Id="M-00FA_A-0001-01-0000_PT-ModuleSelectorWithChannels_EN-255" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Bit" Name="Bit">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000919" Name="BASE_ModuleEnabled_UCT" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Text="UCT" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000945" Name="BASE_ModuleEnabled_NEOEFF" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Text="Effects" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000940" Name="BASE_ModuleEnabled_NEO" ParameterType="M-00FA_A-0001-01-0000_PT-Bit" Text="NeoPixel" Value="1" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000940_R-100094001" RefId="M-00FA_A-0001-01-0000_P-1000940" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000945_R-100094501" RefId="M-00FA_A-0001-01-0000_P-1000945" />
+            </ParameterRefs>
+            <Script>
+var baseModuleIdPrefix = ["BASE","UCT","NEOEFF","NEO"];
+
+var uctVersionInformation = [0x1, 0x1];
+var uctModuleOrder = ["BASE"];
+
+var uctChannelParams = {
+"BASE": {
+  "version": 0x20,
+  "share": {
+    "names": [],
+    "defaults": []
+    }}
+};
+
+
+              // the module list is just generated for documents with a script
+            </Script>
+          </Static>
+          <Dynamic>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-BASE" Name="BASE_Base" Number="BASE" Text="Base">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="BASE_OpenKNXproducerModules" Text="Modules" Layout="Table">
+                <Rows>
+                  <Row Id="M-00FA_A-0001-01-0000_PB-1_R-1" Name="BASE_Row1" />
+                  <Row Id="M-00FA_A-0001-01-0000_PB-1_R-2" Name="BASE_Row2" />
+                </Rows>
+                <!-- ParameterRefRef BASE_ModuleEnabled_NEO 'NeoPixel'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000940_R-100094001" Cell="1,1" />
+                <!-- ParameterRefRef BASE_ModuleEnabled_NEOEFF 'Effects'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000945_R-100094501" Cell="2,1" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="NeoPixel" Cell="1,2" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="Effects" Cell="2,2" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="2.0" Cell="1,3" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="2.0" Cell="2,3" />
+              </ParameterBlock>
+            </Channel>
+            <!-- choose BASE_ModuleEnabled_NEO 'NeoPixel'-->
+            <choose ParamRefId="M-00FA_A-0001-01-0000_P-1000940_R-100094001">
+              <when test="1">
+                <Channel Id="M-00FA_A-0001-01-0000_CH-1" Name="Neo" Number="NEO" Text="NeoPixel">
+                  <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-2" Name="Block1" Text="Block1">
+                    <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="Separator" />
+                  </ParameterBlock>
+                </Channel>
+              </when>
+            </choose>
+            <!-- choose BASE_ModuleEnabled_NEOEFF 'Effects'-->
+            <choose ParamRefId="M-00FA_A-0001-01-0000_P-1000945_R-100094501">
+              <when test="1">
+                <Channel Id="M-00FA_A-0001-01-0000_CH-2" Name="Effect" Number="NEOEFF" Text="Effects">
+                  <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="Block2" Text="Block2">
+                    <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Separator" />
+                  </ParameterBlock>
+                </Channel>
+              </when>
+            </choose>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-3" Name="WrongNumber" Number="XYZ" Text="Other">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="Block3" Text="Block3">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-7" Text="Separator" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by module-prefix.xml, contains the templates for the page with the module list -->
+<KNX xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-10009%ProducerModuleId%" Name="BASE_%ProducerModuleName%" ParameterType="%AID%_PT-Bit" Text="%ProducerModuleText%" Value="1" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-10009%ProducerModuleRefId%" RefId="%AID%_P-10009%ProducerModuleId%" />
+            </ParameterRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-BASE" Name="Base" Number="BASE" Text="Base">
+              <ParameterBlock Id="%AID%_PB-10" Name="BASE_OpenKNXproducerModules" Text="Modules" Layout="Table">
+                <Rows>
+                  <Row Id="%AID%_PB-10_R-%ModuleCount%" Name="BASE_Row%ModuleCount%" />
+                </Rows>
+                <ParameterRefRef RefId="%AID%_P-10009%ProducerModuleRefId%" Cell="%ModuleCount%,1" />
+                <ParameterSeparator Id="%AID%_PS-10" Text="%ProducerModuleName%" Cell="%ModuleCount%,2" />
+                <ParameterSeparator Id="%AID%_PS-11" Text="%ProducerModuleVersion%" Cell="%ModuleCount%,3" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
