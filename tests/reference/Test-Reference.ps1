@@ -160,16 +160,11 @@ foreach ($lOam in $lOams) {
     foreach ($lDir in $lActual, $lExpected, $lReference) { $null = New-Item -ItemType Directory -Force $lDir }
     Get-ChildItem $lActual | Remove-Item -Force
 
-    # the producer uses a Temp directory next to its executable, so each OAM needs its own copy
-    $lProducer = Join-Path $lCache "producer/$($lOam.name)"
-    $null = New-Item -ItemType Directory -Force $lProducer
-    Get-ChildItem $lBin -Exclude "Temp" | Copy-Item -Destination $lProducer -Recurse -Force
-
     $lWatch = [System.Diagnostics.Stopwatch]::StartNew()
     Push-Location $lOamDir
     try {
         # stderr goes to a file: PowerShell 5.1 turns redirected stderr of native programs into errors
-        $lProcess = Start-Process dotnet -ArgumentList "`"$lProducer/OpenKNXproducer.dll`" create --Debug --NoXsd -h knxprod.h $($lOam.xml)" `
+        $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" create --Debug --NoXsd -h knxprod.h $($lOam.xml)" `
             -WorkingDirectory $lOamDir -NoNewWindow -Wait -PassThru `
             -RedirectStandardOutput "$lActual/console.log" -RedirectStandardError "$lActual/error.log"
     }
