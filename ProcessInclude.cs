@@ -69,6 +69,7 @@ namespace OpenKNXproducer
             if (iMergeTarget == null || iMergeSource == null) return false;
             XmlNode lSourceChild = iMergeSource.FirstChild;
             XmlNode lTargetChild = iMergeTarget;
+            if (lSourceChild == null) return false;
             // we only merge restrictions, other PT are merged if they are identical
             if (lSourceChild.Name != "TypeRestriction")
                 return lSourceChild.OuterXml == lTargetChild.OuterXml;
@@ -805,7 +806,7 @@ namespace OpenKNXproducer
             lIsInt = int.TryParse(lApplicationProgramNode.Attributes.GetNamedItem("ApplicationVersion").Value, out lApplicationVersion);
             XmlNode lReplacesVersionsAttribute = lApplicationProgramNode.Attributes.GetNamedItem("ReplacesVersions");
             string lOldId = lApplicationId;//.Replace("M-00FA_A", ""); // CalculateId(1, 1);
-            if (lOldId.StartsWith("M-")) lOldId = lOldId.Substring(8);
+            if (lOldId.StartsWith("M-") && lOldId.Length > 8) lOldId = lOldId.Substring(8);
             string lNewId = CalculateId(lApplicationNumber, lApplicationVersion);
             if (lOldId == "%AID%") lNewId = "M-00FA_A" + lNewId;
 
@@ -1269,7 +1270,7 @@ namespace OpenKNXproducer
                         {
                             if (lSizeNode.Name == "ParameterType")
                                 lSizeNode = lSizeNode.SelectSingleNode("*[not(comment())]");
-                            if (lSizeNode.Name == "TypeFloat")
+                            if (lSizeNode?.Name == "TypeFloat")
                             {
                                 string lEncoding = lSizeNode.NodeAttr("Encoding", "DPT 9");
                                 switch (lEncoding)
@@ -1288,11 +1289,11 @@ namespace OpenKNXproducer
                                         break;
                                 }
                             }
-                            else if (lSizeNode.Name == "TypeIPAddress")
+                            else if (lSizeNode?.Name == "TypeIPAddress")
                                 lResult = 32;
-                            else if (lSizeNode.Name == "TypeColor")
+                            else if (lSizeNode?.Name == "TypeColor")
                                 lResult = 24;
-                            else if (lSizeNode.Name == "TypeDate")
+                            else if (lSizeNode?.Name == "TypeDate")
                                 lResult = 24;
                         }
                     }
@@ -1966,7 +1967,17 @@ namespace OpenKNXproducer
                 if (lNode.NodeType == XmlNodeType.Comment) continue;
                 lNode.ParentNode.RemoveChild(lNode);
                 if (!uint.TryParse(lNode.NodeAttr("id"), out uint lId)) continue;
-                CheckHelper.AddNoWarn(lId, lNode.NodeAttr("regex"));
+                string lRegex = lNode.NodeAttr("regex");
+                try
+                {
+                    _ = new Regex(lRegex);
+                }
+                catch (ArgumentException e)
+                {
+                    Program.Message("4.5.0", "{0} with id {1} contains an invalid regex: {2}", lNode.Name, lId, e.Message);
+                    continue;
+                }
+                CheckHelper.AddNoWarn(lId, lRegex);
             }
         }
 

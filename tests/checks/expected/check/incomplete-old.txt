@@ -1,0 +1,54 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity...
+  --> ParameterType NoContent does not contain a type definition
+  --> ParameterType OnlyComment does not contain a type definition
+  --> WARN 012: SizeInBit of ParameterType Bits0 has to be between 1 and 32, value is '0'
+  --> WARN 012: SizeInBit of ParameterType Bits33 has to be between 1 and 32, value is '33'
+  --> WARN 012: SizeInBit of ParameterType Bits64 has to be between 1 and 32, value is '64'
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness...
+  --> ComObject M-00FA_A-0001-01-0000_O-1000002 has no Name attribute
+- ComObject-Number-Uniqueness...
+  --> ComObject.Number is not an Integer in ComObject with name NoNumber
+- RefId-Id-Comparison...
+  --> ParameterRef with RefId M-00FA_A-0001-01-0000_P-1000001 has no Id attribute
+  --> ParameterRef M-00FA_A-0001-01-0000_P-1000001_R-100000102 has no RefId attribute
+  --> ComObjectRef with RefId M-00FA_A-0001-01-0000_O-1000001 has no Id attribute
+  --> ComObjectRef M-00FA_A-0001-01-0000_O-1000001_R-100000102 has no RefId attribute
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format...
+  --> ParameterRef  has the Id=abc, but this Id is missing the required part _R-
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data...
+  --> ApplicationProgram.ApplicationNumber is incorrect or could not be parsed
+  --> ApplicationProgram.ApplicationVersion is incorrect or could not be parsed
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing...
+  --> WARN 000: op:nowarn with id 1 contains an invalid regex: Invalid pattern '(' at offset 1. Not enough )'s.
+Exit code: 0

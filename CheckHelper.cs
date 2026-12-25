@@ -130,7 +130,7 @@ namespace OpenKNXproducer
                     {
                         if (lNode.LocalName == "minOpenKNXproducerVersion")
                         {
-                            Version lVersion = new(lNode.NodeAttr("value", "0.0.0") + ".0");
+                            Version lVersion = lNode.VersionAttr();
                             if (lVersion > mMinProducerVersion)
                                 mMinProducerVersion = lVersion;
                         }

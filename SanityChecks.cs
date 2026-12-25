@@ -468,6 +468,11 @@ namespace OpenKNXproducer
             // get first child ignoring comments
             XmlNode lType = lParameterType.FirstChild;
             while (lType != null && lType.NodeType != XmlNodeType.Element) lType = lType.NextSibling;
+            if (lType == null)
+            {
+                mCheck.WriteFail("ParameterType {0} does not contain a type definition", lParameterType.NodeAttr("Name"));
+                return iValue;
+            }
 
             switch (lType.Name)
             {
@@ -503,6 +508,16 @@ namespace OpenKNXproducer
         private void CheckNumberValue(XmlNode iParameterType, XmlNode iType, string iValue, string iMessage)
         {
             long lNumberOfValues = GetNumberOfValues(iType, iMessage);
+            if (int.TryParse(iType.NodeAttr("SizeInBit"), out int lSizeInBit) && lSizeInBit is < 1 or > 32)
+            {
+                // this was not detected before producer 4.5.0
+                const string lMessage = "SizeInBit of ParameterType {0} has to be between 1 and 32, value is '{1}'";
+                object[] lParams = [iParameterType.NodeAttr("Name"), lSizeInBit];
+                if (mCheck.CheckVersion("4.5.0"))
+                    mCheck.WriteFail(lMessage, lParams);
+                else
+                    mCheck.WriteWarn(12, lMessage, lParams);
+            }
             long lValue = ParseNumber("Value", iValue, iMessage);
             long lMin = ParseNumber("MinInclusive", iType.Attributes["minInclusive"]?.Value, iMessage);
             long lMax = ParseNumber("MaxInclusive", iType.Attributes["maxInclusive"]?.Value, iMessage);
@@ -628,7 +643,10 @@ namespace OpenKNXproducer
         /// <returns>How many different values fit into SizeInBit, 0 if SizeInBit is missing or wrong</returns>
         private long GetNumberOfValues(XmlNode iType, string iMessage)
         {
-            return TryGetSizeInBit(iType, iMessage, out int lSizeInBit) ? Convert.ToInt64(Math.Pow(2, lSizeInBit)) : 0;
+            if (!TryGetSizeInBit(iType, iMessage, out int lSizeInBit)) return 0;
+            // the result does not fit into a long anymore, but such big sizes are allowed for some types
+            if (lSizeInBit >= 63) return long.MaxValue;
+            return Convert.ToInt64(Math.Pow(2, lSizeInBit));
         }
 
         private void CheckComObjectNameUniqueness()
@@ -637,7 +655,12 @@ namespace OpenKNXproducer
             Dictionary<string, bool> lKoNames = new Dictionary<string, bool>();
             foreach (XmlNode lNode in ComObjectNodes)
             {
-                string lName = lNode.Attributes.GetNamedItem("Name").Value;
+                string lName = lNode.Attributes.GetNamedItem("Name")?.Value;
+                if (lName == null)
+                {
+                    mCheck.WriteFail("ComObject {0} has no Name attribute", lNode.NodeAttr("Id"));
+                    continue;
+                }
                 if (lKoNames.ContainsKey(lName))
                     mCheck.WriteFail("{0} is a duplicate Name in ComObject number {1}", lName, lNode.NodeAttr("Number"));
                 else
@@ -653,7 +676,7 @@ namespace OpenKNXproducer
             foreach (XmlNode lNode in ComObjectNodes)
             {
                 int lNumber = 0;
-                bool lIsInt = int.TryParse(lNode.Attributes.GetNamedItem("Number").Value, out lNumber);
+                bool lIsInt = int.TryParse(lNode.NodeAttr("Number"), out lNumber);
                 if (lIsInt)
                 {
                     if (lNumber == 0)
@@ -732,7 +755,8 @@ namespace OpenKNXproducer
             string lDpt = iDatapointType;
             if (lDpt.StartsWith("DPST"))
             {
-                lDpt = lDpt[..lDpt.LastIndexOf('-')];
+                int lPos = lDpt.LastIndexOf('-');
+                if (lPos > 0) lDpt = lDpt[..lPos]; // DPST-1-1 -> DPST-1
                 lDpt = lDpt.Replace("DPST", "DPT");
             }
             lDpt += ','; // otherwise DPT-1 is also found in DPT-12
@@ -748,10 +772,16 @@ namespace OpenKNXproducer
             Regex regex = FastRegex.ParamAndComobjectRef();
             foreach (XmlNode lNode in lNodes)
             {
-                string lId = lNode.Attributes.GetNamedItem("Id").Value;
+                string lId = lNode.NodeAttr("Id");
+                string lRefId = lNode.NodeAttr("RefId");
+                if (lNode.Attributes["Id"] == null)
+                    mCheck.WriteFail("{0} with RefId {1} has no Id attribute", lNode.Name, lRefId);
+                if (lNode.Attributes["RefId"] == null)
+                    mCheck.WriteFail("{0} {1} has no RefId attribute", lNode.Name, lId);
                 string[] lIds = regex.Split(lId);
-                string lRefId = lNode.Attributes.GetNamedItem("RefId").Value;
                 string[] lRefIds = regex.Split(lRefId);
+                // incomplete Ids are reported by Id-Format and RefId-Integrity
+                if (lIds.Length < 5 || lRefIds.Length < 3) continue;
                 if (lIds[2].Length == 7 && lIds[4].Length == 9 && lRefIds[2].Length == 7)
                 {
                     // seems to be OpenKNX naming convention
@@ -799,7 +829,7 @@ namespace OpenKNXproducer
         {
             mCheck.Start("- Id-Namespace...");
             string lRefNs = ApplicationId; //.Replace("M-00FA_A", "");
-            if (lRefNs.StartsWith("M-")) lRefNs = lRefNs.Substring(8);
+            if (lRefNs.StartsWith("M-") && lRefNs.Length > 8) lRefNs = lRefNs.Substring(8);
             // check all nodes according to refid
             Regex regex3 = FastRegex.IdNamespace();
             XmlNodeList lNodes = mXml.SelectNodes("//*/@*[string-length() > '13']");
@@ -971,11 +1001,11 @@ namespace OpenKNXproducer
             foreach (XmlNode lNode in lNodes)
             {
                 int lNumber = -1;
-                bool lIsInt = int.TryParse(lNode.Attributes.GetNamedItem("ApplicationNumber").Value, out lNumber);
+                bool lIsInt = int.TryParse(lNode.NodeAttr("ApplicationNumber"), out lNumber);
                 if (!lIsInt || lNumber < 0)
                     mCheck.WriteFail("ApplicationProgram.ApplicationNumber is incorrect or could not be parsed");
                 lNumber = -1;
-                lIsInt = int.TryParse(lNode.Attributes.GetNamedItem("ApplicationVersion").Value, out lNumber);
+                lIsInt = int.TryParse(lNode.NodeAttr("ApplicationVersion"), out lNumber);
                 if (!lIsInt || lNumber < 0)
                     mCheck.WriteFail("ApplicationProgram.ApplicationVersion is incorrect or could not be parsed");
             }
@@ -1104,7 +1134,7 @@ namespace OpenKNXproducer
             {
                 if (lNode.LocalName == "minModuleVersion")
                 {
-                    Version lVersion = new(lNode.NodeAttr("value", "0.0.0") + ".0");
+                    Version lVersion = lNode.VersionAttr();
                     string lPrefix = lNode.NodeAttr("prefix", "");
                     if (lPrefix == "") continue;
                     // additional existential dependency check
