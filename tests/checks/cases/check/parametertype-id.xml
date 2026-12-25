@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ParameterType with an Id without _PT-: processing is aborted, the according check (Id-Format) is never reached. -->
+<!-- ParameterType with an Id without _PT-. -->
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
   <op:minOpenKNXproducerVersion value="4.5.0" />
   <ManufacturerData>

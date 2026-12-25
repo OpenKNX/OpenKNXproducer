@@ -14,10 +14,11 @@ namespace OpenKNXproducer
             return lResult;
         }
 
+        /// <returns>Part of the Id after the separator, empty if there is no separator</returns>
         public static string SubId(this XmlNode iNode, string iAttributeName, string iIdSeparator)
         {
-            string lValue = iNode.NodeAttr(iAttributeName, iIdSeparator).Split(iIdSeparator)[1];
-            return lValue;
+            string[] lParts = iNode.NodeAttr(iAttributeName).Split(iIdSeparator);
+            return lParts.Length > 1 ? lParts[1] : "";
         }
 
         /// <summary>
