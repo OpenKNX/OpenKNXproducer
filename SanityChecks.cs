@@ -55,6 +55,22 @@ namespace OpenKNXproducer
             }
         }
 
+        // ParameterTypes by Id
+        private Dictionary<string, XmlNode> ParameterTypes
+        {
+            get
+            {
+                if (mParameterTypes == null)
+                {
+                    mParameterTypes = [];
+                    foreach (XmlNode lNode in mXml.SelectNodes("//ParameterType[@Id]"))
+                        if (!mParameterTypes.TryAdd(lNode.NodeAttr("Id"), lNode))
+                            mCheck.WriteFail("ParameterType {0} is defined more than once", lNode.NodeAttr("Id"));
+                }
+                return mParameterTypes;
+            }
+        }
+
         private string ApplicationId => mApplicationId ??= mXml.SelectSingleNode("/KNX/ManufacturerData/Manufacturer/ApplicationPrograms/ApplicationProgram").Attributes.GetNamedItem("Id").Value;
 
         /// <summary>
@@ -402,7 +418,7 @@ namespace OpenKNXproducer
                 }
                 else
                 {
-                    lParameterAttr.Value = CheckParameterValueIntegrity(mXml, mCheck, lNode, lParameterAttr.Value, lMessage);
+                    lParameterAttr.Value = CheckParameterValueIntegrity(lNode, lParameterAttr.Value, lMessage);
                 }
             }
             mCheck.Finish();
@@ -424,7 +440,7 @@ namespace OpenKNXproducer
                 }
                 string lMessage = string.Format("ParameterRef {0}, referencing Parameter {1},", lNode.NodeAttr("Id"), lParameterNode.NodeAttr("Name"));
                 XmlNode lParameterRefValueAttr = lNode.Attributes.GetNamedItem("Value");
-                lParameterRefValueAttr.Value = CheckParameterValueIntegrity(mXml, mCheck, lParameterNode, lParameterRefValueAttr.Value, lMessage);
+                lParameterRefValueAttr.Value = CheckParameterValueIntegrity(lParameterNode, lParameterRefValueAttr.Value, lMessage);
             }
             if (lSkipTest)
                 mCheck.WriteFail("Test not possible due to Errors in ParameterRef definitions (sove above problems first)");
@@ -432,191 +448,187 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
+        /// Checks the ParameterType of a parameter and whether the value fits to this type
+        /// </summary>
+        /// <param name="iMessage">Describes the checked node in messages</param>
+        /// <returns>The value in the notation necessary for knxprod</returns>
+        private string CheckParameterValueIntegrity(XmlNode iParameterNode, string iValue, string iMessage)
+        {
+            // has to be first: this reports ParameterTypes which are defined more than once
+            Dictionary<string, XmlNode> lParameterTypes = ParameterTypes;
+            string lParameterTypeId = iParameterNode.NodeAttr("ParameterType");
+            if (lParameterTypeId == "")
+            {
+                mCheck.WriteFail("Parameter {0} has no ParameterType attribute", iParameterNode.NodeAttr("Name"));
+                return iValue;
+            }
+            // a missing ParameterType is already reported by ParameterType-Integrity
+            if (!lParameterTypes.TryGetValue(lParameterTypeId, out XmlNode lParameterType)) return iValue;
+
+            // get first child ignoring comments
+            XmlNode lType = lParameterType.FirstChild;
+            while (lType != null && lType.NodeType != XmlNodeType.Element) lType = lType.NextSibling;
+
+            switch (lType.Name)
+            {
+                case "TypeNumber":
+                    CheckNumberValue(lParameterType, lType, iValue, iMessage);
+                    break;
+                case "TypeRestriction":
+                    CheckRestrictionValue(lParameterTypeId, lType, iValue, iMessage);
+                    break;
+                case "TypeText":
+                    CheckTextValue(lType, iValue, iMessage);
+                    break;
+                case "TypeIPAddress":
+                    CheckIpAddressValue(iValue);
+                    break;
+                case "TypeFloat":
+                    return CheckFloatValue(iValue, iMessage);
+                case "TypeColor":
+                    return CheckColorValue(iValue, iMessage);
+                case "TypePicture":
+                case "TypeDate":
+                case "TypeRawData":
+                    // values are not checked and there is no SizeInBit attribute
+                    break;
+                default:
+                    // values are not checked, but SizeInBit
+                    GetNumberOfValues(lType, iMessage);
+                    break;
+            }
+            return iValue;
+        }
+
+        private void CheckNumberValue(XmlNode iParameterType, XmlNode iType, string iValue, string iMessage)
+        {
+            long lNumberOfValues = GetNumberOfValues(iType, iMessage);
+            long lValue = ParseNumber("Value", iValue, iMessage);
+            long lMin = ParseNumber("MinInclusive", iType.Attributes["minInclusive"]?.Value, iMessage);
+            long lMax = ParseNumber("MaxInclusive", iType.Attributes["maxInclusive"]?.Value, iMessage);
+
+            switch (iType.NodeAttr("Type"))
+            {
+                case "unsignedInt":
+                    if (lMin < 0)
+                        mCheck.WriteFail("MinInclusive of {0} cannot be smaller than 0, value is '{1}'", iMessage, lMin);
+                    CheckMaxInclusive(iParameterType, iType, lMax, lNumberOfValues, iMessage);
+                    break;
+
+                case "signedInt":
+                    if (lMin < -(lNumberOfValues / 2))
+                        mCheck.WriteFail("MinInclusive of {0} cannot be smaller than {1}, value is '{2}'", iMessage, -(lNumberOfValues / 2), lMin);
+                    CheckMaxInclusive(iParameterType, iType, lMax, lNumberOfValues / 2, iMessage);
+                    break;
+            }
+            if (lValue < lMin)
+                mCheck.WriteWarn(4, "Value of {0} cannot be smaller than MinInclusive {1}, value is '{2}'", iMessage, lMin, iValue);
+            if (lValue > lMax)
+                mCheck.WriteWarn(5, "Value of {0} cannot be greater than MaxInclusive {1}, value is '{2}'", iMessage, lMax, iValue);
+        }
+
+        /// <param name="iLimit">First value which is too large</param>
+        private void CheckMaxInclusive(XmlNode iParameterType, XmlNode iType, long iMax, long iLimit, string iMessage)
+        {
+            if (iMax > iLimit)
+                mCheck.WriteFail("MaxInclusive of {0} cannot be greater than {1}, value is '{2}'", iMessage, iLimit - 1, iMax);
+            else if (iMax == iLimit)
+                ReportMaxInclusiveExceeded(iParameterType, iType, iMax);
+        }
+
+        /// <summary>
         /// MaxInclusive is exactly one too large, this was not detected before producer 4.5.0.
         /// The message contains just the ParameterType, so it is written once and not for each parameter
         /// </summary>
-        private static void ReportMaxInclusiveExceeded(CheckHelper iCheck, XmlNode iParameterType, XmlNode iTypeNumber, long iMax)
+        private void ReportMaxInclusiveExceeded(XmlNode iParameterType, XmlNode iType, long iMax)
         {
             const string lMessage = "MaxInclusive of ParameterType {0} (SizeInBit=\"{1}\", {2}) cannot be greater than {3}, value is '{4}'";
-            object[] lParams = [iParameterType.NodeAttr("Name"), iTypeNumber.NodeAttr("SizeInBit"), iTypeNumber.NodeAttr("Type"), iMax - 1, iMax];
-            if (iCheck.CheckVersion("4.5.0"))
-                iCheck.WriteFail(lMessage, lParams);
+            object[] lParams = [iParameterType.NodeAttr("Name"), iType.NodeAttr("SizeInBit"), iType.NodeAttr("Type"), iMax - 1, iMax];
+            if (mCheck.CheckVersion("4.5.0"))
+                mCheck.WriteFail(lMessage, lParams);
             else
-                iCheck.WriteWarn(11, lMessage, lParams);
+                mCheck.WriteWarn(11, lMessage, lParams);
         }
 
-        private string CheckParameterValueIntegrity(XmlNode iTargetNode, CheckHelper iCheck, XmlNode iParameterNode, string iValue, string iMessage)
+        private void CheckRestrictionValue(string iParameterTypeId, XmlNode iType, string iValue, string iMessage)
+        {
+            long lNumberOfValues = GetNumberOfValues(iType, iMessage);
+            bool lFound = false;
+            int lMaxEnumValue = -1;
+            foreach (XmlNode lEnumeration in iType.ChildNodes)
+            {
+                if (lEnumeration.Name != "Enumeration") continue;
+                string lEnumValue = lEnumeration.NodeAttr("Value");
+                if (lEnumValue == iValue) lFound = true;
+                if (int.TryParse(lEnumValue, out int lNumber))
+                    lMaxEnumValue = Math.Max(lMaxEnumValue, lNumber);
+                else
+                    mCheck.WriteFail("Enum Value of {2} in {0} cannot be converted to an int, value is '{1}'", iMessage, iValue, iParameterTypeId);
+            }
+            if (!lFound)
+                mCheck.WriteFail("Value of {0} is not contained in enumeration {2}, value is '{1}'", iMessage, iValue, iParameterTypeId);
+            if (lMaxEnumValue >= lNumberOfValues)
+                mCheck.WriteFail("Max Enum Value of {0} can not be greater than {2}, value is '{1}'", iMessage, lMaxEnumValue, lNumberOfValues - 1);
+        }
+
+        private void CheckTextValue(XmlNode iType, string iValue, string iMessage)
+        {
+            int lMaxLength = TryGetSizeInBit(iType, iMessage, out int lSizeInBit) ? lSizeInBit / 8 : 0;
+            if (iValue.Length > lMaxLength)
+                mCheck.WriteFail("String Length of {0} can not be greater than {2}, length is '{1}'", iMessage, iValue.Length, lMaxLength);
+        }
+
+        private void CheckIpAddressValue(string iValue)
+        {
+            if (!FastRegex.IpAddress().IsMatch(iValue))
+                mCheck.WriteFail($"Value {iValue} for IPAddress is not in the expected format xxx.xxx.xxx.xxx");
+        }
+
+        /// <returns>The value in scientific notation</returns>
+        private string CheckFloatValue(string iValue, string iMessage)
+        {
+            //TODO check value
+            if (double.TryParse(iValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double lValue) && !iValue.Contains(','))
+                return lValue.ToString("E15", CultureInfo.InvariantCulture);
+            mCheck.WriteFail("Value of {0} cannot be converted to a float, value is '{1}'", iMessage, iValue);
+            return iValue;
+        }
+
+        /// <returns>The value with a preceding '#'</returns>
+        private string CheckColorValue(string iValue, string iMessage)
         {
             string lValue = iValue;
-            if (mParameterTypes == null)
+            if (!iValue.StartsWith('#') && iValue.Length == 6)
             {
-                // init global parameter types cache
-                XmlNodeList lParameterTypeNodes = iTargetNode.SelectNodes("//ParameterType[@Id]");
-                mParameterTypes = [];
-                foreach (XmlNode lNode in lParameterTypeNodes)
-                    if (mParameterTypes.ContainsKey(lNode.NodeAttr("Id")))
-                        iCheck.WriteFail("ParameterType {0} is defined more than once", lNode.NodeAttr("Id"));
-                    else
-                        mParameterTypes.Add(lNode.NodeAttr("Id"), lNode);
+                mCheck.WriteWarn(6, "Value of {0} should be preceded by a '#' character, this is corrected by OpenKNXproducer in knxprod", iMessage);
+                lValue = '#' + iValue;
             }
-            string lParameterType = iParameterNode.NodeAttr("ParameterType");
-            if (lParameterType == "")
-            {
-                iCheck.WriteFail("Parameter {0} has no ParameterType attribute", iParameterNode.NodeAttr("Name"));
-            }
-            if (iValue != null && lParameterType != "")
-            {
-                if (mParameterTypes.ContainsKey(lParameterType))
-                {
-                    // get first child ignoring comments
-                    XmlNode lChild = mParameterTypes[lParameterType].ChildNodes[0];
-                    while (lChild != null && lChild.NodeType != XmlNodeType.Element) lChild = lChild.NextSibling;
-
-                    int sizeInBit;
-                    long maxSize = 0;
-                    switch (lChild.Name)
-                    {
-                        case "TypeText":
-                            if (!int.TryParse(lChild.Attributes["SizeInBit"]?.Value, out sizeInBit))
-                                iCheck.WriteFail("SizeInBit of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["SizeInBit"]?.Value ?? "empty");
-                            else
-                                maxSize = sizeInBit / 8;
-                            break;
-
-                        case "TypeFloat":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        case "TypePicture":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        case "TypeColor":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        case "TypeDate":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        case "TypeRawData":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        case "TypeIPAddress":
-                            //There is no SizeInBit attribute
-                            break;
-
-                        default:
-                            if (!int.TryParse(lChild.Attributes["SizeInBit"]?.Value, out sizeInBit))
-                                iCheck.WriteFail("SizeInBit of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["SizeInBit"]?.Value ?? "empty");
-                            else
-                                maxSize = Convert.ToInt64(Math.Pow(2, int.Parse(lChild.Attributes["SizeInBit"]?.Value ?? "0")));
-                            break;
-                    }
-
-                    long min = 0, max = 0;
-                    switch (lChild.Name)
-                    {
-                        case "TypeNumber":
-                            long lDummyLong;
-                            bool lSuccess = long.TryParse(iValue, out lDummyLong);
-                            if (!lSuccess)
-                            {
-                                iCheck.WriteFail("Value of {0} cannot be converted to a number, value is '{1}'", iMessage, iValue);
-                            }
-                            if (!long.TryParse(lChild.Attributes["minInclusive"]?.Value, out min))
-                                iCheck.WriteFail("MinInclusive of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["minInclusive"]?.Value ?? "empty");
-                            if (!long.TryParse(lChild.Attributes["maxInclusive"]?.Value, out max))
-                                iCheck.WriteFail("MaxInclusive of {0} cannot be converted to a number, value is '{1}'", iMessage, lChild.Attributes["maxInclusive"]?.Value ?? "empty");
-
-                            switch (lChild.Attributes["Type"]?.Value)
-                            {
-                                case "unsignedInt":
-                                    if (min < 0)
-                                        iCheck.WriteFail("MinInclusive of {0} cannot be smaller than 0, value is '{1}'", iMessage, min);
-                                    if (max > maxSize)
-                                        iCheck.WriteFail("MaxInclusive of {0} cannot be greater than {1}, value is '{2}'", iMessage, maxSize - 1, max);
-                                    else if (max == maxSize)
-                                        ReportMaxInclusiveExceeded(iCheck, mParameterTypes[lParameterType], lChild, max);
-                                    break;
-
-                                case "signedInt":
-                                    if (min < ((maxSize / 2) * (-1)))
-                                        iCheck.WriteFail("MinInclusive of {0} cannot be smaller than {1}, value is '{2}'", iMessage, ((maxSize / 2) * (-1)), min);
-                                    if (max > ((maxSize / 2)))
-                                        iCheck.WriteFail("MaxInclusive of {0} cannot be greater than {1}, value is '{2}'", iMessage, ((maxSize / 2) - 1), max);
-                                    else if (max == maxSize / 2)
-                                        ReportMaxInclusiveExceeded(iCheck, mParameterTypes[lParameterType], lChild, max);
-                                    break;
-                            }
-                            if (lDummyLong < min)
-                                iCheck.WriteWarn(4, "Value of {0} cannot be smaller than MinInclusive {1}, value is '{2}'", iMessage, min, iValue);
-                            if (lDummyLong > max)
-                                iCheck.WriteWarn(5, "Value of {0} cannot be greater than MaxInclusive {1}, value is '{2}'", iMessage, max, iValue);
-                            break;
-                        case "TypeFloat":
-                            lSuccess = double.TryParse(iValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double lDummyFloat);
-                            if (!lSuccess || iValue.Contains(','))
-                                iCheck.WriteFail("Value of {0} cannot be converted to a float, value is '{1}'", iMessage, iValue);
-                            else
-                                lValue = lDummyFloat.ToString("E15", CultureInfo.InvariantCulture);
-                            //TODO check value
-                            break;
-                        case "TypeColor":
-                            if (!iValue.StartsWith('#') && iValue.Length == 6)
-                            {
-                                iCheck.WriteWarn(6, "Value of {0} should be preceded by a '#' character, this is corrected by OpenKNXproducer in knxprod", iMessage, iValue);
-                                lValue = '#' + iValue;
-                            }
-                            lSuccess = lValue.Length == 7 && int.TryParse(lValue[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lDummyInt);
-                            if (!lSuccess)
-                                iCheck.WriteFail("Value of {0} should be a color in hex format #RRGGBB, but is {1}", iMessage, iValue);
-                            break;
-                        case "TypeRestriction":
-                            lSuccess = false;
-                            int maxEnumValue = -1;
-                            foreach (XmlNode lEnumeration in lChild.ChildNodes)
-                            {
-                                if (lEnumeration.Name == "Enumeration")
-                                {
-                                    if (lEnumeration.NodeAttr("Value") == iValue)
-                                    {
-                                        lSuccess = true;
-                                    }
-                                    int enumValue = 0;
-                                    if (!int.TryParse(lEnumeration.Attributes["Value"]?.Value, out enumValue))
-                                        iCheck.WriteFail("Enum Value of {2} in {0} cannot be converted to an int, value is '{1}'", iMessage, iValue, lParameterType);
-                                    else
-                                    {
-                                        if (enumValue > maxEnumValue)
-                                            maxEnumValue = enumValue;
-                                    }
-                                }
-                            }
-                            if (!lSuccess)
-                            {
-                                iCheck.WriteFail("Value of {0} is not contained in enumeration {2}, value is '{1}'", iMessage, iValue, lParameterType);
-                            }
-                            if (maxEnumValue >= maxSize)
-                                iCheck.WriteFail("Max Enum Value of {0} can not be greater than {2}, value is '{1}'", iMessage, maxEnumValue, maxSize - 1);
-                            break;
-                        case "TypeText":
-                            //TODO add string length validation
-                            if (iValue.Length > maxSize)
-                                iCheck.WriteFail("String Length of {0} can not be greater than {2}, length is '{1}'", iMessage, iValue.Length, maxSize);
-                            break;
-                        case "TypeIPAddress":
-                            Regex lRegex = FastRegex.IpAddress();
-                            if (!lRegex.IsMatch(iValue))
-                                iCheck.WriteFail($"Value {iValue} for IPAddress is not in the expected format xxx.xxx.xxx.xxx");
-                            break;
-                        default:
-                            break;
-                    }
-                }
-            }
+            if (lValue.Length != 7 || !int.TryParse(lValue[1..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+                mCheck.WriteFail("Value of {0} should be a color in hex format #RRGGBB, but is {1}", iMessage, iValue);
             return lValue;
+        }
+
+        /// <returns>The number or 0, if the conversion was not possible</returns>
+        private long ParseNumber(string iTitle, string iNumber, string iMessage)
+        {
+            if (!long.TryParse(iNumber, out long lResult))
+                mCheck.WriteFail("{0} of {1} cannot be converted to a number, value is '{2}'", iTitle, iMessage, iNumber ?? "empty");
+            return lResult;
+        }
+
+        private bool TryGetSizeInBit(XmlNode iType, string iMessage, out int oSizeInBit)
+        {
+            string lSizeInBit = iType.Attributes["SizeInBit"]?.Value;
+            bool lResult = int.TryParse(lSizeInBit, out oSizeInBit);
+            if (!lResult)
+                mCheck.WriteFail("SizeInBit of {0} cannot be converted to a number, value is '{1}'", iMessage, lSizeInBit ?? "empty");
+            return lResult;
+        }
+
+        /// <returns>How many different values fit into SizeInBit, 0 if SizeInBit is missing or wrong</returns>
+        private long GetNumberOfValues(XmlNode iType, string iMessage)
+        {
+            return TryGetSizeInBit(iType, iMessage, out int lSizeInBit) ? Convert.ToInt64(Math.Pow(2, lSizeInBit)) : 0;
         }
 
         private void CheckComObjectNameUniqueness()
