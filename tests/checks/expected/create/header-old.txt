@@ -1,0 +1,56 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity...
+  --> Union has invalid SizeInBit value 'abc'
+  --> WARN 009: The Parameters of Union 0 (SizeInBit="0" / Offset="10") takes '8' bits, which is larger than the defined size 0
+  --> Found Union with invalid Memory.Offset value 'abc'
+  --> Found Union Parameter 'InSecondUnion' with invalid Offset value 'abc'
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity...
+  --> SizeInBit of Parameter WrongSize cannot be converted to a number, value is 'abc'
+  --> MaxInclusive of Parameter WrongSize cannot be greater than -1, value is '1'
+  --> ParameterType NoContent does not contain a type definition
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing...
+  --> Attribute Offset of Memory in Parameter NoOffset is missing
+  --> Attribute Offset of Memory in Parameter WrongOffset is not a number, value is 'abc'
+  --> Attribute SizeInBit of ParameterType WrongSize is not a number, value is 'abc'
+  --> Attribute SizeInBit of Union with Parameter InUnion is not a number, value is 'abc'
+  --> Attribute Offset of Memory in Union with Parameter InSecondUnion is not a number, value is 'abc'
+  --> Attribute BitOffset of Memory in Parameter NoBitOffset is missing
+  --> WARN 000: Attribute BitOffset of Memory in Parameter WrongBitOffset is not a number, value is 'abc'
+  --> Parameter %AID%_P-1000006 has no Name attribute
+  --> Attribute Offset of Parameter InSecondUnion is not a number, value is 'abc'
+  --> Attribute BitOffset of Parameter InSecondUnion is not a number, value is 'abc'
+Exit code: 1

@@ -574,7 +574,8 @@ namespace OpenKNXproducer
             if (lMemory != null)
             {
                 XmlNode lAttr = lMemory.Attributes.GetNamedItem("Offset");
-                int lOffset = int.Parse(lAttr.Value);
+                int lOffset = lMemory.NumberAttr("Offset"); // reports also a missing offset
+                if (lAttr == null) return;
                 if (iInclude.ChannelCount > (AbsoluteSingleParameters ? 1 : 0))
                     lOffset += iInclude.ParameterBlockOffset + (iChannel - 1) * iInclude.ParameterBlockSize;
                 lAttr.Value = lOffset.ToString();
@@ -1259,12 +1260,7 @@ namespace OpenKNXproducer
                     {
                         if (lSizeInBitAttribute != null)
                         {
-                            lResult = 8;
-                            bool lIsInt = int.TryParse(lSizeInBitAttribute.Value, out lResult);
-                            if (!lIsInt)
-                            {
-                                Program.Message(true, "Wrong SizeInBit value in ", lSizeNode.NodeAttr("Name"));
-                            }
+                            lResult = lSizeNode.NumberAttr("SizeInBit");
                         }
                         else
                         {
@@ -1311,8 +1307,8 @@ namespace OpenKNXproducer
                 if (lSize > 0)
                 {
                     // at this point we know there is a memory reference, we look at the offset
-                    XmlNode lOffset = lNode.SelectSingleNode("*/@Offset");
-                    lResult = Math.Max(lResult, int.Parse(lOffset.Value) + lSize);
+                    int lOffset = lNode.SelectSingleNode("Memory").NumberAttr("Offset");
+                    lResult = Math.Max(lResult, lOffset + lSize);
                 }
             }
             return lResult;
@@ -1408,7 +1404,7 @@ namespace OpenKNXproducer
             bool lResult = false;
             foreach (XmlNode lNode in lNodes)
             {
-                string lComment = "// " + lNode.Attributes.GetNamedItem("Text").Value;
+                string lComment = "// " + lNode.NodeAttr("Text");
                 string lNumber = ReplaceKoTemplate(iDefine, lNode.NodeAttr("Number"), 1, null, true);
                 string lName = ReplaceChannelName(lNode.NodeAttr("Name"));
                 cOut.AppendFormat("#define {0}Ko{1} {2}", iHeaderPrefixName, lName, lNumber);
@@ -1475,7 +1471,12 @@ namespace OpenKNXproducer
             foreach (XmlNode lNode in iNodes)
             {
                 XmlNode lMemoryNode;
-                string lName = lNode.Attributes.GetNamedItem("Name").Value;
+                string lName = lNode.Attributes.GetNamedItem("Name")?.Value;
+                if (lName == null)
+                {
+                    Program.Message(true, "Parameter {0} has no Name attribute", lNode.NodeAttr("Id"));
+                    continue;
+                }
                 lName = ReplaceChannelName(lName);
                 lMemoryNode = lNode.ParentNode;
                 if (lMemoryNode != null && lMemoryNode.Name != "Union")
@@ -1498,7 +1499,7 @@ namespace OpenKNXproducer
                     if (lParameterType != null)
                     {
                         XmlNode lBitsAttribute = lParameterType.Attributes.GetNamedItem("SizeInBit");
-                        if (lBitsAttribute != null) lBits = int.Parse(lBitsAttribute.Value);
+                        if (lBitsAttribute != null) lBits = lParameterType.NumberAttr("SizeInBit");
                         XmlNode lTypeAttribute = lParameterType.Attributes.GetNamedItem("Type");
                         if (lParameterType.Name == "TypeNumber" || lParameterType.Name == "TypeRestriction" || lParameterType.Name == "TypeTime")
                         {
@@ -1595,14 +1596,15 @@ namespace OpenKNXproducer
                             lDirectType = true;
                         }
                     }
-                    int.TryParse(lMemory.Attributes.GetNamedItem("Offset").Value, out int lOffset);
-                    int.TryParse(lMemory.Attributes.GetNamedItem("BitOffset").Value, out int lBitOffset);
+                    // wrong numbers were silently treated as 0 before producer 4.5.0
+                    int lOffset = lMemory.NumberAttr("Offset", "4.5.0");
+                    int lBitOffset = lMemory.NumberAttr("BitOffset", "4.5.0");
                     // Offset and BitOffset might be also defined in Parameter
                     XmlNode lParamOffsetNode = lNode.Attributes.GetNamedItem("Offset");
-                    if (lParamOffsetNode != null) lOffset += int.Parse(lParamOffsetNode.Value);
+                    if (lParamOffsetNode != null) lOffset += lNode.NumberAttr("Offset");
                     if (iWithAbsoluteOffset && !AbsoluteSingleParameters) lOffset += ParameterBlockOffset;
                     XmlNode lParamBitOffsetNode = lNode.Attributes.GetNamedItem("BitOffset");
-                    if (lParamBitOffsetNode != null) lBitOffset += int.Parse(lParamBitOffsetNode.Value);
+                    if (lParamBitOffsetNode != null) lBitOffset += lNode.NumberAttr("BitOffset");
                     lMaxSize = Math.Max(lMaxSize, lOffset + (lBits - 1) / 8 + 1);
                     string lChannelCalculation = "{3}{0}";
                     if (iDefine.IsTemplate) lChannelCalculation = (iChannelCalculation == "") ? "{3}ParamCalcIndex({3}{0})" : iChannelCalculation;
@@ -1610,7 +1612,7 @@ namespace OpenKNXproducer
                     bool lIsOut = false;
                     string lOutput = "";
                     string lTimeOutput = "";
-                    string lComment = "// " + lNode.Attributes.GetNamedItem("Text").Value;
+                    string lComment = "// " + lNode.NodeAttr("Text");
                     if (lBits < lBitBaseSize || lType == "enum")
                     {
                         //output for bit based parameters 

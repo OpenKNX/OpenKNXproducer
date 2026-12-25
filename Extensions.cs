@@ -22,6 +22,30 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
+        /// Reads a numeric attribute. A missing or wrong number is reported and treated as 0
+        /// </summary>
+        /// <param name="iMinVersion">Minimal producer version, from which on a wrong number is an error (before it is a warning)</param>
+        public static int NumberAttr(this XmlNode iNode, string iAttributeName, string iMinVersion = "0.0")
+        {
+            string lValue = iNode.Attributes[iAttributeName]?.Value;
+            if (int.TryParse(lValue, out int lResult)) return lResult;
+            if (lValue == null)
+                Program.Message(true, "Attribute {0} of {1} is missing", iAttributeName, iNode.Describe());
+            else
+                Program.Message(iMinVersion, "Attribute {0} of {1} is not a number, value is '{2}'", iAttributeName, iNode.Describe(), lValue);
+            return 0;
+        }
+
+        // Name of a node for messages, also for nodes without an own name
+        private static string Describe(this XmlNode iNode)
+        {
+            if (iNode.Name is "Memory" or "Property") return $"{iNode.Name} in {iNode.ParentNode.Describe()}";
+            if (iNode.Name == "Union") return "Union with Parameter " + iNode.SelectSingleNode("Parameter/@Name")?.Value;
+            if (iNode.ParentNode?.Name == "ParameterType") return iNode.ParentNode.Describe();
+            return $"{iNode.Name} {iNode.NodeAttr("Name")}";
+        }
+
+        /// <summary>
         /// Reads the version of op:minOpenKNXproducerVersion and op:minModuleVersion. A wrong version is reported and treated as 0.0.0
         /// </summary>
         public static Version VersionAttr(this XmlNode iNode)

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Missing or wrong attributes, which are necessary to generate the header file. Each of them is reported once. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-WrongSize" Name="WrongSize">
+                <TypeNumber SizeInBit="abc" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-NoContent" Name="NoContent">
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="%AID%_P-1000001" Name="Good" ParameterType="%AID%_PT-Byte" Text="Good" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000002" Name="NoOffset" ParameterType="%AID%_PT-Byte" Text="NoOffset" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000"  BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000003" Name="WrongOffset" ParameterType="%AID%_PT-Byte" Text="WrongOffset" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="abc" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000004" Name="NoBitOffset" ParameterType="%AID%_PT-Byte" Text="NoBitOffset" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000005" Name="WrongBitOffset" ParameterType="%AID%_PT-Byte" Text="WrongBitOffset" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="abc" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000006" ParameterType="%AID%_PT-Byte" Text="NoName" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000007" Name="NoText" ParameterType="%AID%_PT-Byte" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="1" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000008" Name="WrongSize" ParameterType="%AID%_PT-WrongSize" Text="WrongSize" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000009" Name="NoContent" ParameterType="%AID%_PT-NoContent" Text="NoContent" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Union SizeInBit="abc">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="10" BitOffset="0" />
+                <Parameter Id="%AID%_UP-1000010" Name="InUnion" ParameterType="%AID%_PT-Byte" Offset="0" BitOffset="0" Text="InUnion" Value="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="abc" BitOffset="0" />
+                <Parameter Id="%AID%_UP-1000011" Name="InSecondUnion" ParameterType="%AID%_PT-Byte" Offset="abc" BitOffset="abc" Text="InSecondUnion" Value="0" />
+              </Union>
+            </Parameters>
+            <ComObjectTable>
+              <ComObject Id="%AID%_O-1000001" Name="Good" Text="Good" Number="1" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="%AID%_O-1000002" Name="NoText" Number="2" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+            </ComObjectTable>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

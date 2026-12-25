@@ -33,16 +33,17 @@ namespace OpenKNXproducer
 #nullable enable
         public static void Message(bool iIsError, string iFormat, params object?[] args)
         {
-            string lMessage = CheckHelper.FormatMessage(iFormat, args);
-            if (!additionalMessages.ContainsKey(lMessage))
-                additionalMessages.Add(lMessage, iIsError ? new Version(0,0) : new Version(999,999));
+            AddMessage(iIsError ? new Version(0,0) : new Version(999,999), CheckHelper.FormatMessage(iFormat, args));
         }
         public static void Message(string iMinVersion, string iFormat, params object?[] args)
         {
-            string lMessage = CheckHelper.FormatMessage(iFormat, args);
-            Version lVersion = new(iMinVersion);
-            if (!additionalMessages.ContainsKey(lMessage))
-                additionalMessages.Add(lMessage, lVersion);
+            AddMessage(new Version(iMinVersion), CheckHelper.FormatMessage(iFormat, args));
+        }
+        private static void AddMessage(Version iVersion, string iMessage)
+        {
+            // the same message might come from different places, an error is more important than a warning
+            if (!additionalMessages.TryGetValue(iMessage, out Version? lVersion) || iVersion < lVersion)
+                additionalMessages[iMessage] = iVersion;
         }
 #nullable disable
 
