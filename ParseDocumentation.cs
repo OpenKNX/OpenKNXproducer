@@ -86,7 +86,8 @@ namespace OpenKNXproducer
                     lMatch = FastRegex.DocSkip().Match(lLine);
                     if (lMatch.Success)
                     {
-                        lActiveSkip = int.Parse(lMatch.Groups[2].Value);
+                        if (!int.TryParse(lMatch.Groups[2].Value, out lActiveSkip) || lActiveSkip < 0)
+                            throw new DocumentException($"DOC Skip in line {lLineCount - lLines.Count} needs a number of lines, value is '{lMatch.Groups[2].Value}'");
                         continue;
                     }
                 }
@@ -237,4 +238,4 @@ namespace OpenKNXproducer
             return 0;
         }
     }
-}
+}
