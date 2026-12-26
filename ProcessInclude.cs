@@ -1,4 +1,5 @@
 using System.Xml;
+using System.Xml.XPath;
 using System.Text.RegularExpressions;
 using System.Text;
 using System.Globalization;
@@ -1986,7 +1987,15 @@ namespace OpenKNXproducer
                 }
                 if (lDefine.prefix=="BASE")
                     ExtendedEtsSupport.GenerateModuleListPreprocess(lInclude, lDocument);
-                XmlNodeList lChildren = lDocument.SelectNodes(lXPath);
+                XmlNodeList lChildren;
+                try
+                {
+                    lChildren = lDocument.SelectNodes(lXPath);
+                }
+                catch (XPathException e)
+                {
+                    throw new DocumentException($"The xpath '{lXPath}' of include {lIncludeName} in {mXmlFileName} is not valid: {e.Message}", e);
+                }
                 // we replace config params before we multiply all channels (faster)
                 foreach (XmlNode lNode in lChildren)
                     ProcessConfig(lNode);

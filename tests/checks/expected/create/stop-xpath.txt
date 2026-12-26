@@ -1,0 +1,2 @@
+--> The xpath '//ApplicationProgram/Static/Parameters/Parameter[' of include include-type.include in stop-xpath.xml is not valid: Expression must evaluate to a node-set.
+Exit code: 2
