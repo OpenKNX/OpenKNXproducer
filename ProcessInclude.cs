@@ -1945,9 +1945,6 @@ namespace OpenKNXproducer
                 // we handle parts as special includes
                 if (lIsPart || lIsPartDeclaration)
                     lIsInner = true;
-                DefineContent lDefine = DefineContent.GetDefineContent(lHeaderPrefixName);
-                lDefine.IsTemplate = (lIncludeNode.NodeAttr("type") == "template");
-                lDefine.IsParameter = (lIncludeNode.NodeAttr("type") == "parameter");
                 if (lIsPart)
                 {
                     ProcessPart lPart = ProcessPart.GetPart(lIncludeNode);
@@ -1968,7 +1965,10 @@ namespace OpenKNXproducer
                 if (lIsPartDeclaration)
                     ProcessPart.Init(lIncludeNode, lInclude);
                 lHeaderPrefixName = lInclude.mHeaderPrefixName;
-                lDefine = DefineContent.GetDefineContent(lHeaderPrefixName.Trim('_'));
+                DefineContent lDefine = DefineContent.GetDefineContent(lHeaderPrefixName.Trim('_'));
+                // the include might contain includes with the same prefix, so the type has to be set after loading
+                lDefine.IsTemplate = (lIncludeNode.NodeAttr("type") == "template");
+                lDefine.IsParameter = (lIncludeNode.NodeAttr("type") == "parameter");
                 if (lIsNew)
                     ReplacePrefix(lDefine, lInclude);
                 //...find include in real document...
