@@ -660,7 +660,7 @@ erzeugt eine Datei "PM-Kapitel.md" mit dem Inhalt
 
 ### **DOC HelpContext="*Text*"**
 
-Der Befehl **DOC** kann noch ein Attribut HelpContext="*Text*" haben. Dann wird eine Kapitelüberschrift *Text* erzeugt und eine eventuell vorhandene Kapitelüberschrift überschrieben.
+Der Befehl **DOC** kann noch ein Attribut HelpContext="*Text*" haben. Dann wird der Dateiname aus *Text* gebildet und nicht aus der Kapitelüberschrift. Die Kapitelüberschrift im Hilfetext bleibt erhalten.
 
     <!-- DOC HelpContext="Mein Kapitel" -->
     ### Kapitel
@@ -669,7 +669,7 @@ Der Befehl **DOC** kann noch ein Attribut HelpContext="*Text*" haben. Dann wird 
 
 erzeugt eine Datei "PM-Mein-Kapitel.md" mit dem Inhalt
 
-    ### Mein Kapitel
+    ### Kapitel
 
     Hilfetext
 
