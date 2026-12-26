@@ -40,209 +40,168 @@ namespace OpenKNXproducer
             return lResult;
         }
 
-        // line number and text of all help texts, the file name is not case sensitive in Windows
-        static readonly Dictionary<string, (int Line, string Text)> sHelpTexts = new(StringComparer.OrdinalIgnoreCase);
-
-        private static void WriteBaggage(string iPath, string iFileName, StringBuilder iBaggage, int iLineNumber)
+        /// <summary>
+        /// Creates a help text for each chapter of the documentation which is marked with DOC
+        /// </summary>
+        public static int ExportBaggages(string iBaggageDir, string iDocFileName, string iPraefix)
         {
-            // ensure right extension
-            string lBaggage = iBaggage.ToString();
-            lBaggage = FastRegex.DocLink().Replace(lBaggage, "$1");
-            iFileName = Path.ChangeExtension(iFileName, "md");
-            if (sHelpTexts.TryGetValue(iFileName, out var lOther) && lOther.Text.TrimEnd() != lBaggage.TrimEnd())
-                Console.WriteLine("--> WARN: Help text {0} of line {1} replaces a different help text of line {2}, use HelpContext to get different names", iFileName, iLineNumber, lOther.Line);
-            sHelpTexts[iFileName] = (iLineNumber, lBaggage);
-            File.WriteAllText(Path.Combine(iPath, iFileName), lBaggage, Encoding.UTF8);
+            new ParseDocumentation(iBaggageDir, iDocFileName, iPraefix).Export();
+            return 0;
         }
 
-        public static int ExportBaggages(string iWorkingDir, string iBaggageDir, string iDocFileName, string iPraefix)
+        readonly string mBaggageDir;
+        readonly string mPraefix;
+        // all lines which are not processed yet
+        readonly Queue<string> mLines;
+        int mLineNumber = 0;
+
+        // level of the current chapter, 0 if there is no current chapter
+        int mLevel = 0;
+        string mFileName = "";
+        int mChapterLineNumber = 0;
+        readonly StringBuilder mText = new();
+
+        // the current line is part of a comment, a text just for the help (DOCCONTENT) or a code block
+        bool mIsComment = false;
+        bool mIsContent = false;
+        bool mIsCode = false;
+
+        // line number and text of all help texts, the file name is not case sensitive in Windows
+        readonly Dictionary<string, (int Line, string Text)> mHelpTexts = new(StringComparer.OrdinalIgnoreCase);
+
+        private ParseDocumentation(string iBaggageDir, string iDocFileName, string iPraefix)
         {
-            // we read all lines of doc file
-            string lBaggageFileName = "";
-            string lChapterName = "";
-            int lLineNumber = 0;
-            Match lMatch;
-            StringBuilder lBaggage = new();
+            mBaggageDir = iBaggageDir;
+            mPraefix = iPraefix;
+            mLines = new(File.ReadAllLines(iDocFileName));
+        }
 
-            // read all lines into memory and add an extra empty line for internal processing
-            var lLines = new Queue<string>(File.ReadAllLines(iDocFileName));
-            lLines.Enqueue(""); // extra newline-equivalent line
-            int lLineCount = lLines.Count;
-            
-            int lActiveDoc = 0;
-            int lActiveSkip = 0;
-            bool lActiveContent = false;
-            bool lActiveComment = false;
-            bool lActiveCode = false;
+        private string ReadLine()
+        {
+            mLineNumber++;
+            return mLines.Dequeue();
+        }
 
-            string lLine = "";
-            while (lLines.Count > 0)
+        private void Export()
+        {
+            while (mLines.Count > 0)
             {
-                if (lActiveSkip < 0)
-                    lActiveSkip = 0;
-                else
-                    lLine = lLines.Dequeue();
-                // skip n lines, we use this from external command or internally
-                if (lActiveSkip > 0)
+                string lLine = ReadLine();
+                Match lMatch = FastRegex.DocSkip().Match(lLine);
+                if (lMatch.Success)
                 {
-                    lActiveSkip--;
+                    SkipLines(lMatch.Groups[2].Value);
                     continue;
                 }
-                if (lActiveSkip == 0)
-                {
-                    lMatch = FastRegex.DocSkip().Match(lLine);
-                    if (lMatch.Success)
-                    {
-                        if (!int.TryParse(lMatch.Groups[2].Value, out lActiveSkip) || lActiveSkip < 0)
-                            throw new DocumentException($"DOC Skip in line {lLineCount - lLines.Count} needs a number of lines, value is '{lMatch.Groups[2].Value}'");
-                        continue;
-                    }
-                }
-                // skip commented lines
-                if (!lActiveComment)
-                {
-                    lMatch = FastRegex.DocCommentStart().Match(lLine);
-                    lActiveComment = lMatch.Success;
-                }
-                if (lActiveComment)
-                {
-                    if (!lActiveContent)
-                    {
-                        lMatch = FastRegex.DocContentStart().Match(lLine);
-                        if (lMatch.Success)
-                        {
-                            lActiveContent = true;
-                            continue;
-                        }
-                    }
-                    if (lActiveContent)
-                    {
-                        lMatch = FastRegex.DocContentEnd().Match(lLine);
-                        if (lMatch.Success)
-                        {
-                            lActiveContent = false;
-                            continue;
-                        }
-                    }
-                    lMatch = FastRegex.DocCommentEnd().Match(lLine);
-                    if (lMatch.Success)
-                    {
-                        lActiveComment = false;
-                        lActiveContent = false;
-                    }
-                    if (!lActiveContent)
-                        continue;
-                }
-                // process document lines
+                if (IsComment(lLine)) continue;
                 lMatch = FastRegex.DocStart().Match(lLine);
                 if (lMatch.Success)
                 {
-                    if (lActiveDoc > 0)
-                    {
-                        // we have a new chapter, but the old is still active, we save the old one
-                        lActiveDoc = 0;
-                        Console.WriteLine();
-                        Console.WriteLine();
-                        Console.WriteLine(lBaggageFileName);
-                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage, lLineNumber);
-                        lBaggage.Clear();
-                    }
-                    lActiveCode = false;
-                    lLineNumber = lLineCount - lLines.Count;
-                    // we expect a chapter header line starting with a number of '#', there might be empty lines before
-                    int lEmptyLines = lLines.TakeWhile(string.IsNullOrWhiteSpace).Count();
-                    if (lLines.ElementAtOrDefault(lEmptyLines)?.StartsWith('#') == true)
-                        while (lEmptyLines-- > 0) lLines.Dequeue();
-                    lLine = lLines.Count > 0 ? lLines.Dequeue() : "";
-                    lActiveDoc = CountCharAtStart(lLine, '#');
-
-                    // calculate baggages filename
-                    if (lMatch.Groups.Count == 3 && lMatch.Groups[2].Value != "")
-                    {
-                        lBaggageFileName = GetChapterId(lMatch.Groups[2].Value, iPraefix);
-                        // Add chapter start for non chapter blocks
-                        if (lLine.StartsWith("#"))
-                            lChapterName = GetChapterName(lLine);
-                        else
-                        {
-                            lChapterName = GetChapterName(lMatch.Groups[2].Value);
-                            lActiveSkip = -1;
-                        }
-                    }
-                    else if (lLine.StartsWith("#"))
-                    {
-                        // name is extracted from title
-                        lBaggageFileName = GetChapterId(lLine, iPraefix);
-                        lChapterName = GetChapterName(lLine);
-                    }
-                    else
-                    {
-                        // there is no name for this chapter, the current line might be the next command
-                        Console.WriteLine("--> WARN: No help text for <!-- DOC --> in line {0}, there is neither a HelpContext nor a chapter title after it", lLineNumber);
-                        lActiveDoc = 0;
-                        lActiveSkip = -1;
-                        continue;
-                    }
-                    Console.ForegroundColor = ConsoleColor.DarkCyan;
-                    Console.WriteLine("--> {0}.md", lBaggageFileName);
-                    Console.WriteLine();
-                    string lChapterNameFormatted = $"### {lChapterName}";
-                    lBaggage.AppendLine(lChapterNameFormatted);
-                    lBaggage.AppendLine();
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Console.WriteLine(lChapterNameFormatted);
-                    Console.WriteLine();
-                    Console.ResetColor();
-                    // the empty line after the title is already written
-                    if (lLine.StartsWith('#') && lLines.Count > 1 && string.IsNullOrWhiteSpace(lLines.Peek())) lLines.Dequeue();
-                    continue;
+                    SaveChapter();
+                    StartChapter(lMatch.Groups[2].Value);
                 }
-                else if (lActiveDoc > 0)
+                else if (mLevel > 0)
                 {
-                    // a '#' within a code block is not a title
-                    if (lLine.TrimStart().StartsWith("```")) lActiveCode = !lActiveCode;
-                    lMatch = FastRegex.DocEnd().Match(lLine);
-                    if (lLines.Count == 0 || lMatch.Success || (!lActiveCode && lLine.StartsWith('#') && lActiveDoc >= CountCharAtStart(lLine, '#')))
-                    {
-                        // chapter is ended
-                        lActiveDoc = 0;
-                        Console.WriteLine("");
-                        Console.WriteLine("");
-                        Console.WriteLine("");
-                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage, lLineNumber);
-                        lBaggage.Clear();
-                        continue;
-                    }
-                    if (!lActiveContent)
-                    {
-                        lMatch = FastRegex.DocContentStart().Match(lLine);
-                        if (lMatch.Success)
-                        {
-                            lActiveContent = true;
-                            continue;
-                        }
-                    }
-                    if (lActiveContent)
-                    {
-                        lMatch = FastRegex.DocContentEnd().Match(lLine);
-                        if (lMatch.Success)
-                        {
-                            lActiveContent = false;
-                            continue;
-                        }
-                    }
-                }
-
-                if (lActiveDoc > 0 && lActiveSkip == 0)
-                {
-                    lMatch = FastRegex.DocCleanupTitle().Match(lLine);
-                    if (lMatch.Success)
-                        lLine = lLine.Replace("**", "");
-                    lBaggage.AppendLine(lLine);
-                    Console.WriteLine(lLine);
+                    if (IsChapterEnd(lLine))
+                        SaveChapter();
+                    else if (!IsContentCommand(lLine))
+                        AddLine(lLine);
                 }
             }
-            return 0;
+            SaveChapter();
+        }
+
+        private void SkipLines(string iCount)
+        {
+            if (!int.TryParse(iCount, out int lCount) || lCount < 0)
+                throw new DocumentException($"DOC Skip in line {mLineNumber} needs a number of lines, value is '{iCount}'");
+            while (lCount-- > 0 && mLines.Count > 0) ReadLine();
+        }
+
+        // Comments are not part of the help text, a line which contains DOC is never the start of a comment
+        private bool IsComment(string iLine)
+        {
+            if (!mIsComment) mIsComment = FastRegex.DocCommentStart().IsMatch(iLine);
+            if (!mIsComment) return false;
+            if (FastRegex.DocCommentEnd().IsMatch(iLine))
+            {
+                mIsComment = false;
+                mIsContent = false;
+            }
+            return !mIsContent;
+        }
+
+        // DOCCONTENT encloses a text which is just visible in the help, but not in the documentation
+        private bool IsContentCommand(string iLine)
+        {
+            bool lIsCommand = (mIsContent ? FastRegex.DocContentEnd() : FastRegex.DocContentStart()).IsMatch(iLine);
+            if (lIsCommand) mIsContent = !mIsContent;
+            return lIsCommand;
+        }
+
+        private bool IsChapterEnd(string iLine)
+        {
+            // a '#' within a code block is not a title
+            if (iLine.TrimStart().StartsWith("```")) mIsCode = !mIsCode;
+            if (FastRegex.DocEnd().IsMatch(iLine)) return true;
+            return !mIsCode && iLine.StartsWith('#') && mLevel >= CountCharAtStart(iLine, '#');
+        }
+
+        /// <param name="iHelpContext">Defines the file name, if it is empty, the file name is derived from the title</param>
+        private void StartChapter(string iHelpContext)
+        {
+            mIsCode = false;
+            mChapterLineNumber = mLineNumber;
+            // we expect a title starting with a number of '#', there might be empty lines before
+            string lTitle = "";
+            int lEmptyLines = mLines.TakeWhile(string.IsNullOrWhiteSpace).Count();
+            if (mLines.ElementAtOrDefault(lEmptyLines)?.StartsWith('#') == true)
+            {
+                while (lEmptyLines-- > 0) ReadLine();
+                lTitle = ReadLine();
+                // an empty line after the title is always written
+                if (mLines.Count > 0 && string.IsNullOrWhiteSpace(mLines.Peek())) ReadLine();
+            }
+            else if (iHelpContext == "")
+            {
+                Console.WriteLine("--> WARN: No help text for <!-- DOC --> in line {0}, there is neither a HelpContext nor a chapter title after it", mChapterLineNumber);
+                return;
+            }
+            // a text without title ends with any title
+            mLevel = CountCharAtStart(lTitle, '#');
+            mFileName = GetChapterId(iHelpContext == "" ? lTitle : iHelpContext, mPraefix) + ".md";
+            string lTitleLine = $"### {GetChapterName(lTitle == "" ? iHelpContext : lTitle)}";
+            mText.AppendLine(lTitleLine);
+            mText.AppendLine();
+            Console.ForegroundColor = ConsoleColor.DarkCyan;
+            Console.WriteLine("--> {0}", mFileName);
+            Console.WriteLine();
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine(lTitleLine);
+            Console.WriteLine();
+            Console.ResetColor();
+        }
+
+        private void AddLine(string iLine)
+        {
+            if (FastRegex.DocCleanupTitle().IsMatch(iLine)) iLine = iLine.Replace("**", "");
+            mText.AppendLine(iLine);
+            Console.WriteLine(iLine);
+        }
+
+        private void SaveChapter()
+        {
+            if (mLevel == 0) return;
+            // links do not work in the help of ETS
+            string lText = FastRegex.DocLink().Replace(mText.ToString(), "$1");
+            if (mHelpTexts.TryGetValue(mFileName, out var lOther) && lOther.Text.TrimEnd() != lText.TrimEnd())
+                Console.WriteLine("--> WARN: Help text {0} of line {1} replaces a different help text of line {2}, use HelpContext to get different names", mFileName, mChapterLineNumber, lOther.Line);
+            mHelpTexts[mFileName] = (mChapterLineNumber, lText);
+            File.WriteAllText(Path.Combine(mBaggageDir, mFileName), lText, Encoding.UTF8);
+            Console.WriteLine();
+            Console.WriteLine();
+            mText.Clear();
+            mLevel = 0;
         }
     }
-}
+}

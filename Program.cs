@@ -660,10 +660,7 @@ namespace OpenKNXproducer
         static private int VerbBaggages(BaggagesOptions opts)
         {
             WriteVersion();
-            string lBaggagesDir = opts.BaggagesDir;
-            string lWorkingDir = GetAbsWorkingDir(opts.BaggagesDir);
-            string lPrefix = opts.Prefix;
-            return ParseDocumentation.ExportBaggages(lWorkingDir, lBaggagesDir, opts.DocFileName, lPrefix);
+            return ParseDocumentation.ExportBaggages(opts.BaggagesDir, opts.DocFileName, opts.Prefix);
         }
     }
 }
