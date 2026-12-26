@@ -40,12 +40,18 @@ namespace OpenKNXproducer
             return lResult;
         }
 
-        private static void WriteBaggage(string iPath, string iFileName, StringBuilder iBaggage)
+        // line number and text of all help texts, the file name is not case sensitive in Windows
+        static readonly Dictionary<string, (int Line, string Text)> sHelpTexts = new(StringComparer.OrdinalIgnoreCase);
+
+        private static void WriteBaggage(string iPath, string iFileName, StringBuilder iBaggage, int iLineNumber)
         {
             // ensure right extension
             string lBaggage = iBaggage.ToString();
             lBaggage = FastRegex.DocLink().Replace(lBaggage, "$1");
             iFileName = Path.ChangeExtension(iFileName, "md");
+            if (sHelpTexts.TryGetValue(iFileName, out var lOther) && lOther.Text.TrimEnd() != lBaggage.TrimEnd())
+                Console.WriteLine("--> WARN: Help text {0} of line {1} replaces a different help text of line {2}, use HelpContext to get different names", iFileName, iLineNumber, lOther.Line);
+            sHelpTexts[iFileName] = (iLineNumber, lBaggage);
             File.WriteAllText(Path.Combine(iPath, iFileName), lBaggage, Encoding.UTF8);
         }
 
@@ -54,6 +60,7 @@ namespace OpenKNXproducer
             // we read all lines of doc file
             string lBaggageFileName = "";
             string lChapterName = "";
+            int lLineNumber = 0;
             Match lMatch;
             StringBuilder lBaggage = new();
 
@@ -137,11 +144,11 @@ namespace OpenKNXproducer
                         Console.WriteLine();
                         Console.WriteLine();
                         Console.WriteLine(lBaggageFileName);
-                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage);
+                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage, lLineNumber);
                         lBaggage.Clear();
                     }
                     lActiveCode = false;
-                    int lLineNumber = lLineCount - lLines.Count;
+                    lLineNumber = lLineCount - lLines.Count;
                     // we expect a chapter header line starting with a number of '#', there might be empty lines before
                     int lEmptyLines = lLines.TakeWhile(string.IsNullOrWhiteSpace).Count();
                     if (lLines.ElementAtOrDefault(lEmptyLines)?.StartsWith('#') == true)
@@ -202,7 +209,7 @@ namespace OpenKNXproducer
                         Console.WriteLine("");
                         Console.WriteLine("");
                         Console.WriteLine("");
-                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage);
+                        WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage, lLineNumber);
                         lBaggage.Clear();
                         continue;
                     }
