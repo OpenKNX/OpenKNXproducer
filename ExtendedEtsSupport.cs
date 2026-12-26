@@ -346,7 +346,7 @@ static class ExtendedEtsSupport
     }
 
     /// <summary>
-    /// Generate an array of field names for ETS extensions like channel copy
+    /// Generate an array of field names and an array of their default values for ETS extensions like channel copy
     /// </summary>
     public static void GenerateScriptContent(ProcessInclude iInclude, DefineContent iDefine)
     {
@@ -354,114 +354,118 @@ static class ExtendedEtsSupport
             return;
         if (string.IsNullOrEmpty(iDefine.template) && string.IsNullOrEmpty(iDefine.share))
             return; // pre-v1 
-        Dictionary<string, string> lDict;
-        XmlNodeList lParameters = iInclude.SelectNodes("//ApplicationProgram/Static/Parameters//Parameter");
-        string lSuffix = "share";
-        string lDelimiter = "";
-        StringBuilder lParameterNames = new();
-        StringBuilder lParameterDefaults = new();
-
-        if (sParameterInfo.ContainsKey(iDefine))
-            lDict = sParameterInfo[iDefine];
-        else
+        List<string> lNames = [];
+        List<string> lDefaults = [];
+        // a search for the ParameterRefs of each single parameter would be very slow
+        ILookup<string, XmlNode> lAllParameterRefs = iInclude.SelectNodes("//ApplicationProgram/Static/ParameterRefs/ParameterRef").Cast<XmlNode>().ToLookup(lNode => lNode.NodeAttr("RefId"));
+        foreach (XmlNode lNode in iInclude.SelectNodes("//ApplicationProgram/Static/Parameters//Parameter"))
         {
-            lDict = new();
-            sParameterInfo.Add(iDefine, lDict);
-            // add version information, if available
-            if (iDefine.NumChannels > 0)
-                lDict.Add("channels", $"\"channels\": {iDefine.NumChannels}");
-            if (iDefine.VerifyVersion > 0)
-                lDict.Add("version", $"\"version\": 0x{iDefine.VerifyVersion:X}");
-
-        }
-        if (iDefine.template.EndsWith(Path.GetFileName(iInclude.XmlFileName)))
-            lSuffix = "templ";
-        lParameterNames.Append('[');
-        lParameterDefaults.Append('[');
-        foreach (XmlNode lNode in lParameters)
-        {
-            string lAccess = lNode.NodeAttr("Access");
             // we evaluate config transfer specific attributes
             string lConfigTransfer = lNode.NodeAttr("op:configTransfer");
             if (lConfigTransfer != "")
                 lNode.Attributes.RemoveNamedItem("op:configTransfer");
-            // following cases transfer/suppress parameters
-            // 1. implicit suppress for parameters with access None or Read
-            // 2. explicit suppress for parameters with configTransfer="never"
-            // 3. explicit transfer for parameters with configTransfer="transfer" (overrides access None or Read)
-            // 4. explicit transfer for parameters with configTransfer="always" (even if the parameter has default value)
-            if (lConfigTransfer == "transfer" || lConfigTransfer == "always" || (lAccess != "None" && lAccess != "Read" && lConfigTransfer != "never"))
+            if (!IsTransferred(lNode.NodeAttr("Access"), lConfigTransfer))
+                continue;
+            string lTypeName = ProcessInclude.ParameterType(lNode.NodeAttr("ParameterType"), false)?.Name ?? "";
+            List<XmlNode> lParameterRefs = lAllParameterRefs[lNode.NodeAttr("Id")].ToList();
+            foreach (XmlNode lParameterRef in lParameterRefs)
             {
-                XmlNode lType = ProcessInclude.ParameterType(lNode.NodeAttr("ParameterType"), false);
-                string lTypeName = "";
-                if (lType != null) lTypeName = lType.Name;
-                // determine name
-                XmlNodeList lParameterRefs = iInclude.SelectNodes($"//ApplicationProgram/Static/ParameterRefs/ParameterRef[@RefId='{lNode.NodeAttr("Id")}']");
-                foreach (XmlNode lParameterRef in lParameterRefs)
+                string lName = GetScriptName(lNode.NodeAttr("Name"), lParameterRef.NodeAttr("Id"), lParameterRefs.Count, iDefine.IsTemplate);
+                string lValue = lParameterRef.NodeAttr("Value", lNode.NodeAttr("Value")); // ParameterRef default has priority
+                string lDefault = lConfigTransfer == "always" ? cNoDefault : GetScriptDefault(lValue, lTypeName);
+                if (lName != "" && lDefault != "")
                 {
-                    string lName = lNode.NodeAttr("Name");
-                    if (lName.Contains("%CC%") || lName.Contains("%CCC%"))
-                    {
-                        Program.Message(true, "Name {0} has wrong format, just %C% allowed", lName);
-                        lName = "";
-                    }
-                    if (lName.Contains('~'))
-                    {
-                        Program.Message(true, "Name {0} contains not allowed character '~'", lName);
-                        lName = "";
-                    }
-                    if (lName.Contains("%C%") && !iDefine.IsTemplate)
-                    {
-                        Program.Message("3.13.6", "Name {0} with %C% not allowed in share", lName);
-                        lName = "";
-                    }
-                    if (lName == "") continue;
-                    lName = lName.Replace("%C%", "~");
-                    string lDefault = lNode.NodeAttr("Value");
-                    lDefault = lParameterRef.NodeAttr("Value", lDefault); // ParameterRef default has priority
-                    _ = int.TryParse(lParameterRef.NodeAttr("Id")[^2..], out int lRefSuffix);
-                    if (lParameterRefs.Count > 1 || (lParameterRefs.Count == 1 && lRefSuffix != 1))
-                        lName = $"{lName}:{lRefSuffix}";
-                    // determine default
-                    if ((lDefault.StartsWith('%') && lDefault.EndsWith('%')) || lConfigTransfer == "always")
-                        lDefault = "null"; // an empty entry at the end of an array is not counted by JavaScript
-                    else if ("TypeNumber,TypeRestriction".Contains(lTypeName))
-                    {
-                        _ = Int64.TryParse(lDefault, out long lDefaultInt);
-                        lDefault = lDefaultInt.ToString();
-                    }
-                    else if (lTypeName == "TypeFloat")
-                    {
-                        _ = double.TryParse(lDefault, NumberStyles.Float, CultureInfo.InvariantCulture, out double lDefaultFloat);
-                        lDefault = lDefaultFloat.ToString(CultureInfo.InvariantCulture);
-                    }
-                    else if (lTypeName == "TypeColor")
-                    {
-                        if (lDefault.Length == 7 && lDefault.StartsWith('#')) lDefault = lDefault[1..];
-                        if (lDefault.Length == 6) lDefault = "FF" + lDefault;
-                        _ = int.TryParse(lDefault, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lDefaultHex);
-                        lDefault = lDefaultHex.ToString();
-                    }
-                    else if (lTypeName == "TypePicture")
-                        lDefault = "";
-                    else
-                        lDefault = $"\"{JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(lDefault)}\"";
-                    if (lDefault != "")
-                    {
-                        lParameterNames.Append($"{lDelimiter}\"{lName}\"");
-                        lParameterDefaults.Append($"{lDelimiter}{lDefault}");
-                        lDelimiter = ",";
-                    }
+                    lNames.Add($"\"{lName}\"");
+                    lDefaults.Add(lDefault);
                 }
             }
         }
-        lParameterNames.Append(']');
-        lParameterDefaults.Append(']');
-        string lOutput = $"\"{lSuffix}\": {{\n    \"names\": {lParameterNames.ToString()},\n    \"defaults\": {lParameterDefaults.ToString()}\n    }}";
-        if (lDict.ContainsKey(lSuffix))
+        string lSuffix = iDefine.template.EndsWith(Path.GetFileName(iInclude.XmlFileName)) ? "templ" : "share";
+        string lOutput = $"\"{lSuffix}\": {{\n    \"names\": [{string.Join(',', lNames)}],\n    \"defaults\": [{string.Join(',', lDefaults)}]\n    }}";
+        if (!GetModuleInfo(iDefine).TryAdd(lSuffix, lOutput))
             Program.Message(true, "Duplicate suffix {0} for module {1}, usually this means you included module {1} twice (copy/paste without changing prefix?)", lSuffix, iDefine.prefix);
-        else
-            lDict.Add(lSuffix, lOutput);
+    }
+
+    // JavaScript value for a parameter without a default. It must not be empty, an empty entry at the end of an array is not counted
+    const string cNoDefault = "null";
+
+    private static Dictionary<string, string> GetModuleInfo(DefineContent iDefine)
+    {
+        if (!sParameterInfo.TryGetValue(iDefine, out Dictionary<string, string> lResult))
+        {
+            lResult = [];
+            sParameterInfo.Add(iDefine, lResult);
+            // add version information, if available
+            if (iDefine.NumChannels > 0)
+                lResult.Add("channels", $"\"channels\": {iDefine.NumChannels}");
+            if (iDefine.VerifyVersion > 0)
+                lResult.Add("version", $"\"version\": 0x{iDefine.VerifyVersion:X}");
+        }
+        return lResult;
+    }
+
+    // following cases transfer/suppress parameters
+    // 1. implicit suppress for parameters with access None or Read
+    // 2. explicit suppress for parameters with configTransfer="never"
+    // 3. explicit transfer for parameters with configTransfer="transfer" (overrides access None or Read)
+    // 4. explicit transfer for parameters with configTransfer="always" (even if the parameter has default value)
+    private static bool IsTransferred(string iAccess, string iConfigTransfer)
+    {
+        if (iConfigTransfer == "transfer" || iConfigTransfer == "always") return true;
+        return iAccess != "None" && iAccess != "Read" && iConfigTransfer != "never";
+    }
+
+    /// <returns>Name with ~ as placeholder for the channel and :n for the n-th ParameterRef, empty if the name is not allowed</returns>
+    private static string GetScriptName(string iName, string iParameterRefId, int iParameterRefCount, bool iIsTemplate)
+    {
+        if (iName.Contains("%CC%") || iName.Contains("%CCC%"))
+        {
+            Program.Message(true, "Name {0} has wrong format, just %C% allowed", iName);
+            return "";
+        }
+        if (iName.Contains('~'))
+        {
+            Program.Message(true, "Name {0} contains not allowed character '~'", iName);
+            return "";
+        }
+        if (iName.Contains("%C%") && !iIsTemplate)
+        {
+            Program.Message("3.13.6", "Name {0} with %C% not allowed in share", iName);
+            return "";
+        }
+        string lResult = iName.Replace("%C%", "~");
+        _ = int.TryParse(iParameterRefId[^2..], out int lRefSuffix);
+        if (iParameterRefCount > 1 || lRefSuffix != 1)
+            lResult = $"{lResult}:{lRefSuffix}";
+        return lResult;
+    }
+
+    /// <returns>Default as JavaScript value, empty if the parameter has no value at all</returns>
+    private static string GetScriptDefault(string iValue, string iTypeName)
+    {
+        if (iValue.StartsWith('%') && iValue.EndsWith('%'))
+            return cNoDefault;
+        switch (iTypeName)
+        {
+            case "": // the type is not known
+            case "TypeNumber":
+            case "TypeRestriction":
+                _ = long.TryParse(iValue, out long lInt);
+                return lInt.ToString();
+            case "TypeFloat":
+                _ = double.TryParse(iValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double lFloat);
+                return lFloat.ToString(CultureInfo.InvariantCulture);
+            case "TypeColor":
+                if (iValue.Length == 7 && iValue.StartsWith('#')) iValue = iValue[1..];
+                if (iValue.Length == 6) iValue = "FF" + iValue;
+                _ = int.TryParse(iValue, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lColor);
+                return lColor.ToString();
+            case "TypePicture":
+                return "";
+            default:
+                // quotes, backslashes and line breaks would break the whole script
+                return $"\"{JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(iValue)}\"";
+        }
     }
 
 }
