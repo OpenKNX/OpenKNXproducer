@@ -3,9 +3,9 @@
 --> TST-Color.md
 --> TST-Temperature.md
 --> TST-Paragraph.md
+--> TST-Two-commands.md
 --> WARN: No help text for <!-- DOC --> in line 30, there is neither a HelpContext nor a chapter title after it
 --> WARN: No help text for <!-- DOC --> in line 37, there is neither a HelpContext nor a chapter title after it
---> TST-Two-commands.md
 --> WARN: No help text for <!-- DOC --> in line 44, there is neither a HelpContext nor a chapter title after it
 Exit code: 0
 

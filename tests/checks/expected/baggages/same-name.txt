@@ -3,8 +3,8 @@
 --> TST-Own-name.md
 --> TST-Same-text.md
 --> TST-mode.md
---> WARN: Help text TST-mode.md of line 23 replaces a different help text of line 2, use HelpContext to get different names
 --> TST-Mode.md
+--> WARN: Help text TST-mode.md of line 23 replaces a different help text of line 2, use HelpContext to get different names
 --> WARN: Help text TST-Mode.md of line 28 replaces a different help text of line 23, use HelpContext to get different names
 Exit code: 0
 

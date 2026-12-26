@@ -69,6 +69,9 @@ namespace OpenKNXproducer
         // line number and text of all help texts, the file name is not case sensitive in Windows
         readonly Dictionary<string, (int Line, string Text)> mHelpTexts = new(StringComparer.OrdinalIgnoreCase);
 
+        // the output contains all help texts, warnings are just visible at its end
+        readonly List<string> mWarnings = new();
+
         private ParseDocumentation(string iBaggageDir, string iDocFileName, string iPraefix)
         {
             mBaggageDir = iBaggageDir;
@@ -109,6 +112,8 @@ namespace OpenKNXproducer
                 }
             }
             SaveChapter();
+            foreach (string lWarning in mWarnings)
+                Console.WriteLine("--> WARN: {0}", lWarning);
         }
 
         private void SkipLines(string iCount)
@@ -164,7 +169,7 @@ namespace OpenKNXproducer
             }
             else if (iHelpContext == "")
             {
-                Console.WriteLine("--> WARN: No help text for <!-- DOC --> in line {0}, there is neither a HelpContext nor a chapter title after it", mChapterLineNumber);
+                mWarnings.Add($"No help text for <!-- DOC --> in line {mChapterLineNumber}, there is neither a HelpContext nor a chapter title after it");
                 return;
             }
             // a text without title ends with any title
@@ -195,7 +200,7 @@ namespace OpenKNXproducer
             // links do not work in the help of ETS
             string lText = FastRegex.DocLink().Replace(mText.ToString(), "$1");
             if (mHelpTexts.TryGetValue(mFileName, out var lOther) && lOther.Text.TrimEnd() != lText.TrimEnd())
-                Console.WriteLine("--> WARN: Help text {0} of line {1} replaces a different help text of line {2}, use HelpContext to get different names", mFileName, mChapterLineNumber, lOther.Line);
+                mWarnings.Add($"Help text {mFileName} of line {mChapterLineNumber} replaces a different help text of line {lOther.Line}, use HelpContext to get different names");
             mHelpTexts[mFileName] = (mChapterLineNumber, lText);
             File.WriteAllText(Path.Combine(mBaggageDir, mFileName), lText, Encoding.UTF8);
             Console.WriteLine();
