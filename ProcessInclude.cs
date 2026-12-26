@@ -1529,7 +1529,7 @@ namespace OpenKNXproducer
             if (!lType.IsText) return lMacro;
             // texts can be read as pointer to the memory or as string
             cOut.AppendLine($"#define     {lFullName}Length {lType.Bits / 8}");
-            return lMacro + "\n" + GetParamMacro(iParameter, lMacroName + "Str", $"(knx.paramString({iParameter.Address}, {lFullName}Length))");
+            return lMacro + "\n" + GetParamMacro(iParameter, iParameter.Name + "Str" + iParameter.MacroArgs, $"(knx.paramString({iParameter.Address}, {lFullName}Length))");
         }
 
         string mCurrentDir = "";

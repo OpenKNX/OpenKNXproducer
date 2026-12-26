@@ -241,7 +241,7 @@
 #define ParamMOD_OuterBit(m1)                    ((bool)(knx.paramByte(MOD_OuterCalcIndex(MOD_OuterBit, m1)) & MOD_OuterBitMask))
 // OuterText
 #define ParamMOD_OuterText(m1)                   (knx.paramData(MOD_OuterCalcIndex(MOD_OuterText, m1)))
-#define ParamMOD_OuterText(m1)Str                (knx.paramString(MOD_OuterCalcIndex(MOD_OuterText, m1), MOD_OuterTextLength))
+#define ParamMOD_OuterTextStr(m1)                (knx.paramString(MOD_OuterCalcIndex(MOD_OuterText, m1), MOD_OuterTextLength))
 // OuterS31
 #define ParamMOD_OuterS31(m1)                    ((int32_t)(knx.paramInt(MOD_OuterCalcIndex(MOD_OuterS31, m1)) << MOD_OuterS31LShift) >> MOD_OuterS31RShift)
 
