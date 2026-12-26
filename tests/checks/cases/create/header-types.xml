@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The header file contains defines for all kinds of parameters: each parameter type, Unions, channels and modules. The missing reference at the end just prevents the creation of a knxprod file. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <op:define prefix="TST" ModuleType="11" template="header-types.include" NumChannels="2" KoOffset="1">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:define prefix="MOD" ModuleType="12" template="header-types-module.include" NumChannels="1" KoOffset="1">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Bit" Name="Bit">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-U31" Name="U31">
+                <TypeNumber SizeInBit="31" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-S31" Name="S31">
+                <TypeNumber SizeInBit="31" Type="signedInt" minInclusive="-1" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-S8" Name="S8">
+                <TypeNumber SizeInBit="8" Type="signedInt" minInclusive="-1" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Enum1" Name="Enum1">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Enum2" Name="Enum2">
+                <TypeRestriction Base="Value" SizeInBit="2">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Enum8" Name="Enum8">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Export1" Name="Export1" op:headerExport="enum">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Export2" Name="Export2" op:headerExport="enum">
+                <TypeRestriction Base="Value" SizeInBit="2">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Export8" Name="Export8" op:headerExport="base">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Time" Name="Time">
+                <TypeTime SizeInBit="16" Unit="Minutes" minInclusive="0" maxInclusive="1439" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DelayTime" Name="DelayTime">
+                <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-DelayTimeShort" Name="DelayTimeShort">
+                <TypeNumber SizeInBit="14" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Text" Name="Text">
+                <TypeText SizeInBit="80" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Float9" Name="Float9">
+                <TypeFloat Encoding="DPT 9" minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-FloatSingle" Name="FloatSingle">
+                <TypeFloat Encoding="IEEE-754 Single" minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-FloatDouble" Name="FloatDouble">
+                <TypeFloat Encoding="IEEE-754 Double" minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-FloatDefault" Name="FloatDefault">
+                <TypeFloat minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Color" Name="Color">
+                <TypeColor Space="RGB" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Date" Name="Date">
+                <TypeDate Encoding="DPT 11" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Address" Name="Address">
+                <TypeIPAddress AddressType="HostAddress" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="%AID%_P-1000001" Name="Byte" ParameterType="%AID%_PT-Byte" Text="Byte" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000002" Name="Bit" ParameterType="%AID%_PT-Bit" Text="Bit" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="1" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000003" Name="U31" ParameterType="%AID%_PT-U31" Text="U31" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="2" BitOffset="1" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000004" Name="S31" ParameterType="%AID%_PT-S31" Text="S31" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="6" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000005" Name="S8" ParameterType="%AID%_PT-S8" Text="S8" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="10" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000006" Name="Enum1" ParameterType="%AID%_PT-Enum1" Text="Enum1" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="11" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000007" Name="Enum2" ParameterType="%AID%_PT-Enum2" Text="Enum2" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="12" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000008" Name="Enum8" ParameterType="%AID%_PT-Enum8" Text="Enum8" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="13" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000009" Name="Export1" ParameterType="%AID%_PT-Export1" Text="Export1" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="14" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000010" Name="Export2" ParameterType="%AID%_PT-Export2" Text="Export2" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="15" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000011" Name="Export8" ParameterType="%AID%_PT-Export8" Text="Export8" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="16" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000012" Name="Time" ParameterType="%AID%_PT-Time" Text="Time" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="17" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000013" Name="DelayTime" ParameterType="%AID%_PT-DelayTime" Text="DelayTime" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="19" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000014" Name="DelayTimeShort" ParameterType="%AID%_PT-DelayTimeShort" Text="DelayTimeShort" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="21" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000015" Name="Text" ParameterType="%AID%_PT-Text" Text="Text" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="23" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000016" Name="Float9" ParameterType="%AID%_PT-Float9" Text="Float9" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="33" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000017" Name="FloatSingle" ParameterType="%AID%_PT-FloatSingle" Text="FloatSingle" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="35" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000018" Name="FloatDouble" ParameterType="%AID%_PT-FloatDouble" Text="FloatDouble" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="39" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000019" Name="FloatDefault" ParameterType="%AID%_PT-FloatDefault" Text="FloatDefault" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="47" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000020" Name="Color" ParameterType="%AID%_PT-Color" Text="Color" Value="#000000">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="49" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000021" Name="Date" ParameterType="%AID%_PT-Date" Text="Date" Value="0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="52" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="%AID%_P-1000022" Name="Address" ParameterType="%AID%_PT-Address" Text="Address" Value="0.0.0.0">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="55" BitOffset="0" />
+              </Parameter>
+              <Union SizeInBit="16">
+                <!-- a comment before the memory reference is allowed -->
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="59" BitOffset="0" />
+                <Parameter Id="%AID%_UP-1000050" Name="UnionBit" ParameterType="%AID%_PT-Bit" Offset="1" BitOffset="3" Text="UnionBit" Value="0" />
+                <Parameter Id="%AID%_UP-1000051" Name="UnionS8" ParameterType="%AID%_PT-S8" Offset="0" BitOffset="0" Text="UnionS8" Value="0" />
+              </Union>
+              <Parameter Id="%AID%_P-1000052" Name="WithoutMemory" ParameterType="%AID%_PT-Byte" Text="WithoutMemory" Value="0" />
+              <op:include href="header-types.include" xpath="//ApplicationProgram/Static/Parameters/*" type="template" prefix="TST" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-1000099_R-100009901" RefId="%AID%_P-1000099" />
+            </ParameterRefs>
+          </Static>
+          <ModuleDefs>
+            <op:include href="header-types-module.include" xpath="//ApplicationProgram/ModuleDefs/ModuleDef" type="template" prefix="MOD" />
+          </ModuleDefs>
+          <Dynamic>
+            <op:include href="header-types-module.include" xpath="//ApplicationProgram/Dynamic/Channel" type="template" prefix="MOD" />
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

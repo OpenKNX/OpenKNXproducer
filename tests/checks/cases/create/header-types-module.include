@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by header-types.xml, contains a module with a submodule -->
+<KNX xmlns="http://knx.org/xml/project/20">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <ModuleDefs>
+            <ModuleDef Id="%AID%_MD-1" Name="Outer">
+              <Arguments>
+                <Argument Id="%AID%_MD-1_A-1" Name="argParam" Allocates="%ModuleSize%" />
+              </Arguments>
+              <Static>
+                <Parameters>
+                  <Parameter Id="%AID%_P-100100" Name="OuterBit" ParameterType="%AID%_PT-Bit" Text="OuterBit" Value="0">
+                    <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                  </Parameter>
+                  <Parameter Id="%AID%_P-100101" Name="OuterText" ParameterType="%AID%_PT-Text" Text="OuterText" Value="0">
+                    <Memory CodeSegment="%AID%_RS-04-00000" Offset="4" BitOffset="0" />
+                  </Parameter>
+                  <Parameter Id="%AID%_P-100102" Name="OuterS31" ParameterType="%AID%_PT-S31" Text="OuterS31" Value="0">
+                    <Memory CodeSegment="%AID%_RS-04-00000" Offset="12" BitOffset="0" />
+                  </Parameter>
+                </Parameters>
+              </Static>
+              <SubModuleDefs>
+                <ModuleDef Id="%AID%_MD-1_SM-1" Name="Inner">
+                  <Arguments>
+                    <Argument Id="%AID%_MD-1_SM-1_A-1" Name="argParam" Allocates="%ModuleSize%" />
+                  </Arguments>
+                  <Static>
+                    <Parameters>
+                      <Parameter Id="%AID%_P-100200" Name="InnerExport2" ParameterType="%AID%_PT-Export2" Text="InnerExport2" Value="0">
+                        <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                      </Parameter>
+                      <Parameter Id="%AID%_P-100201" Name="InnerFloat9" ParameterType="%AID%_PT-Float9" Text="InnerFloat9" Value="0">
+                        <Memory CodeSegment="%AID%_RS-04-00000" Offset="4" BitOffset="0" />
+                      </Parameter>
+                    </Parameters>
+                  </Static>
+                </ModuleDef>
+              </SubModuleDefs>
+              <Dynamic>
+                <Module Id="%AID%_MD-1_SM-1_M-1" RefId="%AID%_MD-1_SM-1">
+                  <NumericArg RefId="%AID%_MD-1_SM-1_A-1" Value="%ModuleStart%" />
+                </Module>
+              </Dynamic>
+            </ModuleDef>
+          </ModuleDefs>
+          <Dynamic>
+            <Channel Id="%AID%_CH-1" Name="Channel" Number="MOD" Text="Channel">
+              <ParameterBlock Id="%AID%_PB-1" Name="Block" Text="Block">
+                <Module Id="%AID%_MD-1_M-1" RefId="%AID%_MD-1">
+                  <NumericArg RefId="%AID%_MD-1_A-1" Value="%ModuleStart%" />
+                </Module>
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

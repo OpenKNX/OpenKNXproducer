@@ -1634,7 +1634,7 @@ namespace OpenKNXproducer
                         if (lBits < lBitBaseSize && lShift >= 0)
                         {
                             cOut.AppendLine();
-                            int lMask = ((int)Math.Pow(2, lBits) - 1) << lShift;
+                            uint lMask = ((1u << lBits) - 1) << lShift;
                             cOut.AppendFormat("#define     {0}{1}Mask 0x{2:X2}", iHeaderPrefixName, lName, lMask);
                             cOut.AppendLine();
                             cOut.AppendFormat("#define     {0}{1}Shift {2}", iHeaderPrefixName, lName, lShift);
