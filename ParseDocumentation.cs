@@ -154,10 +154,7 @@ namespace OpenKNXproducer
                         lBaggageFileName = GetChapterId(lMatch.Groups[2].Value, iPraefix);
                         // Add chapter start for non chapter blocks
                         if (lLine.StartsWith("#"))
-                        {
                             lChapterName = GetChapterName(lLine);
-                            lActiveSkip = 1;
-                        }
                         else
                         {
                             lChapterName = GetChapterName(lMatch.Groups[2].Value);
@@ -169,7 +166,6 @@ namespace OpenKNXproducer
                         // name is extracted from title
                         lBaggageFileName = GetChapterId(lLine, iPraefix);
                         lChapterName = GetChapterName(lLine);
-                        lActiveSkip = 1;
                     }
                     else
                     {
@@ -189,6 +185,9 @@ namespace OpenKNXproducer
                     Console.WriteLine(lChapterNameFormatted);
                     Console.WriteLine();
                     Console.ResetColor();
+                    // the empty line after the title is already written
+                    if (lLine.StartsWith('#') && lLines.Count > 1 && string.IsNullOrWhiteSpace(lLines.Peek())) lLines.Dequeue();
+                    continue;
                 }
                 else if (lActiveDoc > 0)
                 {

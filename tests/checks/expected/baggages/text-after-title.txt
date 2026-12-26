@@ -1,0 +1,56 @@
+--> TST-Without-empty-line.md
+--> TST-With-empty-line.md
+--> TST-With-two-empty-lines.md
+--> TST-Own-name.md
+--> TST-Command-after-title.md
+--> TST-Subchapter-after-title.md
+--> TST-Without-text.md
+--> TST-Title-in-the-last-line.md
+Exit code: 0
+
+=== TST-Command-after-title.md
+### Command after title
+
+First line.
+
+
+=== TST-Own-name.md
+### Other title
+
+First line.
+
+
+=== TST-Subchapter-after-title.md
+### Subchapter after title
+
+### Subchapter
+First line.
+
+
+=== TST-Title-in-the-last-line.md
+### Title in the last line
+
+
+=== TST-With-empty-line.md
+### With empty line
+
+First line.
+
+
+=== TST-Without-empty-line.md
+### Without empty line
+
+First line.
+Second line.
+
+
+=== TST-Without-text.md
+### Without text
+
+
+=== TST-With-two-empty-lines.md
+### With two empty lines
+
+
+First line.
+
