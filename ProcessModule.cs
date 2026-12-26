@@ -210,7 +210,7 @@ namespace OpenKNXproducer
             if (IsSubmodule)
             {
                 cOut.AppendFormat("#define {0}CalcIndex(index, m1, m2) ({1}CalcIndex(index, m1) + {1}ModuleParamSize + m2 * {0}ParamSize)", mName, mParentModule.mName);
-                lCalcIndexName = "{3}" + $"{mName}CalcIndex" + "({3}{0}, m1, m2)";
+                lCalcIndexName = mName + "CalcIndex({0}, m1, m2)";
                 lCalcIndexArgs = "(m1, m2)";
             }
             else
@@ -218,7 +218,7 @@ namespace OpenKNXproducer
                 cOut.AppendFormat("#define {0}ParamOffset {1}", mName, iParamOffset);
                 cOut.AppendLine();
                 cOut.AppendFormat("#define {0}CalcIndex(index, m1) (index + {0}ParamOffset + _channelIndex * {0}Count * {0}ParamSize + m1 * {0}ParamSize)", mName);
-                lCalcIndexName = "{3}" + $"{mName}CalcIndex" + "({3}{0}, m1)";
+                lCalcIndexName = mName + "CalcIndex({0}, m1)";
                 lCalcIndexArgs = "(m1)";
             }
             cOut.AppendLine();

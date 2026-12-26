@@ -1237,66 +1237,11 @@ namespace OpenKNXproducer
 
         public static int CalcParamSizeInBit(XmlNode iParameter, bool iIsInUnion = false)
         {
-            int lResult = 0;
-            if (sParameterTypes.Count > 0)
-            {
-                // we calculate the size only, if the parameter uses some memory in the device storage
-                XmlNode lMemory = iParameter.SelectSingleNode("Memory");
-                if (iIsInUnion || lMemory != null)
-                {
-                    XmlNode lSizeNode = null;
-                    XmlNode lSizeInBitAttribute = null;
-                    if (iParameter.Name == "Union")
-                    {
-                        lSizeNode = iParameter;
-                        lSizeInBitAttribute = lSizeNode.Attributes.GetNamedItem("SizeInBit");
-                    }
-                    else
-                    {
-                        string lParameterTypeId = iParameter.NodeAttr("ParameterType");
-                        lSizeNode = ParameterType(lParameterTypeId);
-                        if (lSizeNode != null) lSizeInBitAttribute = lSizeNode.Attributes.GetNamedItem("SizeInBit");
-                    }
-                    if (lSizeNode != null)
-                    {
-                        if (lSizeInBitAttribute != null)
-                        {
-                            lResult = lSizeNode.NumberAttr("SizeInBit");
-                        }
-                        else
-                        {
-                            if (lSizeNode.Name == "ParameterType")
-                                lSizeNode = lSizeNode.SelectSingleNode("*[not(comment())]");
-                            if (lSizeNode?.Name == "TypeFloat")
-                            {
-                                string lEncoding = lSizeNode.NodeAttr("Encoding", "DPT 9");
-                                switch (lEncoding)
-                                {
-                                    case "DPT 9":
-                                        lResult = 16;
-                                        break;
-                                    case "IEEE-754 Single":
-                                        lResult = 32;
-                                        break;
-                                    case "IEEE-754 Double":
-                                        lResult = 64;
-                                        break;
-                                    default:
-                                        lResult = 32;
-                                        break;
-                                }
-                            }
-                            else if (lSizeNode?.Name == "TypeIPAddress")
-                                lResult = 32;
-                            else if (lSizeNode?.Name == "TypeColor")
-                                lResult = 24;
-                            else if (lSizeNode?.Name == "TypeDate")
-                                lResult = 24;
-                        }
-                    }
-                }
-            }
-            return lResult;
+            if (sParameterTypes.Count == 0) return 0;
+            // we calculate the size only, if the parameter uses some memory in the device storage
+            if (!iIsInUnion && iParameter.SelectSingleNode("Memory") == null) return 0;
+            XmlNode lSizeNode = iParameter.Name == "Union" ? iParameter : ParameterType(iParameter.NodeAttr("ParameterType"));
+            return lSizeNode == null ? 0 : HeaderType.SizeInBit(lSizeNode);
         }
 
         public static int CalcParamSize(XmlNodeList iParameterList)
@@ -1455,7 +1400,7 @@ namespace OpenKNXproducer
                     cOut.AppendLine();
                     cOut.AppendLine();
                 }
-                int lSize = ExportHeaderParameter(iNodes, iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
+                ExportHeaderParameter(iNodes, iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
                 mHeaderParameterBlockGenerated = true;
             }
         }
@@ -1465,13 +1410,22 @@ namespace OpenKNXproducer
             return iText.Replace("\n", "");
         }
 
-        public int ExportHeaderParameter(XmlNodeList iNodes, DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName, bool iWithAbsoluteOffset, string iChannelCalculation = "", string iChannelArgs = "")
+        // Everything we need to write one parameter to the header file
+        private record HeaderParameter(string Prefix, string Name, string MacroArgs, string Address, int Offset, int BitOffset, HeaderType Type);
+
+        /// <summary>
+        /// Writes a define with the offset and a macro for the access to the value for each parameter
+        /// </summary>
+        /// <param name="iAddress">Calculates the address of a parameter, {0} is the define of this parameter</param>
+        /// <param name="iMacroArgs">Arguments of the macros, if they are necessary for the calculation of the address</param>
+        public void ExportHeaderParameter(XmlNodeList iNodes, DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName, bool iWithAbsoluteOffset, string iAddress = "", string iMacroArgs = "")
         {
-            int lMaxSize = 0;
-            StringBuilder lOut = new StringBuilder();
+            if (!iDefine.IsTemplate) iAddress = "{0}";
+            else if (iAddress == "") iAddress = iHeaderPrefixName + "ParamCalcIndex({0})";
+            // all macros are written after the last define
+            StringBuilder lMacros = new();
             foreach (XmlNode lNode in iNodes)
             {
-                XmlNode lMemoryNode;
                 string lName = lNode.Attributes.GetNamedItem("Name")?.Value;
                 if (lName == null)
                 {
@@ -1479,227 +1433,103 @@ namespace OpenKNXproducer
                     continue;
                 }
                 lName = ReplaceChannelName(lName);
-                lMemoryNode = lNode.ParentNode;
-                if (lMemoryNode != null && lMemoryNode.Name != "Union")
-                {
-                    lMemoryNode = lNode;
-                }
-                XmlNode lMemory = lMemoryNode.FirstChild;
+                XmlNode lMemory = (lNode.ParentNode.Name == "Union" ? lNode.ParentNode : lNode).FirstChild;
                 while (lMemory != null && lMemory.NodeType == XmlNodeType.Comment) lMemory = lMemory.NextSibling;
-                if (lMemory != null && sParameterTypes.Count > 0)
+                if (lMemory == null || sParameterTypes.Count == 0) continue;
+
+                string lParameterTypeId = lNode.NodeAttr("ParameterType");
+                HeaderType lType = new(ParameterType(lParameterTypeId));
+                // wrong numbers were silently treated as 0 before producer 4.5.0
+                int lOffset = lMemory.NumberAttr("Offset", "4.5.0");
+                int lBitOffset = lMemory.NumberAttr("BitOffset", "4.5.0");
+                // Offset and BitOffset might be also defined in Parameter
+                if (lNode.Attributes["Offset"] != null) lOffset += lNode.NumberAttr("Offset");
+                if (iWithAbsoluteOffset && !AbsoluteSingleParameters) lOffset += ParameterBlockOffset;
+                if (lNode.Attributes["BitOffset"] != null) lBitOffset += lNode.NumberAttr("BitOffset");
+
+                HeaderParameter lParameter = new(iHeaderPrefixName, lName, iMacroArgs, string.Format(iAddress, iHeaderPrefixName + lName), lOffset, lBitOffset, lType);
+                string lMacro = lType.IsBitField ? ExportHeaderBitField(lParameter, cOut) : ExportHeaderFullType(lParameter, cOut);
+                if (lMacro == null) continue;
+                string lComment = RemoveControlChars("// " + lNode.NodeAttr("Text"));
+                lMacros.AppendLine(lComment);
+                lMacros.AppendLine(lMacro);
+                // new time base handling
+                if (lType.IsBitField && lParameterTypeId.Contains("_PT-DelayTime"))
                 {
-                    // parse parameter type to fill additional information
-                    string lParameterTypeId = lNode.NodeAttr("ParameterType");
-                    XmlNode lParameterType = ParameterType(lParameterTypeId);
-                    int lBits = 0;
-                    int lBitBaseSize = 0;
-                    string lType = "";
-                    string lKnxAccessMethod = "";
-                    string lCast = "";
-                    string lSignedCast = "";
-                    bool lDirectType = false;
-                    if (lParameterType != null)
-                    {
-                        XmlNode lBitsAttribute = lParameterType.Attributes.GetNamedItem("SizeInBit");
-                        if (lBitsAttribute != null) lBits = lParameterType.NumberAttr("SizeInBit");
-                        XmlNode lTypeAttribute = lParameterType.Attributes.GetNamedItem("Type");
-                        if (lParameterType.Name == "TypeNumber" || lParameterType.Name == "TypeRestriction" || lParameterType.Name == "TypeTime")
-                        {
-                            if (lTypeAttribute != null) lType = lTypeAttribute.Value;
-                            if (lBits <= 8)
-                            {
-                                lBitBaseSize = 8;
-                                lKnxAccessMethod = "knx.paramByte({0})";
-                            }
-                            else if (lBits <= 16)
-                            {
-                                lBitBaseSize = 16;
-                                lKnxAccessMethod = "knx.paramWord({0})";
-                            }
-                            else if (lBits <= 32)
-                            {
-                                lBitBaseSize = 32;
-                                lKnxAccessMethod = "knx.paramInt({0})";
-                            }
-                            if (lType == "signedInt")
-                            {
-                                lType = "int";
-                                lSignedCast = string.Format("({0}{1}_t)", lType, lBitBaseSize);
-                                lKnxAccessMethod = lSignedCast + lKnxAccessMethod;
-                            }
-                            else if (lType == "unsignedInt")
-                            {
-                                lType = "uint";
-                            }
-                            else
-                            {
-                                lType = "enum";
-                                if (GenerateHeaderTypes.CheckExport(lParameterType.ParentNode))
-                                {
-                                    lCast = "(PT_" + GenerateHeaderTypes.GetNormalizedName(lParameterType.ParentNode, "Name") + ")";
-                                }
-                            }
-                        }
-                        else if (lParameterType.Name == "TypeText")
-                        {
-                            lType = string.Format("char*, {0} Byte", lBits / 8);
-                            lKnxAccessMethod = "knx.paramData({0})";
-                            lDirectType = true;
-                        }
-                        else if (lParameterType.Name == "TypeFloat")
-                        {
-                            string lEncoding = lParameterType.NodeAttr("Encoding", "DPT 9");
-                            switch (lEncoding)
-                            {
-                                case "DPT 9":
-                                    lType = "float (2 Byte)";
-                                    lBits = 16;
-                                    lBitBaseSize = 16;
-                                    lKnxAccessMethod = "knx.paramFloat({0}, Float_Enc_DPT9)";
-                                    break;
-                                case "IEEE-754 Single":
-                                    lType = "float (4 Byte)";
-                                    lBits = 32;
-                                    lBitBaseSize = 32;
-                                    lKnxAccessMethod = "knx.paramFloat({0}, Float_Enc_IEEE754Single)";
-                                    break;
-                                case "IEEE-754 Double":
-                                    lType = "double (8 Byte)";
-                                    lBits = 64;
-                                    lBitBaseSize = 64;
-                                    lKnxAccessMethod = "knx.paramFloat({0}, Float_Enc_IEEE754Double)";
-                                    break;
-                                default:
-                                    break;
-                            }
-                            lDirectType = true;
-                        }
-                        else if (lParameterType.Name == "TypeColor")
-                        {
-                            lType = "color, uint, 3 Byte";
-                            lBits = 24;
-                            lBitBaseSize = 32;
-                            lKnxAccessMethod = "knx.paramInt({0})";
-                            lDirectType = true;
-                        }
-                        else if (lParameterType.Name == "TypeDate")
-                        {
-                            lType = "date, uint, 3 Byte";
-                            lBits = 24;
-                            lBitBaseSize = 32;
-                            lKnxAccessMethod = "knx.paramInt({0})";
-                            lDirectType = true;
-                        }
-                        else if (lParameterType.Name == "TypeIPAddress")
-                        {
-                            lType = "IP address, 4 Byte";
-                            lBits = 32;
-                            lBitBaseSize = 32;
-                            lKnxAccessMethod = "knx.paramInt({0})";
-                            lDirectType = true;
-                        }
-                    }
-                    // wrong numbers were silently treated as 0 before producer 4.5.0
-                    int lOffset = lMemory.NumberAttr("Offset", "4.5.0");
-                    int lBitOffset = lMemory.NumberAttr("BitOffset", "4.5.0");
-                    // Offset and BitOffset might be also defined in Parameter
-                    XmlNode lParamOffsetNode = lNode.Attributes.GetNamedItem("Offset");
-                    if (lParamOffsetNode != null) lOffset += lNode.NumberAttr("Offset");
-                    if (iWithAbsoluteOffset && !AbsoluteSingleParameters) lOffset += ParameterBlockOffset;
-                    XmlNode lParamBitOffsetNode = lNode.Attributes.GetNamedItem("BitOffset");
-                    if (lParamBitOffsetNode != null) lBitOffset += lNode.NumberAttr("BitOffset");
-                    lMaxSize = Math.Max(lMaxSize, lOffset + (lBits - 1) / 8 + 1);
-                    string lChannelCalculation = "{3}{0}";
-                    if (iDefine.IsTemplate) lChannelCalculation = (iChannelCalculation == "") ? "{3}ParamCalcIndex({3}{0})" : iChannelCalculation;
-                    string lKnxArgument = string.Format(lKnxAccessMethod, lChannelCalculation);
-                    bool lIsOut = false;
-                    string lOutput = "";
-                    string lTimeOutput = "";
-                    string lComment = "// " + lNode.NodeAttr("Text");
-                    if (lBits < lBitBaseSize || lType == "enum")
-                    {
-                        //output for bit based parameters 
-                        int lShift = (lBitBaseSize - lBits - lBitOffset);
-                        string lSubType = string.Format("{0} Bit{1}, Bit {2}", lBits, (lBits == 1) ? "" : "s", (lBitBaseSize - 1 - lBitOffset));
-                        if (lBits > 1) lSubType = string.Format("{0}-{1}", lSubType, lShift);
-                        // Mask and Shift lose the sign of negative values, so signed bit fields need a different calculation
-                        bool lIsSigned = lSignedCast != "" && lBits > 1 && lBits < lBitBaseSize && lShift >= 0;
-                        if (lIsSigned) lSubType = string.Format("{0}, {1}", lSignedCast.Trim('(', ')'), lSubType);
-                        // new time base handling
-                        if (lParameterTypeId.Contains("_PT-DelayTime"))
-                        {
-                            lTimeOutput = string.Format("#define Param{3}{4,-35} (paramDelay(" + lKnxArgument + "))", lName, lOffset, lSubType, iHeaderPrefixName, lName + "MS" + iChannelArgs);
-                        }
-                        cOut.AppendFormat("#define {3}{0,-35} {1,2}      // {2}", lName, lOffset, lSubType, iHeaderPrefixName);
-                        if (lBits < lBitBaseSize && lShift >= 0)
-                        {
-                            cOut.AppendLine();
-                            uint lMask = ((1u << lBits) - 1) << lShift;
-                            cOut.AppendFormat("#define     {0}{1}Mask 0x{2:X2}", iHeaderPrefixName, lName, lMask);
-                            cOut.AppendLine();
-                            cOut.AppendFormat("#define     {0}{1}Shift {2}", iHeaderPrefixName, lName, lShift);
-                            if (lIsSigned)
-                            {
-                                // LShift removes all bits left of the value, the cast ensures that RShift fills up with the sign
-                                cOut.AppendLine();
-                                cOut.AppendFormat("#define     {0}{1}LShift {2}", iHeaderPrefixName, lName, lBitOffset);
-                                cOut.AppendLine();
-                                cOut.AppendFormat("#define     {0}{1}RShift {2}", iHeaderPrefixName, lName, lBitBaseSize - lBits);
-                                string lUnsignedArgument = lKnxArgument[lSignedCast.Length..];
-                                lOutput = string.Format("#define Param{3}{4,-35} ({5}(" + lUnsignedArgument + " << {3}{0}LShift) >> {3}{0}RShift)", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lSignedCast);
-                            }
-                            else if (lBits == 1 && lCast == "") 
-                                lOutput = string.Format("#define Param{3}{4,-35} ((bool)(" + lKnxArgument + " & {3}{0}Mask))", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs);
-                            else if (lShift == 0)
-                                lOutput = string.Format("#define Param{3}{4,-35} {5}(" + lKnxArgument + " & {3}{0}Mask)", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lCast);
-                            else
-                                lOutput = string.Format("#define Param{3}{4,-35} {5}((" + lKnxArgument + " & {3}{0}Mask) >> {3}{0}Shift)", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lCast);
-                            lIsOut = true;
-                        }
-                        else if (lType == "enum")
-                        {
-                            lOutput = string.Format("#define Param{3}{4,-35} {5}(" + lKnxArgument + ")", lName, lOffset, lSubType, iHeaderPrefixName, lName + iChannelArgs, lCast);
-                            lIsOut = true;
-                        }
-                    }
-                    else if (lDirectType)
-                    {
-                        cOut.AppendFormat("#define {3}{0,-35} {1,2}      // {2}", lName, lOffset, lType, iHeaderPrefixName);
-                        lOutput = string.Format("#define Param{3}{4,-35} (" + lKnxArgument + ")", lName, lOffset, lType, iHeaderPrefixName, lName + iChannelArgs);
-                        if (lType.StartsWith("char*"))
-                        {
-                            cOut.AppendLine();
-                            cOut.AppendFormat("#define     {0}{1}Length {2}", iHeaderPrefixName, lName, lBits / 8);
-                            lKnxArgument = lKnxArgument[..^1] + ", {3}{0}Length)";
-                            lKnxArgument = lKnxArgument.Replace("paramData", "paramString");
-                            lOutput += string.Format("\n#define Param{3}{5,-35} (" + lKnxArgument + ")", lName, lOffset, lType, iHeaderPrefixName, lName + iChannelArgs, lName + iChannelArgs + "Str");
-                        }
-                        lIsOut = true;
-                    }
-                    else
-                    {
-                        cOut.AppendFormat("#define {3}{0,-35} {1,2}      // {4}{2}_t", lName, lOffset, lBits, iHeaderPrefixName, lType);
-                        lOutput = string.Format("#define Param{3}{4,-35} (" + lKnxArgument + ")", lName, lOffset, lBitBaseSize, iHeaderPrefixName, lName + iChannelArgs);
-                        lIsOut = true;
-                    }
-                    cOut.AppendLine();
-                    if (lIsOut)
-                    {
-                        lOut.AppendLine(RemoveControlChars(lComment));
-                        lOut.AppendLine(lOutput);
-                        if (lTimeOutput != "")
-                        {
-                            lOut.AppendLine(RemoveControlChars(lComment) + " (in Millisekunden)");
-                            lOut.AppendLine(lTimeOutput);
-                        }
-                    }
+                    lMacros.AppendLine(lComment + " (in Millisekunden)");
+                    lMacros.AppendLine(GetParamMacro(lParameter, lName + "MS" + iMacroArgs, $"(paramDelay({lType.Read(lParameter.Address)}))"));
                 }
             }
             cOut.AppendLine();
-            cOut.Append(lOut);
+            cOut.Append(lMacros);
             cOut.AppendLine();
+        }
 
-            return lMaxSize;
+        private static string GetParamMacro(HeaderParameter iParameter, string iName, string iExpression)
+        {
+            return $"#define Param{iParameter.Prefix}{iName,-35} {iExpression}";
+        }
+
+        private static void AppendHeaderOffset(HeaderParameter iParameter, StringBuilder cOut, string iComment)
+        {
+            cOut.AppendLine($"#define {iParameter.Prefix}{iParameter.Name,-35} {iParameter.Offset,2}      // {iComment}");
+        }
+
+        /// <summary>
+        /// Writes the defines of a parameter which does not use all bits which are read at once
+        /// </summary>
+        /// <returns>The macro for the access to the value, null if the value cannot be read at once</returns>
+        private static string ExportHeaderBitField(HeaderParameter iParameter, StringBuilder cOut)
+        {
+            HeaderType lType = iParameter.Type;
+            string lFullName = iParameter.Prefix + iParameter.Name;
+            string lMacroName = iParameter.Name + iParameter.MacroArgs;
+            string lRead = lType.Read(iParameter.Address);
+            int lShift = lType.BaseSize - lType.Bits - iParameter.BitOffset;
+            bool lHasMask = lType.Bits < lType.BaseSize && lShift >= 0;
+            // Mask and Shift lose the sign of negative values, so signed bit fields need a different calculation
+            bool lIsSigned = lHasMask && lType.IsSigned && lType.Bits > 1;
+
+            string lComment = lIsSigned ? $"int{lType.BaseSize}_t, " : "";
+            lComment += $"{lType.Bits} Bit{(lType.Bits == 1 ? "" : "s")}, Bit {lType.BaseSize - 1 - iParameter.BitOffset}";
+            if (lType.Bits > 1) lComment += $"-{lShift}";
+            AppendHeaderOffset(iParameter, cOut, lComment);
+
+            if (!lHasMask)
+                return lType.IsEnum ? GetParamMacro(iParameter, lMacroName, $"{lType.EnumCast}({lRead})") : null;
+
+            uint lMask = ((1u << lType.Bits) - 1) << lShift;
+            cOut.AppendLine($"#define     {lFullName}Mask 0x{lMask:X2}");
+            cOut.AppendLine($"#define     {lFullName}Shift {lShift}");
+            if (lIsSigned)
+            {
+                // LShift removes all bits left of the value, the cast ensures that RShift fills up with the sign
+                cOut.AppendLine($"#define     {lFullName}LShift {iParameter.BitOffset}");
+                cOut.AppendLine($"#define     {lFullName}RShift {lType.BaseSize - lType.Bits}");
+                return GetParamMacro(iParameter, lMacroName, $"({lType.SignedCast}({lType.ReadRaw(iParameter.Address)} << {lFullName}LShift) >> {lFullName}RShift)");
+            }
+            if (lType.Bits == 1 && lType.EnumCast == "")
+                return GetParamMacro(iParameter, lMacroName, $"((bool)({lRead} & {lFullName}Mask))");
+            if (lShift == 0)
+                return GetParamMacro(iParameter, lMacroName, $"{lType.EnumCast}({lRead} & {lFullName}Mask)");
+            return GetParamMacro(iParameter, lMacroName, $"{lType.EnumCast}(({lRead} & {lFullName}Mask) >> {lFullName}Shift)");
+        }
+
+        /// <summary>
+        /// Writes the defines of a parameter which uses all bits which are read
+        /// </summary>
+        /// <returns>The macro for the access to the value</returns>
+        private static string ExportHeaderFullType(HeaderParameter iParameter, StringBuilder cOut)
+        {
+            HeaderType lType = iParameter.Type;
+            string lFullName = iParameter.Prefix + iParameter.Name;
+            string lMacroName = iParameter.Name + iParameter.MacroArgs;
+            AppendHeaderOffset(iParameter, cOut, lType.HasFullName ? lType.Name : $"{lType.Name}{lType.Bits}_t");
+            string lMacro = GetParamMacro(iParameter, lMacroName, $"({lType.Read(iParameter.Address)})");
+            if (!lType.IsText) return lMacro;
+            // texts can be read as pointer to the memory or as string
+            cOut.AppendLine($"#define     {lFullName}Length {lType.Bits / 8}");
+            return lMacro + "\n" + GetParamMacro(iParameter, lMacroName + "Str", $"(knx.paramString({iParameter.Address}, {lFullName}Length))");
         }
 
         string mCurrentDir = "";
