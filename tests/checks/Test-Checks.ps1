@@ -5,7 +5,8 @@
   Builds the producer from the working tree and runs it for each document in "cases" (the name of
   the subdirectory is the verb). The complete output of the sanity checks and the exit code are
   compared with the files in "expected". If there is also an expected debug.xml or header file (.h),
-  it is compared, too.
+  it is compared, too. Documents for the verb "baggages" are markdown files, here all created help
+  texts are compared.
 .PARAMETER Name
   Run only these cases (file name without extension).
 .PARAMETER NoBuild
@@ -53,7 +54,7 @@ function Get-DebugXml([string] $iFile) {
 }
 
 $lCases = @(Get-ChildItem (Join-Path $lRoot "cases") -Directory | Sort-Object Name |
-    ForEach-Object { Get-ChildItem $_.FullName -Filter "*.xml" -File | Sort-Object Name })
+    ForEach-Object { Get-ChildItem $_.FullName -File | Where-Object { $_.Extension -in ".xml", ".md" } | Sort-Object Name })
 if ($Name) {
     $lUnknown = $Name | Where-Object { $_ -notin $lCases.BaseName }
     if ($lUnknown) { throw "Unknown case: $lUnknown" }
@@ -82,12 +83,22 @@ foreach ($lCase in $lCases) {
     Remove-Item "$lActual.*" -Force
 
     $lWorkDir = Join-Path $lWork $lVerb
-    $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" $lVerb --Debug --NoXsd $($lCase.Name)" `
+    $lArguments = "--Debug --NoXsd $($lCase.Name)"
+    if ($lVerb -eq "baggages") {
+        $lHelpDir = New-Item -ItemType Directory -Force (Join-Path $lWorkDir $lCase.BaseName)
+        $lArguments = "-d $($lCase.Name) -b $($lCase.BaseName) -p TST"
+    }
+    $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" $lVerb $lArguments" `
         -WorkingDirectory $lWorkDir -NoNewWindow -PassThru `
         -RedirectStandardOutput "$lActual.console.log" -RedirectStandardError "$lActual.error.log"
     $null = $lProcess.Handle # otherwise the exit code is not available later on
     $lProcess.WaitForExit() # much faster than the parameter -Wait
     $lOutput = Get-CheckOutput ([System.IO.File]::ReadAllLines("$lActual.console.log")) $lProcess.ExitCode
+    if ($lVerb -eq "baggages") {
+        foreach ($lFile in Get-ChildItem $lHelpDir -File | Sort-Object Name) {
+            $lOutput += "`n=== $($lFile.Name)`n" + [System.IO.File]::ReadAllText($lFile.FullName).Replace("`r`n", "`n")
+        }
+    }
     [System.IO.File]::WriteAllText("$lActual.txt", $lOutput, $lUtf8)
     $lFiles = @(".txt")
     if (Test-Path "$lExpected.debug.xml") {

@@ -1,0 +1,8 @@
+--> WARN: No help text for <!-- DOC --> in line 1, there is neither a HelpContext nor a chapter title after it
+--> TST-Good.md
+Exit code: 0
+
+=== TST-Good.md
+### Good
+
+Text of Good.

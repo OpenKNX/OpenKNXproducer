@@ -1,0 +1,37 @@
+--> TST-Script.md
+--> TST-Code-block-without-end.md
+--> TST-Chapter-after-the-missing-end.md
+Exit code: 0
+
+=== TST-Chapter-after-the-missing-end.md
+### Chapter after the missing end
+
+Text of this chapter.
+
+
+=== TST-Code-block-without-end.md
+### Code block without end
+
+```
+# comment
+
+
+=== TST-Script.md
+### Script
+
+Text before.
+
+```ini
+[env]
+# comment, not a title
+upload_port = COM3
+```
+
+Text after.
+
+1. Code within a list
+
+   ```c
+#define NOT_A_TITLE
+   ```
+

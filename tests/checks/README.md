@@ -21,7 +21,8 @@ The exit code is 0 if everything is identical, otherwise 1.
 |---|---|
 | `cases/check` | documents for the verb `check` |
 | `cases/create` | documents for the verb `create`, if a check depends on modules, `op:version` or the header file |
-| `expected` | output of the checks and exit code for each document |
+| `cases/baggages` | markdown files for the verb `baggages`, which creates the help texts for ETS |
+| `expected` | output of the checks and exit code for each document, for `baggages` also all created help texts |
 
 - Each document starts with a comment which tells what is tested. Names of the elements describe the error.
 - `*-old.xml` contains the same errors as the document without `-old`, but no `op:minOpenKNXproducerVersion`. Some checks behave differently for old documents.

@@ -645,6 +645,8 @@ Der resultierende Dateiname ist
 
 Der Befehl **DOC** über der Überschrift eines Kapitels extrahiert dieses Kapitel mit seiner Überschrift samt aller Unterkapitel in eine Datei, deren Name die Kapitelüberschrift ist.
 
+Zwischen dem Befehl und der Überschrift dürfen Leerzeilen stehen. Folgt keine Überschrift, wird eine Warnung ausgegeben und keine Datei erzeugt.
+
     <!-- DOC -->
     ### Kapitel
 

@@ -60,11 +60,13 @@ namespace OpenKNXproducer
             // read all lines into memory and add an extra empty line for internal processing
             var lLines = new Queue<string>(File.ReadAllLines(iDocFileName));
             lLines.Enqueue(""); // extra newline-equivalent line
+            int lLineCount = lLines.Count;
             
             int lActiveDoc = 0;
             int lActiveSkip = 0;
             bool lActiveContent = false;
             bool lActiveComment = false;
+            bool lActiveCode = false;
 
             string lLine = "";
             while (lLines.Count > 0)
@@ -137,7 +139,12 @@ namespace OpenKNXproducer
                         WriteBaggage(iBaggageDir, lBaggageFileName, lBaggage);
                         lBaggage.Clear();
                     }
-                    // we expect a chapter header line starting with a number of '#'
+                    lActiveCode = false;
+                    int lLineNumber = lLineCount - lLines.Count;
+                    // we expect a chapter header line starting with a number of '#', there might be empty lines before
+                    int lEmptyLines = lLines.TakeWhile(string.IsNullOrWhiteSpace).Count();
+                    if (lLines.ElementAtOrDefault(lEmptyLines)?.StartsWith('#') == true)
+                        while (lEmptyLines-- > 0) lLines.Dequeue();
                     lLine = lLines.Count > 0 ? lLines.Dequeue() : "";
                     lActiveDoc = CountCharAtStart(lLine, '#');
 
@@ -164,6 +171,14 @@ namespace OpenKNXproducer
                         lChapterName = GetChapterName(lLine);
                         lActiveSkip = 1;
                     }
+                    else
+                    {
+                        // there is no name for this chapter, the current line might be the next command
+                        Console.WriteLine("--> WARN: No help text for <!-- DOC --> in line {0}, there is neither a HelpContext nor a chapter title after it", lLineNumber);
+                        lActiveDoc = 0;
+                        lActiveSkip = -1;
+                        continue;
+                    }
                     Console.ForegroundColor = ConsoleColor.DarkCyan;
                     Console.WriteLine("--> {0}.md", lBaggageFileName);
                     Console.WriteLine();
@@ -177,8 +192,10 @@ namespace OpenKNXproducer
                 }
                 else if (lActiveDoc > 0)
                 {
+                    // a '#' within a code block is not a title
+                    if (lLine.TrimStart().StartsWith("```")) lActiveCode = !lActiveCode;
                     lMatch = FastRegex.DocEnd().Match(lLine);
-                    if (lLines.Count == 0 || lMatch.Success || (lLine.StartsWith('#') && lActiveDoc >= CountCharAtStart(lLine, '#')))
+                    if (lLines.Count == 0 || lMatch.Success || (!lActiveCode && lLine.StartsWith('#') && lActiveDoc >= CountCharAtStart(lLine, '#')))
                     {
                         // chapter is ended
                         lActiveDoc = 0;

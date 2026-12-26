@@ -1,0 +1,53 @@
+--> TST-Praesenz-aussen.md
+--> TST-Own-name.md
+--> TST-Paragraph.md
+--> TST-Skip.md
+--> TST-End.md
+--> TST-Hidden-text.md
+--> TST-Last-chapter.md
+Exit code: 0
+
+=== TST-End.md
+### End
+
+Text before DOCEND.
+
+=== TST-Hidden-text.md
+### Hidden text
+
+This text is not visible in the documentation.
+
+
+=== TST-Last-chapter.md
+### Last chapter
+
+Text at the end of the file.
+
+=== TST-Own-name.md
+### Title is replaced
+
+Text of Own name.
+
+
+=== TST-Paragraph.md
+### Paragraph
+
+Just this paragraph is exported.
+
+
+=== TST-Praesenz-aussen.md
+### Präsenz (außen)
+
+Text with a link and **bold** words.
+
+### Subchapter
+
+A subchapter belongs to the chapter.
+
+
+=== TST-Skip.md
+### Skip
+
+First line.
+Last line.
+
