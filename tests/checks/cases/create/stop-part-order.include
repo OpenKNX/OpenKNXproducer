@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by stop-part-order.xml -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-111000%X%" Name="Part%X%" ParameterType="%AID%_PT-Number" Text="Part%X%" Value="1" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-111000%X%_R-111000%X%01" RefId="%AID%_P-111000%X%" />
+            </ParameterRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

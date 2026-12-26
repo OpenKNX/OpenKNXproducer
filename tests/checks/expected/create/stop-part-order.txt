@@ -1,0 +1,2 @@
+--> Part 'Part' is used before it is declared, op:part has to be in front of op:usePart
+Exit code: 2

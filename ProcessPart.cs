@@ -114,7 +114,16 @@ namespace OpenKNXproducer
 
         private ProcessInclude mInclude;
 
-        public string IncludeName { get { return mInclude.XmlFileName; } }
+        public string IncludeName
+        {
+            get
+            {
+                // the include is loaded as soon as op:part is processed
+                if (mInclude == null)
+                    throw new DocumentException($"Part '{mPartNode.NodeAttr("name")}' is used before it is declared, op:part has to be in front of op:usePart");
+                return mInclude.XmlFileName;
+            }
+        }
 
         public readonly int Instances;
 
