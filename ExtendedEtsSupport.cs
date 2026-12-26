@@ -116,6 +116,13 @@ static class ExtendedEtsSupport
         }
     }
 
+    // the page with the module list contains a template for each node which is repeated for each module
+    private static XmlNode GetModuleListTemplate(XmlNode iParameterBlock, string iXPath)
+    {
+        return iParameterBlock.SelectSingleNode(iXPath)
+            ?? throw new DocumentException($"The module list in {iParameterBlock.NodeAttr("Name")} is incomplete, the template {iXPath} is missing");
+    }
+
     // finish generation of module list after all modules are processed
     private static void GenerateModuleListPostprocess(ProcessInclude iInclude)
     {
@@ -137,13 +144,13 @@ static class ExtendedEtsSupport
             if (lParameterRefInsert != null && lParameterBlockReplace != null)
             {
                 // find the row which has to be repeated
-                XmlNode lRowInsert = lParameterBlockReplace.SelectSingleNode(@"//Row[starts-with(@Name,'BASE_Row%ModuleCount')]");
+                XmlNode lRowInsert = GetModuleListTemplate(lParameterBlockReplace, @"//Row[starts-with(@Name,'BASE_Row%ModuleCount')]");
                 // all Parameters will be checkboxes within a ParameterBlock, we search for the insertion point
-                XmlNode lParameterRefRefInsert = lParameterBlockReplace.SelectSingleNode($"//ParameterRefRef[@RefId='{lIdPrefix}%ProducerModuleRefId%']");
+                XmlNode lParameterRefRefInsert = GetModuleListTemplate(lParameterBlockReplace, $"//ParameterRefRef[@RefId='{lIdPrefix}%ProducerModuleRefId%']");
                 // Replacement line for module names
-                XmlNode lParameterSeparatorNameInsert = lParameterBlockReplace.SelectSingleNode("//ParameterSeparator[@Text='%ProducerModuleName%']");
+                XmlNode lParameterSeparatorNameInsert = GetModuleListTemplate(lParameterBlockReplace, "//ParameterSeparator[@Text='%ProducerModuleName%']");
                 // Replacement line for module versions
-                XmlNode lParameterSeparatorVersionInsert = lParameterBlockReplace.SelectSingleNode("//ParameterSeparator[@Text='%ProducerModuleVersion%']");
+                XmlNode lParameterSeparatorVersionInsert = GetModuleListTemplate(lParameterBlockReplace, "//ParameterSeparator[@Text='%ProducerModuleVersion%']");
 
                 // finally, we search all Channels, which are used to generate the module list
                 XmlNodeList lChannels = iInclude.SelectNodes("//ApplicationProgram/Dynamic/Channel");

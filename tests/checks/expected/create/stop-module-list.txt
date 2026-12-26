@@ -1,0 +1,2 @@
+--> The module list in BASE_OpenKNXproducerModules is incomplete, the template //Row[starts-with(@Name,'BASE_Row%ModuleCount')] is missing
+Exit code: 2
