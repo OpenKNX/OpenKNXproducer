@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Xml;
 using OpenKNXproducer;
 
@@ -414,6 +415,7 @@ static class ExtendedEtsSupport
                         Program.Message("3.13.6", "Name {0} with %C% not allowed in share", lName);
                         lName = "";
                     }
+                    if (lName == "") continue;
                     lName = lName.Replace("%C%", "~");
                     string lDefault = lNode.NodeAttr("Value");
                     lDefault = lParameterRef.NodeAttr("Value", lDefault); // ParameterRef default has priority
@@ -422,7 +424,7 @@ static class ExtendedEtsSupport
                         lName = $"{lName}:{lRefSuffix}";
                     // determine default
                     if ((lDefault.StartsWith('%') && lDefault.EndsWith('%')) || lConfigTransfer == "always")
-                        lDefault = null;
+                        lDefault = "null"; // an empty entry at the end of an array is not counted by JavaScript
                     else if ("TypeNumber,TypeRestriction".Contains(lTypeName))
                     {
                         _ = Int64.TryParse(lDefault, out long lDefaultInt);
@@ -443,8 +445,8 @@ static class ExtendedEtsSupport
                     else if (lTypeName == "TypePicture")
                         lDefault = "";
                     else
-                        lDefault = $"\"{lDefault}\"";
-                    if (lName != "" && lDefault != "")
+                        lDefault = $"\"{JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(lDefault)}\"";
+                    if (lDefault != "")
                     {
                         lParameterNames.Append($"{lDelimiter}\"{lName}\"");
                         lParameterDefaults.Append($"{lDelimiter}{lDefault}");

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by script-parameters.xml, the last parameter has no default value in the list -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-%TT%001" Name="Number" ParameterType="%AID%_PT-Number" Text="1" Value="7" />
+              <Parameter Id="%AID%_P-%TT%002" Name="Enum" ParameterType="%AID%_PT-Enum" Text="2" Value="1" />
+              <Parameter Id="%AID%_P-%TT%003" Name="Float" ParameterType="%AID%_PT-Float" Text="3" Value="1.5" />
+              <Parameter Id="%AID%_P-%TT%004" Name="Color" ParameterType="%AID%_PT-Color" Text="4" Value="#FF8000" />
+              <Parameter Id="%AID%_P-%TT%006" Name="Text" ParameterType="%AID%_PT-Text" Text="6" Value="Some text" />
+              <Parameter Id="%AID%_P-%TT%007" Name="Quote" ParameterType="%AID%_PT-Text" Text="7" Value="Button &quot;On&quot;" />
+              <Parameter Id="%AID%_P-%TT%008" Name="Backslash" ParameterType="%AID%_PT-Text" Text="8" Value="C:\new" />
+              <Parameter Id="%AID%_P-%TT%009" Name="Picture" ParameterType="%AID%_PT-Picture" Text="9" Value="" />
+              <Parameter Id="%AID%_P-%TT%010" Name="TwoRefs" ParameterType="%AID%_PT-Number" Text="10" Value="3" />
+              <Parameter Id="%AID%_P-%TT%011" Name="SecondRef" ParameterType="%AID%_PT-Number" Text="11" Value="5" />
+              <Parameter Id="%AID%_P-%TT%012" Name="NoRef" ParameterType="%AID%_PT-Number" Text="12" Value="6" />
+              <Parameter Id="%AID%_P-%TT%013" Name="AccessNone" ParameterType="%AID%_PT-Number" Text="13" Value="1" Access="None" />
+              <Parameter Id="%AID%_P-%TT%014" Name="AccessRead" ParameterType="%AID%_PT-Number" Text="14" Value="1" Access="Read" />
+              <Parameter Id="%AID%_P-%TT%015" Name="Transfer" ParameterType="%AID%_PT-Number" Text="15" Value="1" Access="None" op:configTransfer="transfer" />
+              <Parameter Id="%AID%_P-%TT%016" Name="Never" ParameterType="%AID%_PT-Number" Text="16" Value="1" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%017" Name="Tilde~" ParameterType="%AID%_PT-Number" Text="17" Value="1" />
+              <Parameter Id="%AID%_P-%TT%018" Name="Channel%C%" ParameterType="%AID%_PT-Number" Text="18" Value="1" />
+              <Parameter Id="%AID%_P-%TT%019" Name="Always" ParameterType="%AID%_PT-Number" Text="19" Value="9" op:configTransfer="always" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-%TT%001_R-%TT%00101" RefId="%AID%_P-%TT%001" />
+              <ParameterRef Id="%AID%_P-%TT%002_R-%TT%00201" RefId="%AID%_P-%TT%002" />
+              <ParameterRef Id="%AID%_P-%TT%003_R-%TT%00301" RefId="%AID%_P-%TT%003" />
+              <ParameterRef Id="%AID%_P-%TT%004_R-%TT%00401" RefId="%AID%_P-%TT%004" />
+              <ParameterRef Id="%AID%_P-%TT%006_R-%TT%00601" RefId="%AID%_P-%TT%006" />
+              <ParameterRef Id="%AID%_P-%TT%007_R-%TT%00701" RefId="%AID%_P-%TT%007" />
+              <ParameterRef Id="%AID%_P-%TT%008_R-%TT%00801" RefId="%AID%_P-%TT%008" />
+              <ParameterRef Id="%AID%_P-%TT%009_R-%TT%00901" RefId="%AID%_P-%TT%009" />
+              <ParameterRef Id="%AID%_P-%TT%010_R-%TT%01001" RefId="%AID%_P-%TT%010" />
+              <ParameterRef Id="%AID%_P-%TT%010_R-%TT%01002" RefId="%AID%_P-%TT%010" Value="4" />
+              <ParameterRef Id="%AID%_P-%TT%011_R-%TT%01102" RefId="%AID%_P-%TT%011" />
+              <ParameterRef Id="%AID%_P-%TT%013_R-%TT%01301" RefId="%AID%_P-%TT%013" />
+              <ParameterRef Id="%AID%_P-%TT%014_R-%TT%01401" RefId="%AID%_P-%TT%014" />
+              <ParameterRef Id="%AID%_P-%TT%015_R-%TT%01501" RefId="%AID%_P-%TT%015" />
+              <ParameterRef Id="%AID%_P-%TT%016_R-%TT%01601" RefId="%AID%_P-%TT%016" />
+              <ParameterRef Id="%AID%_P-%TT%017_R-%TT%01701" RefId="%AID%_P-%TT%017" />
+              <ParameterRef Id="%AID%_P-%TT%017_R-%TT%01702" RefId="%AID%_P-%TT%017" />
+              <ParameterRef Id="%AID%_P-%TT%018_R-%TT%01801" RefId="%AID%_P-%TT%018" />
+              <ParameterRef Id="%AID%_P-%TT%018_R-%TT%01802" RefId="%AID%_P-%TT%018" />
+              <ParameterRef Id="%AID%_P-%TT%019_R-%TT%01901" RefId="%AID%_P-%TT%019" />
+            </ParameterRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

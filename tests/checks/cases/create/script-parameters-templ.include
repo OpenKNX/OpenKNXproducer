@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by script-parameters.xml, the last parameter has no default value in the list -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-%TT%%CC%001" Name="Ch%C%Number" ParameterType="%AID%_PT-Number" Text="1" Value="7" />
+              <Parameter Id="%AID%_P-%TT%%CC%002" Name="Ch%C%TwoRefs" ParameterType="%AID%_PT-Number" Text="2" Value="3" />
+              <Parameter Id="%AID%_P-%TT%%CC%003" Name="Ch%CC%Wrong" ParameterType="%AID%_PT-Number" Text="3" Value="1" />
+              <Parameter Id="%AID%_P-%TT%%CC%004" Name="Ch%C%Default" ParameterType="%AID%_PT-Number" Text="4" Value="%C%" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_P-%TT%%CC%001" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_P-%TT%%CC%002" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%002_R-%TT%%CC%00202" RefId="%AID%_P-%TT%%CC%002" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_P-%TT%%CC%003" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%003_R-%TT%%CC%00302" RefId="%AID%_P-%TT%%CC%003" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_P-%TT%%CC%004" />
+            </ParameterRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
