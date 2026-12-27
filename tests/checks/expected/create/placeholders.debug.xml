@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All placeholders which are replaced in the whole document. A ParameterRef without Parameter prevents the creation of a knxprod file. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="OpenKNXproducer" ToolVersion="*">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <!--Replaced $Color$ by 'red'-->
+  <!--Replaced $Count$ by '%N%'-->
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Number" Name="Number">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <!--Replaced $Color$ by 'red'-->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1101001" Name="MOD_Ch1Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number of red things" Value="1" InitialValue="KO 11 and 10" />
+              <!--Replaced $Color$ by 'red'-->
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1102001" Name="MOD_Ch2Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number of red things" Value="1" InitialValue="KO 13 and 12" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1090001_R-109000101" RefId="M-00FA_A-0001-01-0000_P-1090001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101001_R-110100101" RefId="M-00FA_A-0001-01-0000_P-1101001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102001_R-110200101" RefId="M-00FA_A-0001-01-0000_P-1102001" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1101000" Name="MOD_Ch1Ko0" Number="10" Text="KO 2" FunctionText="1" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <!--Replaced $Count$ by '%N%'-->
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1101001" Name="MOD_Ch1Ko1" Number="11" Text="KO" FunctionText="%N%" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1102000" Name="MOD_Ch2Ko0" Number="12" Text="KO 2" FunctionText="1" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <!--Replaced $Count$ by '%N%'-->
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1102001" Name="MOD_Ch2Ko1" Number="13" Text="KO" FunctionText="%N%" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1101000_R-110100001" RefId="M-00FA_A-0001-01-0000_O-1101000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1101001_R-110100101" RefId="M-00FA_A-0001-01-0000_O-1101001" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1102000_R-110200001" RefId="M-00FA_A-0001-01-0000_O-1102000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1102001_R-110200101" RefId="M-00FA_A-0001-01-0000_O-1102001" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-1" Name="Module" Number="MOD" Text="Module">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="Block1" Text="Block1">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="Separator" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD1" Name="MOD_MOD-1" Number="MOD1" Text="Version 2.0, channel 1 of 2, index 0 to 1" Icon="%FILE-ICONS%">
+              <!--Replaced %N% by '2'-->
+              <!--Replaced %N-1% by '1'-->
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-2" Name="MOD_Block1" Text="2 of 2, 1" HelpContext="%DOC%">
+                <!-- ParameterRefRef MOD_Ch1Number 'Number of red things'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1101001_R-110100101" HelpContext="MOD-Number-of-red-things" />
+                <!-- ParameterRefRef MOD_Ch1Number 'Number of red things'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1101001_R-110100101" HelpContext="Own" />
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1101009_R-110100901" HelpContext="%DOC%" />
+                <!--Replaced %ModuleVersion% by '2.0'-->
+                <!--Replaced $Color$ by 'red'-->
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="2.0 red red %unknown%" />
+                <!-- ComObjectRefRef MOD_Ch1Ko0 'KO 2'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1101000_R-110100001" />
+                <!-- ComObjectRefRef MOD_Ch1Ko1 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1101001_R-110100101" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD2" Name="MOD_MOD-2" Number="MOD2" Text="Version 2.0, channel 2 of 2, index 0 to 1" Icon="%FILE-ICONS%">
+              <!--Replaced %N% by '2'-->
+              <!--Replaced %N-1% by '1'-->
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="MOD_Block2" Text="2 of 2, 1" HelpContext="%DOC%">
+                <!-- ParameterRefRef MOD_Ch2Number 'Number of red things'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1102001_R-110200101" HelpContext="MOD-Number-of-red-things" />
+                <!-- ParameterRefRef MOD_Ch2Number 'Number of red things'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1102001_R-110200101" HelpContext="Own" />
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1102009_R-110200901" HelpContext="%DOC%" />
+                <!--Replaced %ModuleVersion% by '2.0'-->
+                <!--Replaced $Color$ by 'red'-->
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="2.0 red red %unknown%" />
+                <!-- ComObjectRefRef MOD_Ch2Ko0 'KO 2'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1102000_R-110200001" />
+                <!-- ComObjectRefRef MOD_Ch2Ko1 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1102001_R-110200101" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

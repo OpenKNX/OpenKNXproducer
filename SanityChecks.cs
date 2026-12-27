@@ -1111,9 +1111,8 @@ namespace OpenKNXproducer
         private void CheckUnreplacedConfig()
         {
             mCheck.Start("- Not replaced config entries...");
-            XmlNodeList lNodes = mXml.SelectNodes("//@*[contains(.,'%')]");
             Regex lConfigName = FastRegex.ConfigName();
-            foreach (XmlAttribute lAttr in lNodes)
+            foreach (XmlAttribute lAttr in mXml.AttributesWith("%"))
             {
                 Match lMatch = lConfigName.Match(lAttr.Value);
                     if (lMatch.Success)

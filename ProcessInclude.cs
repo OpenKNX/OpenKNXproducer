@@ -425,8 +425,7 @@ namespace OpenKNXproducer
         static void ReplaceKoTemplateFinal(XmlNode iTargetNode)
         {
             Regex lRegex = FastRegex.KoTemplateFinal();
-            XmlNodeList lNodes = iTargetNode.SelectNodes("//*/@*[contains(.,'%!K')]");
-            foreach (XmlAttribute lNode in lNodes)
+            foreach (XmlAttribute lNode in iTargetNode.AttributesWith("%!K"))
             {
                 string lValue = lNode.Value;
                 Match lMatch = lRegex.Match(lValue);
@@ -538,7 +537,8 @@ namespace OpenKNXproducer
 
         static void ProcessHelpContext(DefineContent iDefine, XmlNode iTargetNode, ProcessInclude iInclude)
         {
-            XmlNodeList lNodes = iTargetNode.SelectNodes(@"//ParameterRefRef[@HelpContext]");
+            List<XmlAttribute> lHelpContexts = iTargetNode.AttributesWith("%DOC%").FindAll(lAttribute => lAttribute is { Name: "HelpContext", Value: "%DOC%", OwnerElement.Name: "ParameterRefRef" });
+            if (lHelpContexts.Count == 0) return;
             XmlNodeList lParameters = iTargetNode.SelectNodes(@"//Parameter[@Id]");
             Dictionary<string, XmlNode> lParameterLookup = new();
             // create lookup first (performance optimization)
@@ -548,20 +548,11 @@ namespace OpenKNXproducer
                 if (!lParameterLookup.ContainsKey(lId))
                     lParameterLookup.Add(lId, lNode);
             }
-            foreach (XmlNode lNode in lNodes)
+            foreach (XmlAttribute lHelpContext in lHelpContexts)
             {
-                XmlNode lAttribute = lNode.Attributes.GetNamedItem("HelpContext");
-                if (lAttribute.Value == "%DOC%")
-                {
-                    string lId = lNode.NodeAttr("RefId").Split("_R-")[0];
-                    if (lParameterLookup.ContainsKey(lId))
-                    {
-                        XmlNode lParameter = lParameterLookup[lId];
-                        string lText = lParameter.NodeAttr("Text");
-                        lText = ParseDocumentation.GetChapterId(lText, iDefine.prefixDoc);
-                        lAttribute.Value = lText;
-                    }
-                }
+                string lId = lHelpContext.OwnerElement.NodeAttr("RefId").Split("_R-")[0];
+                if (lParameterLookup.TryGetValue(lId, out XmlNode lParameter))
+                    lHelpContext.Value = ParseDocumentation.GetChapterId(lParameter.NodeAttr("Text"), iDefine.prefixDoc);
             }
         }
 
@@ -714,12 +705,11 @@ namespace OpenKNXproducer
             }
         }
 
-        static void ReplaceDocumentStrings(XmlNode iNode, string iSourceText, string iTargetText)
+        static void ReplaceStrings(List<XmlAttribute> iAttributes, string iSourceText, string iTargetText)
         {
-            // fastest method
-            XmlNodeList lAttributes = iNode.SelectNodes($"//*/@*[contains(., '{iSourceText}')]");
-            foreach (XmlAttribute lAttribute in lAttributes)
+            foreach (XmlAttribute lAttribute in iAttributes)
             {
+                if (!lAttribute.Value.Contains(iSourceText)) continue;
                 XmlNode lNode = lAttribute.OwnerElement;
                 XmlNode lComment = lNode.OwnerDocument.CreateComment("Replaced " + iSourceText + " by '" + iTargetText + "'");
                 lNode.ParentNode.InsertBefore(lComment, lNode);
@@ -824,11 +814,10 @@ namespace OpenKNXproducer
             PreprocessBaggages(iTargetNode);
             ReplaceBaggages(iTargetNode);
             ReplaceExtensions(iTargetNode);
-            XmlNodeList lAttrs;
-            lAttrs = iTargetNode.SelectNodes("//*/@*[contains(.,'%AID%')]");
+            List<XmlAttribute> lAttrs = iTargetNode.AttributesWith("%AID%");
             if (lAttrs.Count == 0)
-                lAttrs = iTargetNode.SelectNodes("//*/@*[string-length() > '13']");
-            foreach (XmlNode lAttr in lAttrs)
+                lAttrs = [.. iTargetNode.SelectNodes("//*/@*[string-length() > '13']").Cast<XmlAttribute>()];
+            foreach (XmlAttribute lAttr in lAttrs)
             {
                 if (lAttr.Value != null)
                 {
@@ -1150,28 +1139,18 @@ namespace OpenKNXproducer
 
         private void ReplaceBaggages(XmlNode iTargetNode)
         {
-            XmlNodeList lRefIds = iTargetNode.SelectNodes(@"//./@*[starts-with(.,'%FILE-')]", nsmgr);
             int lProjectNamespace = GetIdOfProjectNamespace((XmlDocument)iTargetNode);
-            if (lRefIds != null)
+            foreach (XmlAttribute lRefId in iTargetNode.AttributesWith("%FILE-"))
             {
-                foreach (XmlNode lRefId in lRefIds)
+                if (!lRefId.Value.StartsWith("%FILE-", StringComparison.Ordinal)) continue;
+                if (mBaggageId.TryGetValue(lRefId.Value, out string lBaggageId))
+                    lRefId.Value = lBaggageId;
+                if (lProjectNamespace == 14)
                 {
-                    if (mBaggageId.ContainsKey(lRefId.Value))
-                    {
-                        lRefId.Value = mBaggageId[lRefId.Value];
-                    }
-                    if (lProjectNamespace == 14)
-                    {
-                        if (lRefId.Name == "ContextHelpFile")
-                        {
-                            lRefId.Value = mBaggageHelpFileName;
-                        }
-                        else
-                        if (lRefId.Name == "IconFile")
-                        {
-                            lRefId.Value = mBaggageIconFileName;
-                        }
-                    }
+                    if (lRefId.Name == "ContextHelpFile")
+                        lRefId.Value = mBaggageHelpFileName;
+                    else if (lRefId.Name == "IconFile")
+                        lRefId.Value = mBaggageIconFileName;
                 }
             }
         }
@@ -2064,12 +2043,14 @@ namespace OpenKNXproducer
                 DateTime lStart = DateTime.Now;
                 if (!lInclude.IsInnerInclude && !lInclude.IsScript)
                 {
-                    ReplaceDocumentStrings(lInclude.mDocument, "%ModuleVersion%", lDefine.VerifyVersionString);
+                    // all placeholders contain a %, so one search in the document is sufficient
+                    List<XmlAttribute> lPlaceholders = lInclude.mDocument.AttributesWith("%");
+                    ReplaceStrings(lPlaceholders, "%ModuleVersion%", lDefine.VerifyVersionString);
                     if (lInclude.OriginalChannelCount > 0)
                     {
                         // TODO: Improve this in a more generic way
-                        ReplaceDocumentStrings(lInclude.mDocument, "%N%", lInclude.OriginalChannelCount.ToString());
-                        ReplaceDocumentStrings(lInclude.mDocument, "%N-1%", (lInclude.OriginalChannelCount - 1).ToString());
+                        ReplaceStrings(lPlaceholders, "%N%", lInclude.OriginalChannelCount.ToString());
+                        ReplaceStrings(lPlaceholders, "%N-1%", (lInclude.OriginalChannelCount - 1).ToString());
                     }
                 }
                 // here we do template processing and repeat the template as many times as
@@ -2111,7 +2092,7 @@ namespace OpenKNXproducer
                     Console.WriteLine("Multiplying {2} channels of {1} took {0:0.##} seconds", lDiff.TotalSeconds, lInclude.mHeaderPrefixName.Trim('_'), lInclude.ChannelCount);
                 // we replace also all additional replace key value pairs
                 for (int lCount = 0; lCount < lInclude.ReplaceKeys.Length; lCount++)
-                    ReplaceDocumentStrings(mDocument, lInclude.ReplaceKeys[lCount], lInclude.ReplaceValues[lCount]);
+                    ReplaceStrings(mDocument.AttributesWith(lInclude.ReplaceKeys[lCount]), lInclude.ReplaceKeys[lCount], lInclude.ReplaceValues[lCount]);
 
                 // we replace all HelpContext Ids 
                 // string lFileName = Path.GetFileNameWithoutExtension(mXmlFileName) + ".dbg.xml";
@@ -2130,11 +2111,8 @@ namespace OpenKNXproducer
 
         private static void ReplacePrefix(DefineContent iDefine, ProcessInclude iInclude)
         {
-            XmlNodeList lNodes = iInclude.SelectNodes("//*/@*[contains(.,'%PREFIX%')]");
-            foreach (XmlNode lNode in lNodes)
-            {
-                lNode.Value = lNode.Value.Replace("%PREFIX%", iDefine.prefix);
-            }
+            foreach (XmlAttribute lAttribute in iInclude.mDocument.AttributesWith("%PREFIX%"))
+                lAttribute.Value = lAttribute.Value.Replace("%PREFIX%", iDefine.prefix);
         }
 
         public XmlNode CreateElement(string iName, params string[] iAttr)

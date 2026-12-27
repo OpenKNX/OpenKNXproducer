@@ -1,0 +1,56 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity...
+  --> M-00FA_A-0001-01-0000_P-1090001 is referenced in ParameterRef , but not defined
+  --> M-00FA_A-0001-01-0000_P-1101009_R-110100901 is referenced in ParameterRefRef , but not defined
+  --> M-00FA_A-0001-01-0000_P-1102009_R-110200901 is referenced in ParameterRefRef , but not defined
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids...
+  --> HelpContext %DOC% not found in HelpContext baggage
+  --> HelpContext MOD-Number-of-red-things not found in HelpContext baggage
+  --> HelpContext Own not found in HelpContext baggage
+- Icon-Ids...
+  --> Icon %FILE-ICONS% not found in Icon baggage
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency...
+  --> WARN 008: Channel number for Channel MOD_MOD-1 should be same as module prefix, but is MOD1. Use Number="%PREFIX%"
+  --> WARN 008: Channel number for Channel MOD_MOD-2 should be same as module prefix, but is MOD2. Use Number="%PREFIX%"
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced
+- Not replaced config entries...
+  --> WARN 002: The value %N% of attribute FunctionText in node ComObject might be an unreplaced config entry
+  --> WARN 002: The value %FILE-ICONS% of attribute Icon in node Channel might be an unreplaced config entry
+  --> WARN 002: The value %DOC% of attribute HelpContext in node ParameterBlock might be an unreplaced config entry
+  --> WARN 002: The value %DOC% of attribute HelpContext in node ParameterRefRef might be an unreplaced config entry
+  --> WARN 002: The value 2.0 red red %unknown% of attribute Text in node ParameterSeparator might be an unreplaced config entry
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 1
