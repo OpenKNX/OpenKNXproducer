@@ -165,9 +165,11 @@ namespace OpenKNXproducer
             return lError;
         }
 
-        private static int ExportKnxprod(string iWorkingDir, string iKnxprodFileName, string iTempXmlFileName, string iXsdFileName, bool iIsDebug, bool iAutoXsd, string iBaggagesDirName = "")
+        private static int ExportKnxprod(string iWorkingDir, string iKnxprodFileName, string iTempXmlFileName, string iXsdFileName, bool iIsDebug, bool iAutoXsd, string iBaggagesDirName = "", bool iIsOwnFile = false)
         {
-            if (ValidateXsd(iWorkingDir, iTempXmlFileName, iTempXmlFileName, iXsdFileName, iAutoXsd)) return 1;
+            // a file which we have just written is valid XML, so we read it again just for the validation against a xsd
+            bool lWithXsd = iAutoXsd || !string.IsNullOrEmpty(iXsdFileName);
+            if ((lWithXsd || !iIsOwnFile) && ValidateXsd(iWorkingDir, iTempXmlFileName, iTempXmlFileName, iXsdFileName, iAutoXsd)) return 1;
             // delete output in case it exists
             File.Delete(iKnxprodFileName);
             int lResult = 0;
@@ -181,13 +183,10 @@ namespace OpenKNXproducer
                 var lTask = OpenKNX.Toolbox.Sign.SignHelper.ExportKnxprodAsync(iWorkingDir, iKnxprodFileName, iTempXmlFileName, iXsdFileName, iIsDebug, iAutoXsd, iBaggagesDirName);
                 Console.WriteLine();
                 Console.Write("Generating knxprod file...");
-                Thread.Sleep(500);
+                // a dot each 0.5 seconds, but we continue as soon as the task is finished
                 // no time limit, big applications might need some minutes on slow computers
-                while (!lTask.IsCompleted)
-                {
+                while (Task.WaitAny([lTask], 500) < 0)
                     Console.Write(".");
-                    Thread.Sleep(500);
-                }
                 Console.WriteLine();
                 Console.WriteLine();
                 lResult = lTask.IsCompletedSuccessfully ? 0 : 1;
@@ -211,9 +210,9 @@ namespace OpenKNXproducer
             if (lResult == 0) {
                 Console.ForegroundColor = ConsoleColor.Green;
                 // derive version from appId
-                string lXml = File.ReadAllText(iTempXmlFileName);
+                // the id is at the beginning of the file, so we do not read all of it
                 Regex rs = FastRegex.ApplicationId();
-                Match match = rs.Match(lXml);
+                Match match = File.ReadLines(iTempXmlFileName).Select(lLine => rs.Match(lLine)).FirstOrDefault(lMatch => lMatch.Success, Match.Empty);
                 var appId = match.Groups[1].Value;
                 int lVersion = int.Parse(appId.Substring(0, 1), System.Globalization.NumberStyles.HexNumber);
                 int lRevision = int.Parse(appId.Substring(1, 1), System.Globalization.NumberStyles.HexNumber);
@@ -510,7 +509,7 @@ namespace OpenKNXproducer
             if (opts.OutputFile == "") lOutputFileName = Path.ChangeExtension(opts.XmlFileName, "knxprod");
             if (lSuccess)
             {
-                lResult = ExportKnxprod(WorkingDir, lOutputFileName, lTempXmlFileName, opts.XsdFileName, opts.Debug, !opts.NoXsd, lBaggageDirName);
+                lResult = ExportKnxprod(WorkingDir, lOutputFileName, lTempXmlFileName, opts.XsdFileName, opts.Debug, !opts.NoXsd, lBaggageDirName, true);
             }
             else
                 lResult = 1;
