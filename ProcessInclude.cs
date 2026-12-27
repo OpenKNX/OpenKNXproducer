@@ -1871,39 +1871,14 @@ namespace OpenKNXproducer
         /// <param name="iCurrentDir">Directory to use for relative href expressions</param>
         public void ResolveIncludes(string iCurrentDir)
         {
-            bool lIsApplicationInclude = false;
             InitNamespaceManager();
             // retrieve min version
             GetMinVersions(mDocument, nsmgr);
-            // process config
-            XmlNodeList lConfigNodes = mDocument.SelectNodes("//oknxp:config", nsmgr);
-            if (lConfigNodes != null && lConfigNodes.Count > 0)
-                ParseConfig(lConfigNodes, iCurrentDir, this);
-
-            XmlNodeList lNoWarnNodes = mDocument.SelectNodes("//oknxp:nowarn", nsmgr);
-            if (lNoWarnNodes != null && lNoWarnNodes.Count > 0)
-                ParseNoWarn(lNoWarnNodes);
-
-            // process define node
+            ParseConfigNodes(iCurrentDir);
             XmlNodeList lDefineNodes = mDocument.SelectNodes("//oknxp:define", nsmgr);
-            if (lDefineNodes != null && lDefineNodes.Count > 0)
-            {
-                GenerateHeaderTypes.DeriveProducerNamespacePrefix(lDefineNodes[0].Name);
-                lIsApplicationInclude = true;
-                // we first process config for op:ETS
-                XmlNodeList lEtsNodes = mDocument.SelectNodes("//oknxp:ETS", nsmgr);
-                if (lEtsNodes != null && lEtsNodes.Count == 1)
-                    ProcessConfig(lEtsNodes[0]);
-
-                foreach (XmlNode lDefineNode in lDefineNodes)
-                {
-                    // allow config in defines (Cornelius' idea)
-                    ProcessConfig(lDefineNode);
-                    DefineContent lDefine = DefineContent.Factory(lDefineNode);
-                    VerifyModuleDependency(lDefine, iCurrentDir);
-                }
-                DefineContent.ValidateDefines();
-            }
+            bool lIsApplicationInclude = lDefineNodes.Count > 0;
+            if (lIsApplicationInclude)
+                ProcessDefines(lDefineNodes, iCurrentDir);
 
             // parse hardware support
             XmlNodeList lHardwareParams = mDocument.SelectNodes("//Parameter[@oknxp:hardwareDefault]", nsmgr);
@@ -1911,201 +1886,286 @@ namespace OpenKNXproducer
                 HardwareSupportCustom.ParseHardwareParams(lHardwareParams, mHeaderPrefixName, ChannelCount);
 
             FetchParameterTypes();
-
-            // process generate
-            XmlNodeList lGenerate = mDocument.SelectNodes("//generate");
-            if (lGenerate.Count > 0)
-            {
-                // generate application facade
-                TemplateApplication lTemplateApplication = new();
-                var lDocument = lTemplateApplication.Generate(this, lGenerate[0]);
-                mDocument.LoadXml(lDocument);
-                InitNamespaceManager();
-            }
-
+            GenerateApplication();
             if (lIsApplicationInclude)
-            {
-                // we evaluate correct MemoryId
-                XmlNode lMemoryNode = mDocument.SelectSingleNode("//ApplicationProgram/Static/Code/RelativeSegment|//ApplicationProgram/Static/Code/AbsoluteSegment");
-                if (lMemoryNode != null)
-                {
-                    string lMemoryId = lMemoryNode.NodeAttr("Id");
-                    if (lMemoryId != "") AddConfig("%MID%", lMemoryId);
-                }
-            }
+                AddMemoryIdConfig();
 
             //find all XIncludes in a copy of the document
             XmlNodeList lNodes = mDocument.SelectNodes("//oknxp:include|//oknxp:part|//oknxp:usePart", nsmgr); // get all <include> nodes
             // part preprocessing: we add instance nodes
             List<XmlNode> lIncludeNodes = ProcessPart.Preprocess(lNodes, mDocument);
             foreach (XmlNode lIncludeNode in lIncludeNodes)
-            // try
+                ResolveInclude(lIncludeNode, iCurrentDir);
+
+            foreach (XmlNode lDefineNode in lDefineNodes)
+                lDefineNode.ParentNode.RemoveChild(lDefineNode);
+        }
+
+        /// <summary>
+        /// Processes op:config and op:nowarn
+        /// </summary>
+        private void ParseConfigNodes(string iCurrentDir)
+        {
+            XmlNodeList lConfigNodes = mDocument.SelectNodes("//oknxp:config", nsmgr);
+            if (lConfigNodes != null && lConfigNodes.Count > 0)
+                ParseConfig(lConfigNodes, iCurrentDir, this);
+
+            XmlNodeList lNoWarnNodes = mDocument.SelectNodes("//oknxp:nowarn", nsmgr);
+            if (lNoWarnNodes != null && lNoWarnNodes.Count > 0)
+                ParseNoWarn(lNoWarnNodes);
+        }
+
+        /// <summary>
+        /// Processes op:ETS and all op:define, including the version check of modules
+        /// </summary>
+        private void ProcessDefines(XmlNodeList iDefineNodes, string iCurrentDir)
+        {
+            GenerateHeaderTypes.DeriveProducerNamespacePrefix(iDefineNodes[0].Name);
+            // we first process config for op:ETS
+            XmlNodeList lEtsNodes = mDocument.SelectNodes("//oknxp:ETS", nsmgr);
+            if (lEtsNodes != null && lEtsNodes.Count == 1)
+                ProcessConfig(lEtsNodes[0]);
+
+            foreach (XmlNode lDefineNode in iDefineNodes)
             {
-                //Load document...
-                string lIncludeName = lIncludeNode.NodeAttr("href");
-                string lHeaderPrefixName = lIncludeNode.NodeAttr("prefix");
-                bool lIsInner = lIncludeNode.NodeAttr("IsInner") == "true";
-                bool lIsPartDeclaration = lIncludeNode.LocalName == "part";
-                bool lIsPart = lIncludeNode.LocalName == "usePart";
-                // we handle parts as special includes
-                if (lIsPart || lIsPartDeclaration)
-                    lIsInner = true;
-                if (lIsPart)
-                {
-                    ProcessPart lPart = ProcessPart.GetPart(lIncludeNode);
-                    if (lPart == null)
-                    {
-                        Program.Message(true, "Part '{0}' not found!", lIncludeNode.NodeAttr("name"));
-                        continue;
-                    }
-                    lIncludeName = lPart.IncludeName;                    
-                }
-                ProcessInclude lInclude = ProcessInclude.Factory(lIncludeName, lHeaderPrefixName);
-                lInclude.IsInnerInclude = lIsInner;
-                DateTime lStartTime = DateTime.Now;
-                string lTargetPath = Path.Combine(iCurrentDir, lIncludeName);
-                lInclude.IsScript = (lIncludeNode.NodeAttr("type") == "script");
-                lInclude.IsPart = lIsPart;
-                bool lIsNew = lInclude.LoadAdvanced(lTargetPath);
-                if (lIsPartDeclaration)
-                    ProcessPart.Init(lIncludeNode, lInclude);
-                lHeaderPrefixName = lInclude.mHeaderPrefixName;
-                DefineContent lDefine = DefineContent.GetDefineContent(lHeaderPrefixName.Trim('_'));
-                // the include might contain includes with the same prefix, so the type has to be set after loading
-                lDefine.IsTemplate = (lIncludeNode.NodeAttr("type") == "template");
-                lDefine.IsParameter = (lIncludeNode.NodeAttr("type") == "parameter");
-                if (lIsNew)
-                    ReplacePrefix(lDefine, lInclude);
-                //...find include in real document...
-                XmlNode lParent = lIncludeNode.ParentNode;
-                string lXPath = lIncludeNode.NodeAttr("xpath", lIsPart ? "/KNY" : "//*");
-                XmlDocument lDocument = lInclude.GetDocument();
-                if (lIsPart)
-                {
-                    lDocument = ProcessPart.GetDocument(lIncludeNode);
-                    if (lDocument == null)
-                    {
-                        Program.Message(true, "Part {0} not found!", lIncludeNode.OuterXml);
-                        continue;
-                    }
-                }
-                if (lDefine.prefix=="BASE")
-                    ExtendedEtsSupport.GenerateModuleListPreprocess(lInclude, lDocument);
-                XmlNodeList lChildren;
-                try
-                {
-                    lChildren = lDocument.SelectNodes(lXPath);
-                }
-                catch (XPathException e)
-                {
-                    throw new DocumentException($"The xpath '{lXPath}' of include {lIncludeName} in {mXmlFileName} is not valid: {e.Message}", e);
-                }
-                // we replace config params before we multiply all channels (faster)
-                foreach (XmlNode lNode in lChildren)
-                    ProcessConfig(lNode);
-                // we process parameter names for ets after any static defaults are replaced
-                if (lDefine.IsParameter || lXPath.Contains("Parameters/Parameter") || lXPath.Contains("Parameters/Union") || lXPath.Contains("Parameters//Parameter"))
-                    ExtendedEtsSupport.GenerateScriptContent(lInclude, lDefine);
-                lInclude.ModuleType = lDefine.ModuleType;
-                bool lIsDynamicPart = true;
-                if (lChildren.Count == 0 || "ParameterRef | ComObjectRef | ModuleDef | Baggage | #text".Contains(lChildren[0].LocalName))
-                    lIsDynamicPart = false;
-                if (lChildren.Count == 0 && lIsPart)
-                    Program.Message(true, "usePart {1} without existing xpath {0} found!", lXPath, lIncludeNode.NodeAttr("name"));
-                if (lChildren.Count > 0 && ("ParameterType | Parameter | Union | ComObject | BusInterface | ParameterCalculation | ParameterValidation | SNIPPET".Contains(lChildren[0].LocalName) || lInclude.IsInnerInclude))
-                {
-                    lIsDynamicPart = false;
-                    if ("ParameterType" == lChildren[0].LocalName)
-                        lInclude.OriginalChannelCount = lDefine.NumChannels;
-                    else if (lDefine.IsTemplate)
-                    {
-                        // at this point we are including a template file
-                        // ChannelCount and KoOffset are taken from correct prefix
-                        lInclude.ChannelCount = lDefine.NumChannels;
-                        lInclude.KoOffset = lDefine.KoOffset;
-                        lInclude.KoSingleOffset = lDefine.KoSingleOffset;
-                        lInclude.ReplaceKeys = lDefine.ReplaceKeys;
-                        lInclude.ReplaceValues = lDefine.ReplaceValues;
-                        if (!lInclude.IsInnerInclude)
-                            ExportHeader(lDefine, lHeaderPrefixName, lInclude, lChildren);
-                    }
-                    else if (lDefine.IsParameter || "ComObject".Contains(lChildren[0].LocalName))
-                    {
-                        lInclude.OriginalChannelCount = lDefine.NumChannels;
-                        if (!lInclude.IsInnerInclude) ExportHeader(lDefine, lHeaderPrefixName, lInclude, lChildren);
-                    }
-                    // debug
-                    // string lDebugHeader = mHeaderGenerated.ToString();
-                    // File.WriteAllText(Path.Combine("debug", Path.ChangeExtension(Path.GetFileName(lIncludeName), ".h")), lDebugHeader);
-                }
-
-                DateTime lStart = DateTime.Now;
-                if (!lInclude.IsInnerInclude && !lInclude.IsScript)
-                {
-                    // all placeholders contain a %, so one search in the document is sufficient
-                    List<XmlAttribute> lPlaceholders = lInclude.mDocument.AttributesWith("%");
-                    ReplaceStrings(lPlaceholders, "%ModuleVersion%", lDefine.VerifyVersionString);
-                    if (lInclude.OriginalChannelCount > 0)
-                    {
-                        // TODO: Improve this in a more generic way
-                        ReplaceStrings(lPlaceholders, "%N%", lInclude.OriginalChannelCount.ToString());
-                        ReplaceStrings(lPlaceholders, "%N-1%", (lInclude.OriginalChannelCount - 1).ToString());
-                    }
-                }
-                // here we do template processing and repeat the template as many times as
-                // the Channels parameter in header file
-                XmlNode lInsertNode = lIncludeNode;
-                for (int lChannel = 1; lChannel <= lInclude.ChannelCount && !lIsPartDeclaration; lChannel++)
-                {
-                    foreach (XmlNode lChild in lChildren)
-                    {
-                        if (lChild.LocalName != "SNIPPET")
-                        {
-                            //necessary for move between XmlDocument contexts
-                            XmlNode lImportNode = lParent.OwnerDocument.ImportNode(lChild, true);
-                            // for any Parameter node we do offset recalculation
-                            // if there is no prefix name, we do no template replacement
-                            if (lInclude.IsScript)
-                                lImportNode = lImportNode.ChildNodes[0];
-                            else if (!lInclude.IsPart)
-                                if (lHeaderPrefixName != "" && lChild.NodeType != XmlNodeType.Text) ProcessTemplate(lDefine, lChannel, lImportNode, lInclude);
-                            lParent.InsertAfter(lImportNode, lInsertNode);
-                            // for merge processing of ParameterTypes we have to update global ParameterTypes chache
-                            if (lChild.LocalName == "ParameterType")
-                            {
-                                var lChildName = lChild.NodeAttr("Name", "#unknown");
-                                if (sParameterTypes.ContainsKey(lChildName))
-                                {
-                                    var lTypeChild = lImportNode.FirstChild;
-                                    while (lTypeChild != null && lTypeChild.NodeType == XmlNodeType.Comment) lTypeChild = lTypeChild.NextSibling;
-                                    sParameterTypes[lChildName] = lTypeChild;
-                                }
-                            }
-                            lInsertNode = lImportNode;
-                        }
-                    }
-                }
-                lParent.RemoveChild(lIncludeNode);
-                TimeSpan lDiff = DateTime.Now - lStart;
-                if (lDiff.Seconds > 0 && lDefine.IsTemplate)
-                    Console.WriteLine("Multiplying {2} channels of {1} took {0:0.##} seconds", lDiff.TotalSeconds, lInclude.mHeaderPrefixName.Trim('_'), lInclude.ChannelCount);
-                // we replace also all additional replace key value pairs
-                for (int lCount = 0; lCount < lInclude.ReplaceKeys.Length; lCount++)
-                    ReplaceStrings(mDocument.AttributesWith(lInclude.ReplaceKeys[lCount]), lInclude.ReplaceKeys[lCount], lInclude.ReplaceValues[lCount]);
-
-                // we replace all HelpContext Ids 
-                // string lFileName = Path.GetFileNameWithoutExtension(mXmlFileName) + ".dbg.xml";
-                // mDocument.Save("xml/" + lFileName);
-                if (lHeaderPrefixName != "" && !lInclude.IsScript)
-                {
-                    if (lIsDynamicPart && !lInclude.IsInnerInclude)
-                        ProcessHelpContext(lDefine, mDocument, lInclude);
-                }
-                //if this fails, something is wrong
+                // allow config in defines (Cornelius' idea)
+                ProcessConfig(lDefineNode);
+                DefineContent lDefine = DefineContent.Factory(lDefineNode);
+                VerifyModuleDependency(lDefine, iCurrentDir);
             }
-            if (lDefineNodes != null && lDefineNodes.Count > 0)
-                foreach (XmlNode lDefineNode in lDefineNodes)
-                    lDefineNode.ParentNode.RemoveChild(lDefineNode);
+            DefineContent.ValidateDefines();
+        }
+
+        /// <summary>
+        /// Replaces a document with a generate node by the generated application facade
+        /// </summary>
+        private void GenerateApplication()
+        {
+            XmlNodeList lGenerate = mDocument.SelectNodes("//generate");
+            if (lGenerate.Count == 0) return;
+            TemplateApplication lTemplateApplication = new();
+            var lDocument = lTemplateApplication.Generate(this, lGenerate[0]);
+            mDocument.LoadXml(lDocument);
+            InitNamespaceManager();
+        }
+
+        /// <summary>
+        /// We evaluate correct MemoryId
+        /// </summary>
+        private void AddMemoryIdConfig()
+        {
+            XmlNode lMemoryNode = mDocument.SelectSingleNode("//ApplicationProgram/Static/Code/RelativeSegment|//ApplicationProgram/Static/Code/AbsoluteSegment");
+            if (lMemoryNode == null) return;
+            string lMemoryId = lMemoryNode.NodeAttr("Id");
+            if (lMemoryId != "") AddConfig("%MID%", lMemoryId);
+        }
+
+        /// <summary>
+        /// Replaces an include node (op:include, op:part, op:usePart) by the nodes of the included document
+        /// </summary>
+        private void ResolveInclude(XmlNode iIncludeNode, string iCurrentDir)
+        {
+            ProcessInclude lInclude = LoadInclude(iIncludeNode, iCurrentDir, out DefineContent lDefine);
+            if (lInclude == null) return;
+            XmlDocument lDocument = lInclude.GetDocument();
+            if (lInclude.IsPart)
+            {
+                lDocument = ProcessPart.GetDocument(iIncludeNode);
+                if (lDocument == null)
+                {
+                    Program.Message(true, "Part {0} not found!", iIncludeNode.OuterXml);
+                    return;
+                }
+            }
+            if (lDefine.prefix == "BASE")
+                ExtendedEtsSupport.GenerateModuleListPreprocess(lInclude, lDocument);
+            string lXPath = iIncludeNode.NodeAttr("xpath", lInclude.IsPart ? "/KNY" : "//*");
+            XmlNodeList lChildren = SelectIncludeNodes(lDocument, lXPath, lInclude);
+            // we replace config params before we multiply all channels (faster)
+            foreach (XmlNode lNode in lChildren)
+                ProcessConfig(lNode);
+            // we process parameter names for ets after any static defaults are replaced
+            if (lDefine.IsParameter || lXPath.Contains("Parameters/Parameter") || lXPath.Contains("Parameters/Union") || lXPath.Contains("Parameters//Parameter"))
+                ExtendedEtsSupport.GenerateScriptContent(lInclude, lDefine);
+            lInclude.ModuleType = lDefine.ModuleType;
+            if (lChildren.Count == 0 && lInclude.IsPart)
+                Program.Message(true, "usePart {1} without existing xpath {0} found!", lXPath, iIncludeNode.NodeAttr("name"));
+            string lFirstName = lChildren.Count > 0 ? lChildren[0].LocalName : "";
+            bool lIsDefinition = IsDefinition(lFirstName);
+            if (lIsDefinition || (lChildren.Count > 0 && lInclude.IsInnerInclude))
+                PrepareChannels(lChildren, lInclude, lDefine);
+
+            DateTime lStart = DateTime.Now;
+            if (!lInclude.IsInnerInclude && !lInclude.IsScript)
+                ReplacePlaceholders(lInclude, lDefine);
+            // the declaration of a part is just loaded, its content is inserted by usePart
+            if (iIncludeNode.LocalName != "part")
+                InsertChannels(iIncludeNode, lChildren, lInclude, lDefine);
+            iIncludeNode.ParentNode.RemoveChild(iIncludeNode);
+            TimeSpan lDiff = DateTime.Now - lStart;
+            if (lDiff.TotalSeconds >= 1 && lDefine.IsTemplate)
+                Console.WriteLine("Multiplying {2} channels of {1} took {0:0.##} seconds", lDiff.TotalSeconds, lInclude.mHeaderPrefixName.Trim('_'), lInclude.ChannelCount);
+            // we replace also all additional replace key value pairs
+            for (int lCount = 0; lCount < lInclude.ReplaceKeys.Length; lCount++)
+                ReplaceStrings(mDocument.AttributesWith(lInclude.ReplaceKeys[lCount]), lInclude.ReplaceKeys[lCount], lInclude.ReplaceValues[lCount]);
+
+            // we replace all HelpContext Ids 
+            // string lFileName = Path.GetFileNameWithoutExtension(mXmlFileName) + ".dbg.xml";
+            // mDocument.Save("xml/" + lFileName);
+            bool lIsDynamicPart = lChildren.Count > 0 && !lIsDefinition && !IsReference(lFirstName);
+            if (lInclude.mHeaderPrefixName != "" && lIsDynamicPart && !lInclude.IsScript && !lInclude.IsInnerInclude)
+                ProcessHelpContext(lDefine, mDocument, lInclude);
+        }
+
+        /// <summary>
+        /// Elements which define something for all channels, they are relevant for channel count and header file
+        /// </summary>
+        private static bool IsDefinition(string iName)
+        {
+            return iName is "ParameterType" or "Parameter" or "Union" or "ComObject" or "BusInterface" or "ParameterCalculation" or "ParameterValidation" or "SNIPPET";
+        }
+
+        /// <summary>
+        /// Further elements which do not belong to the dynamic part
+        /// </summary>
+        private static bool IsReference(string iName)
+        {
+            return iName is "ParameterRef" or "ComObjectRef" or "ModuleDef" or "Baggage" or "#text";
+        }
+
+        /// <summary>
+        /// Loads the file of an include node, including all its includes
+        /// </summary>
+        /// <returns>null, if a used part does not exist</returns>
+        private static ProcessInclude LoadInclude(XmlNode iIncludeNode, string iCurrentDir, out DefineContent oDefine)
+        {
+            oDefine = null;
+            string lIncludeName = iIncludeNode.NodeAttr("href");
+            string lType = iIncludeNode.NodeAttr("type");
+            bool lIsPartDeclaration = iIncludeNode.LocalName == "part";
+            bool lIsPart = iIncludeNode.LocalName == "usePart";
+            if (lIsPart)
+            {
+                ProcessPart lPart = ProcessPart.GetPart(iIncludeNode);
+                if (lPart == null)
+                {
+                    Program.Message(true, "Part '{0}' not found!", iIncludeNode.NodeAttr("name"));
+                    return null;
+                }
+                lIncludeName = lPart.IncludeName;
+            }
+            ProcessInclude lInclude = Factory(lIncludeName, iIncludeNode.NodeAttr("prefix"));
+            // we handle parts as special includes
+            lInclude.IsInnerInclude = lIsPart || lIsPartDeclaration || iIncludeNode.NodeAttr("IsInner") == "true";
+            lInclude.IsScript = lType == "script";
+            lInclude.IsPart = lIsPart;
+            bool lIsNew = lInclude.LoadAdvanced(Path.Combine(iCurrentDir, lIncludeName));
+            if (lIsPartDeclaration)
+                ProcessPart.Init(iIncludeNode, lInclude);
+            oDefine = DefineContent.GetDefineContent(lInclude.mHeaderPrefixName.Trim('_'));
+            // the include might contain includes with the same prefix, so the type has to be set after loading
+            oDefine.IsTemplate = lType == "template";
+            oDefine.IsParameter = lType == "parameter";
+            if (lIsNew)
+                ReplacePrefix(oDefine, lInclude);
+            return lInclude;
+        }
+
+        private XmlNodeList SelectIncludeNodes(XmlDocument iDocument, string iXPath, ProcessInclude iInclude)
+        {
+            try
+            {
+                return iDocument.SelectNodes(iXPath);
+            }
+            catch (XPathException e)
+            {
+                throw new DocumentException($"The xpath '{iXPath}' of include {iInclude.mXmlFileName} in {mXmlFileName} is not valid: {e.Message}", e);
+            }
+        }
+
+        /// <summary>
+        /// Sets channel count and KO offsets of an include and exports its part of the header file
+        /// </summary>
+        private void PrepareChannels(XmlNodeList iChildren, ProcessInclude iInclude, DefineContent iDefine)
+        {
+            string lFirstName = iChildren[0].LocalName;
+            if (lFirstName == "ParameterType")
+            {
+                iInclude.OriginalChannelCount = iDefine.NumChannels;
+                return;
+            }
+            if (iDefine.IsTemplate)
+            {
+                // at this point we are including a template file
+                // ChannelCount and KoOffset are taken from correct prefix
+                iInclude.ChannelCount = iDefine.NumChannels;
+                iInclude.KoOffset = iDefine.KoOffset;
+                iInclude.KoSingleOffset = iDefine.KoSingleOffset;
+                iInclude.ReplaceKeys = iDefine.ReplaceKeys;
+                iInclude.ReplaceValues = iDefine.ReplaceValues;
+            }
+            else if (iDefine.IsParameter || lFirstName == "ComObject")
+                iInclude.OriginalChannelCount = iDefine.NumChannels;
+            else
+                return;
+            if (!iInclude.IsInnerInclude)
+                ExportHeader(iDefine, iInclude.mHeaderPrefixName, iInclude, iChildren);
+            // debug
+            // string lDebugHeader = mHeaderGenerated.ToString();
+            // File.WriteAllText(Path.Combine("debug", Path.ChangeExtension(Path.GetFileName(iInclude.mXmlFileName), ".h")), lDebugHeader);
+        }
+
+        private static void ReplacePlaceholders(ProcessInclude iInclude, DefineContent iDefine)
+        {
+            // all placeholders contain a %, so one search in the document is sufficient
+            List<XmlAttribute> lPlaceholders = iInclude.mDocument.AttributesWith("%");
+            ReplaceStrings(lPlaceholders, "%ModuleVersion%", iDefine.VerifyVersionString);
+            if (iInclude.OriginalChannelCount > 0)
+            {
+                // TODO: Improve this in a more generic way
+                ReplaceStrings(lPlaceholders, "%N%", iInclude.OriginalChannelCount.ToString());
+                ReplaceStrings(lPlaceholders, "%N-1%", (iInclude.OriginalChannelCount - 1).ToString());
+            }
+        }
+
+        /// <summary>
+        /// Here we do template processing and repeat the template as many times as
+        /// the Channels parameter in header file
+        /// </summary>
+        private void InsertChannels(XmlNode iIncludeNode, XmlNodeList iChildren, ProcessInclude iInclude, DefineContent iDefine)
+        {
+            XmlNode lParent = iIncludeNode.ParentNode;
+            XmlNode lInsertNode = iIncludeNode;
+            for (int lChannel = 1; lChannel <= iInclude.ChannelCount; lChannel++)
+            {
+                foreach (XmlNode lChild in iChildren)
+                {
+                    if (lChild.LocalName == "SNIPPET") continue;
+                    //necessary for move between XmlDocument contexts
+                    XmlNode lImportNode = lParent.OwnerDocument.ImportNode(lChild, true);
+                    // for any Parameter node we do offset recalculation
+                    // if there is no prefix name, we do no template replacement
+                    if (iInclude.IsScript)
+                        lImportNode = lImportNode.ChildNodes[0];
+                    else if (!iInclude.IsPart && iInclude.mHeaderPrefixName != "" && lChild.NodeType != XmlNodeType.Text)
+                        ProcessTemplate(iDefine, lChannel, lImportNode, iInclude);
+                    lParent.InsertAfter(lImportNode, lInsertNode);
+                    if (lChild.LocalName == "ParameterType")
+                        UpdateParameterType(lChild.NodeAttr("Name", "#unknown"), lImportNode);
+                    lInsertNode = lImportNode;
+                }
+            }
+        }
+
+        /// <summary>
+        /// For merge processing of ParameterTypes we have to update global ParameterTypes cache
+        /// </summary>
+        private static void UpdateParameterType(string iName, XmlNode iParameterType)
+        {
+            if (!sParameterTypes.ContainsKey(iName)) return;
+            XmlNode lTypeChild = iParameterType.FirstChild;
+            while (lTypeChild != null && lTypeChild.NodeType == XmlNodeType.Comment) lTypeChild = lTypeChild.NextSibling;
+            sParameterTypes[iName] = lTypeChild;
         }
 
         private static void ReplacePrefix(DefineContent iDefine, ProcessInclude iInclude)
