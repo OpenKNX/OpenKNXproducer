@@ -22,6 +22,27 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
+        /// Finds all attributes of the node and its subtree, which contain the given text.
+        /// Same result as the XPath //@*[contains(.,'text')], but much faster in huge documents
+        /// </summary>
+        public static List<XmlAttribute> AttributesWith(this XmlNode iNode, string iText)
+        {
+            List<XmlAttribute> lResult = [];
+            CollectAttributes(iNode, iText, lResult);
+            return lResult;
+        }
+
+        private static void CollectAttributes(XmlNode iNode, string iText, List<XmlAttribute> cResult)
+        {
+            // HasAttributes prevents that an empty attribute list is created for each element
+            if (iNode is XmlElement { HasAttributes: true })
+                foreach (XmlAttribute lAttribute in iNode.Attributes)
+                    if (lAttribute.Value.Contains(iText)) cResult.Add(lAttribute);
+            for (XmlNode lChild = iNode.FirstChild; lChild != null; lChild = lChild.NextSibling)
+                if (lChild is XmlElement) CollectAttributes(lChild, iText, cResult);
+        }
+
+        /// <summary>
         /// For nodes which are necessary for any further processing
         /// </summary>
         public static XmlNode RequiredNode(this XmlNode iNode, string iXPath)

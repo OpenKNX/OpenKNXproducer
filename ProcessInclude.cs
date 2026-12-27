@@ -22,6 +22,8 @@ namespace OpenKNXproducer
             public bool WasReplaced;
         }
         public static readonly Dictionary<string, ConfigEntry> Config = [];
+        // there is a config name which contains a further %, i.e. %A%B%
+        private static bool sHasNestedConfigName = false;
         public static readonly List<XmlNode> MinVersionNodes = [];    
         public static XmlNamespaceManager nsmgr;
         private readonly XmlDocument mDocument = new();
@@ -1768,6 +1770,7 @@ namespace OpenKNXproducer
             if (iName != "%%" && !Config.ContainsKey(iName))
             {
                 Config[iName] = new() { ConfigValue = iValue, WasReplaced = iWasReplaced };
+                if (iName.IndexOf('%', 1) < iName.Length - 1) sHasNestedConfigName = true;
                 lResult = true;
             }
             return lResult;
@@ -1832,26 +1835,43 @@ namespace OpenKNXproducer
 
         public static void ProcessConfig(XmlNode iNode)
         {
-            if (iNode.NodeType != XmlNodeType.Comment)
+            // we check for all attributes of current node and all child nodes in the subtree
+            foreach (XmlAttribute lAttr in iNode.AttributesWith("%"))
             {
-                // we check for all attributes of current node and all child nodes in the subtree
-                XmlNodeList lAttributes = iNode.SelectNodes("@*[contains(.,'%')]");
-                ProcessConfig(lAttributes);
-                lAttributes = iNode.SelectNodes("*//@*[contains(.,'%')]");
-                ProcessConfig(lAttributes);
+                // most values contain just other placeholders like %AID%, setting an attribute is slow
+                string lValue = lAttr.Value;
+                if (ContainsConfigName(lValue)) lAttr.Value = ReplaceConfig(lValue);
             }
         }
 
-        private static void ProcessConfig(XmlNodeList iNodes)
+        private static string ReplaceConfig(string iValue)
         {
-            foreach (XmlAttribute lAttr in iNodes)
-                if (lAttr.Value.Contains('%'))
-                    foreach (var lConfig in Config)
-                    {
-                        string lNewValue = lAttr.Value.Replace(lConfig.Key, lConfig.Value.ConfigValue);
-                        if (!lConfig.Value.WasReplaced && lNewValue != lAttr.Value) lConfig.Value.WasReplaced = true;
-                        lAttr.Value = lNewValue;
-                    }
+            // the order is important, a config value might contain names of following entries
+            foreach (var lConfig in Config)
+            {
+                string lNewValue = iValue.Replace(lConfig.Key, lConfig.Value.ConfigValue);
+                if (lNewValue != iValue) lConfig.Value.WasReplaced = true;
+                iValue = lNewValue;
+            }
+            return iValue;
+        }
+
+        /// <summary>
+        /// Fast check, if there is anything to replace. A config name starts and ends with %,
+        /// so it is sufficient to look up each text from one % to the next one
+        /// </summary>
+        private static bool ContainsConfigName(string iValue)
+        {
+            if (sHasNestedConfigName) return true;
+            var lConfigNames = Config.GetAlternateLookup<ReadOnlySpan<char>>();
+            int lStart = iValue.IndexOf('%');
+            while (lStart >= 0)
+            {
+                int lEnd = iValue.IndexOf('%', lStart + 1);
+                if (lEnd >= 0 && lConfigNames.ContainsKey(iValue.AsSpan(lStart..(lEnd + 1)))) return true;
+                lStart = lEnd;
+            }
+            return false;
         }
 
         private void InitNamespaceManager()

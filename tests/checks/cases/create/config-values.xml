@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names of config entries are replaced in the order of their definition, also in values of other entries. A ParameterRef without Parameter prevents the creation of a knxprod file. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <op:config name="First" value="1 and %Second%" />
+  <op:config name="Second" value="2" />
+  <op:config name="Late" value="3 and %First%" />
+  <op:config name="Empty" value="" />
+  <op:config name="Half" value="50%" />
+  <op:config name="Unused" value="5" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Number" Name="Number">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters />
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-1090001_R-109000101" RefId="%AID%_P-1090001" />
+            </ParameterRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-1" Name="Config" Number="CFG" Text="Config %Second%">
+              <ParameterBlock Id="%AID%_PB-1" Name="Block1" Text="Block1">
+                <ParameterSeparator Id="%AID%_PS-1" Text="1: no config" />
+                <ParameterSeparator Id="%AID%_PS-2" Text="2: %First%" />
+                <ParameterSeparator Id="%AID%_PS-3" Text="3: %Second%" />
+                <ParameterSeparator Id="%AID%_PS-4" Text="4: %Second%%Second%" />
+                <ParameterSeparator Id="%AID%_PS-5" Text="5: %First%Second%" />
+                <ParameterSeparator Id="%AID%_PS-6" Text="6: %Late%" />
+                <ParameterSeparator Id="%AID%_PS-7" Text="7: %First% %Late%" />
+                <ParameterSeparator Id="%AID%_PS-8" Text="8: %Half%" />
+                <ParameterSeparator Id="%AID%_PS-9" Text="9: 100% of %Second%" />
+                <ParameterSeparator Id="%AID%_PS-10" Text="10: %Second% is 100%" />
+                <ParameterSeparator Id="%AID%_PS-11" Text="11: %Second" />
+                <ParameterSeparator Id="%AID%_PS-12" Text="12: %second%" />
+                <ParameterSeparator Id="%AID%_PS-13" Text="13: %Unknown% %Second%" />
+                <ParameterSeparator Id="%AID%_PS-14" Text="14: %Empty%" />
+                <ParameterSeparator Id="%AID%_PS-15" Text="15: a%Empty%b" />
+                <ParameterSeparator Id="%AID%_PS-16" Text="16: %" />
+                <ParameterSeparator Id="%AID%_PS-17" Text="17: %%" />
+                <ParameterSeparator Id="%AID%_PS-18" Text="18: %%Second%%" />
+                <ParameterSeparator Id="%AID%_PS-19" Text="19: %Unknown%Second%" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
