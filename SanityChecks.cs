@@ -20,7 +20,7 @@ namespace OpenKNXproducer
         // Node cache: all nodes by Id, filled by CheckIdUniqueness
         private readonly Dictionary<string, XmlNode> mIds = [];
 
-        private XmlNodeList mIdNodes;
+        private Dictionary<string, List<XmlNode>> mNodesByAttribute;
         private XmlNodeList mComObjectNodes;
         private Dictionary<string, XmlNode> mComObjects;
         private Dictionary<string, XmlNode> mParameterTypes;
@@ -36,7 +36,15 @@ namespace OpenKNXproducer
             mWithComments = iWithComments;
         }
 
-        private XmlNodeList IdNodes => mIdNodes ??= mXml.SelectNodes("//*[@Id]");
+        /// <summary>
+        /// All elements with the given attribute. The document is huge, so it is searched just once for all these attributes
+        /// </summary>
+        private List<XmlNode> NodesWith(string iAttribute)
+        {
+            mNodesByAttribute ??= mXml.ElementsByAttribute("Id", "RefId", "ParamRefId", "AllocatorRefId", "BaseValue", "BaseOffset", "TextParameterRefId",
+                "SourceParamRefRef", "TargetParamRefRef", "ParameterType", "SerialNumber", "HelpContext", "Icon");
+            return mNodesByAttribute[iAttribute];
+        }
 
         private XmlNodeList ComObjectNodes => mComObjectNodes ??= mXml.SelectNodes("//ComObject");
 
@@ -152,7 +160,7 @@ namespace OpenKNXproducer
         private bool CheckIdHomogeneity()
         {
             mCheck.Start("- Id-Homogeneity...");
-            foreach (XmlNode lNode in IdNodes)
+            foreach (XmlNode lNode in NodesWith("Id"))
             {
                 string lId = lNode.Attributes.GetNamedItem("Id").Value;
                 if (lId.Contains("%AID%"))
@@ -168,7 +176,7 @@ namespace OpenKNXproducer
         private void CheckIdUniqueness()
         {
             mCheck.Start("- Id-Uniqueness...");
-            foreach (XmlNode lNode in IdNodes)
+            foreach (XmlNode lNode in NodesWith("Id"))
             {
                 string lId = lNode.Attributes.GetNamedItem("Id").Value;
                 string lId2 = "";
@@ -189,14 +197,14 @@ namespace OpenKNXproducer
         private void CheckParameterTypeIdSyntax()
         {
             mCheck.Start("- ParameterType-Id-Syntax...");
-            foreach (XmlNode lNode in IdNodes)
+            foreach (XmlNode lNode in NodesWith("Id"))
             {
                 string lId = lNode.Attributes.GetNamedItem("Id").Value;
-                int lPos = lId.IndexOf("_PT-");
+                int lPos = lId.IndexOf("_PT-", StringComparison.Ordinal);
                 if (lPos > 0)
                 {
                     string lPartId = lId[(lPos + 4)..];
-                    lPos = lPartId.IndexOf("_EN-");
+                    lPos = lPartId.IndexOf("_EN-", StringComparison.Ordinal);
                     if (lPos < 0)
                         foreach (char lChar in "-_")
                             if (lPartId.Contains(lChar))
@@ -211,10 +219,10 @@ namespace OpenKNXproducer
             mCheck.Start("- Id-R_Suffix-Uniqueness...");
             Dictionary<string, bool> lParameterSuffixes = new();
             Dictionary<string, bool> lComObjectSuffixes = new();
-            foreach (XmlNode lNode in IdNodes)
+            foreach (XmlNode lNode in NodesWith("Id"))
             {
                 string lId = lNode.Attributes.GetNamedItem("Id").Value;
-                int lPos = lId.LastIndexOf("_R-");
+                int lPos = lId.LastIndexOf("_R-", StringComparison.Ordinal);
                 if (lId.Contains("_MD-")) lPos = 0;
                 Dictionary<string, bool> lSuffixes = null;
                 if (lPos > 0)
@@ -242,7 +250,7 @@ namespace OpenKNXproducer
         private void CheckReferences(string iAttribute, string iCommentSuffix = "")
         {
             mCheck.Start($"- {iAttribute}-Integrity...");
-            foreach (XmlNode lNode in mXml.SelectNodes($"//*[@{iAttribute}]"))
+            foreach (XmlNode lNode in NodesWith(iAttribute))
             {
                 if (lNode.Name == "Manufacturer") continue; // is not defined in the document
                 string lId = lNode.NodeAttr(iAttribute);
@@ -865,8 +873,8 @@ namespace OpenKNXproducer
             if (lRefNs.StartsWith("M-") && lRefNs.Length > 8) lRefNs = lRefNs.Substring(8);
             // check all nodes according to refid
             Regex regex3 = FastRegex.IdNamespace();
-            XmlNodeList lNodes = mXml.SelectNodes("//*/@*[string-length() > '13']");
-            foreach (XmlNode lNode in lNodes)
+            // each match starts with a dash, this includes also Ids of Hardware
+            foreach (XmlAttribute lNode in mXml.AttributesWith("-"))
             {
                 if (lNode.Value != null)
                 {
@@ -875,7 +883,7 @@ namespace OpenKNXproducer
                     {
                         if (lMatch.Value != lRefNs)
                         {
-                            XmlElement lElement = ((XmlAttribute)lNode).OwnerElement;
+                            XmlElement lElement = lNode.OwnerElement;
                             mCheck.WriteFail("{0} of node {2} {3} is in a different namespace than application namespace {1}", lMatch.Value, lRefNs, lElement.Name, lElement.NodeAttr("Name"));
                         }
                     }
@@ -896,7 +904,7 @@ namespace OpenKNXproducer
                 string lIdMatchReadable = "";
                 lId = lId.Replace(ApplicationId, "");
                 // remove module prefixes
-                if (lId.StartsWith("_MD-"))
+                if (lId.StartsWith("_MD-", StringComparison.Ordinal))
                 {
                     var lUnderscoreIndex = lId.IndexOf('_', 3);
                     if (lUnderscoreIndex > 0)
@@ -931,7 +939,7 @@ namespace OpenKNXproducer
                         XmlNode lSubElement = lElement.ParentNode;
                         if (lSubElement != null) lSubElement = lSubElement.ParentNode;
                         if (lSubElement != null) pt_id = lSubElement.NodeAttr("Id");
-                        if (pt_id != "") lIdPart = pt_id[pt_id.IndexOf("_PT-")..] + "_EN-"; // + lElement.Attributes["Value"].Value; don't check the value, ETS accepts anyway.
+                        if (pt_id != "") lIdPart = pt_id[pt_id.IndexOf("_PT-", StringComparison.Ordinal)..] + "_EN-"; // + lElement.Attributes["Value"].Value; don't check the value, ETS accepts anyway.
                         break;
                     case "ParameterRef":
                     case "ComObjectRef":
@@ -961,7 +969,7 @@ namespace OpenKNXproducer
                         lIdPart = "";
                         break;
                 }
-                if (lIdPart != "" && !lId.StartsWith(lIdPart))
+                if (lIdPart != "" && !lId.StartsWith(lIdPart, StringComparison.Ordinal))
                     mCheck.WriteFail("{0} {1} has the Id={2}, but this Id is missing the required part {3}", lElement.Name, lElement.NodeAttr("Name"), lKeyValuePair.Key, lIdPart);
                 if (mWithVersions && lIdMatch != "" && !Regex.IsMatch(lId, lIdMatch))
                     mCheck.WriteFail("{0} {1} has the Id={2}, but this Id has not the OpenKNX-Format {3}", lElement.Name, lElement.NodeAttr("Name"), lKeyValuePair.Key, lIdMatchReadable);
@@ -972,8 +980,7 @@ namespace OpenKNXproducer
         private void CheckSerialNumber()
         {
             mCheck.Start("- Serial number...");
-            XmlNodeList lNodes = mXml.SelectNodes("//*[@SerialNumber]");
-            foreach (XmlNode lNode in lNodes)
+            foreach (XmlNode lNode in NodesWith("SerialNumber"))
             {
                 string lSerialNumber = lNode.Attributes.GetNamedItem("SerialNumber").Value;
                 if (lSerialNumber.Contains('-'))
@@ -985,11 +992,11 @@ namespace OpenKNXproducer
         private void CheckHelpContextIds()
         {
             mCheck.Start("- HelpContext-Ids...");
-            XmlNodeList lNodes = mXml.SelectNodes("//*/@HelpContext");
-            foreach (XmlNode lNode in lNodes)
+            foreach (XmlNode lNode in NodesWith("HelpContext"))
             {
-                if (!mInclude.IsHelpContextId(lNode.Value))
-                    mCheck.WriteFail("HelpContext {0} not found in HelpContext baggage", lNode.Value);
+                string lHelpContext = lNode.NodeAttr("HelpContext");
+                if (!mInclude.IsHelpContextId(lHelpContext))
+                    mCheck.WriteFail("HelpContext {0} not found in HelpContext baggage", lHelpContext);
             }
             mCheck.Finish();
         }
@@ -997,11 +1004,11 @@ namespace OpenKNXproducer
         private void CheckIconIds()
         {
             mCheck.Start("- Icon-Ids...");
-            XmlNodeList lNodes = mXml.SelectNodes("//*/@Icon");
-            foreach (XmlNode lNode in lNodes)
+            foreach (XmlNode lNode in NodesWith("Icon"))
             {
-                if (!mInclude.IsIconId(lNode.Value))
-                    mCheck.WriteFail("Icon {0} not found in Icon baggage", lNode.Value);
+                string lIcon = lNode.NodeAttr("Icon");
+                if (!mInclude.IsIconId(lIcon))
+                    mCheck.WriteFail("Icon {0} not found in Icon baggage", lIcon);
             }
             mCheck.Finish();
         }
@@ -1232,7 +1239,7 @@ namespace OpenKNXproducer
         {
             if (!mWithComments) return;
 
-            int lLength = iId.LastIndexOf("_R");
+            int lLength = iId.LastIndexOf("_R", StringComparison.Ordinal);
             if (lLength >= 0)
             {
                 string lNodeId = iId[..lLength];

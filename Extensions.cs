@@ -43,6 +43,28 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
+        /// Finds all elements of the node and its subtree for each of the given attributes in document order.
+        /// Same result as the XPath //*[@name] for each name, but the document is searched just once
+        /// </summary>
+        public static Dictionary<string, List<XmlNode>> ElementsByAttribute(this XmlNode iNode, params string[] iNames)
+        {
+            Dictionary<string, List<XmlNode>> lResult = [];
+            foreach (string lName in iNames)
+                lResult[lName] = [];
+            CollectElements(iNode, lResult);
+            return lResult;
+        }
+
+        private static void CollectElements(XmlNode iNode, Dictionary<string, List<XmlNode>> cResult)
+        {
+            if (iNode is XmlElement { HasAttributes: true })
+                foreach (XmlAttribute lAttribute in iNode.Attributes)
+                    if (cResult.TryGetValue(lAttribute.Name, out List<XmlNode> lNodes)) lNodes.Add(iNode);
+            for (XmlNode lChild = iNode.FirstChild; lChild != null; lChild = lChild.NextSibling)
+                if (lChild is XmlElement) CollectElements(lChild, cResult);
+        }
+
+        /// <summary>
         /// For nodes which are necessary for any further processing
         /// </summary>
         public static XmlNode RequiredNode(this XmlNode iNode, string iXPath)
