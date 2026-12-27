@@ -568,13 +568,13 @@ namespace OpenKNXproducer
         static void ProcessParameter(DefineContent iDefine, int iChannel, XmlNode iTargetNode, ProcessInclude iInclude)
         {
             // ensure property parameters are correctly replaced
-            XmlNode lProperty = iTargetNode.SelectSingleNode("Property");
+            XmlNode lProperty = iTargetNode["Property"];
             if (lProperty != null)
             {
                 ProcessAttributes(iDefine, iChannel, lProperty, iInclude);
             }
             //calculate new offset
-            XmlNode lMemory = iTargetNode.SelectSingleNode("Memory");
+            XmlNode lMemory = iTargetNode["Memory"];
             if (lMemory != null)
             {
                 XmlNode lAttr = lMemory.Attributes.GetNamedItem("Offset");
@@ -1242,7 +1242,7 @@ namespace OpenKNXproducer
         {
             if (sParameterTypes.Count == 0) return 0;
             // we calculate the size only, if the parameter uses some memory in the device storage
-            if (!iIsInUnion && iParameter.SelectSingleNode("Memory") == null) return 0;
+            if (!iIsInUnion && iParameter["Memory"] == null) return 0;
             XmlNode lSizeNode = iParameter.Name == "Union" ? iParameter : ParameterType(iParameter.NodeAttr("ParameterType"));
             return lSizeNode == null ? 0 : HeaderType.SizeInBit(lSizeNode);
         }
@@ -1256,7 +1256,7 @@ namespace OpenKNXproducer
                 if (lSize > 0)
                 {
                     // at this point we know there is a memory reference, we look at the offset
-                    int lOffset = lNode.SelectSingleNode("Memory").NumberAttr("Offset");
+                    int lOffset = lNode["Memory"].NumberAttr("Offset");
                     lResult = Math.Max(lResult, lOffset + lSize);
                 }
             }
@@ -1375,17 +1375,23 @@ namespace OpenKNXproducer
             return lResult;
         }
 
-        private void ExportHeaderParameterStart(XmlNodeList iNodes, DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName)
+        // slow for huge documents, should be used just if the parameters are really necessary
+        private XmlNodeList SelectParameters()
+        {
+            return mDocument.SelectNodes("//ApplicationProgram/Static/Parameters//Parameter");
+        }
+
+        private void ExportHeaderParameterStart(DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName)
         {
             if (!mHeaderParameterStartGenerated && iDefine.IsParameter)
             {
                 cOut.AppendLine("// Parameter with single occurrence");
-                ExportHeaderParameter(iNodes, iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
+                ExportHeaderParameter(SelectParameters(), iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
                 mHeaderParameterStartGenerated = true;
             }
         }
 
-        private void ExportHeaderParameterBlock(XmlNodeList iNodes, DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName)
+        private void ExportHeaderParameterBlock(DefineContent iDefine, StringBuilder cOut, string iHeaderPrefixName)
         {
             if (!mHeaderParameterBlockGenerated)
             {
@@ -1403,7 +1409,7 @@ namespace OpenKNXproducer
                     cOut.AppendLine();
                     cOut.AppendLine();
                 }
-                ExportHeaderParameter(iNodes, iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
+                ExportHeaderParameter(SelectParameters(), iDefine, cOut, iHeaderPrefixName, iDefine.IsParameter);
                 mHeaderParameterBlockGenerated = true;
             }
         }
@@ -2145,16 +2151,11 @@ namespace OpenKNXproducer
 
         private void ExportHeader(DefineContent iDefine, string iHeaderPrefixName, ProcessInclude iInclude, XmlNodeList iChildren = null)
         {
-            XmlNodeList lParameterNodes;
             if (sParameterTypes.Count > 0)
             {
                 // the main document contains necessary ParameterTypes definitions
                 // there are new parameters in include, we have to calculate a new parameter offset
-                lParameterNodes = mDocument.SelectNodes("//ApplicationProgram/Static/Parameters/Parameter|//ApplicationProgram/Static/Parameters/Union");
-                if (lParameterNodes != null)
-                {
-                    ParameterBlockSize = CalcParamSize(lParameterNodes);
-                }
+                ParameterBlockSize = CalcParamSize(mDocument.SelectNodes("//ApplicationProgram/Static/Parameters/*[self::Parameter or self::Union]"));
                 if (iChildren != null)
                 {
                     // ... and we do parameter processing, so we calculate ParamBlockSize for this include
@@ -2169,14 +2170,10 @@ namespace OpenKNXproducer
             }
             // Header file generation is only possible before we resolve includes
             // First we serialize local parameters of this instance
-            lParameterNodes = mDocument.SelectNodes("//ApplicationProgram/Static/Parameters//Parameter");
-            ExportHeaderParameterStart(lParameterNodes, iDefine, mHeaderGenerated, iHeaderPrefixName);
+            ExportHeaderParameterStart(iDefine, mHeaderGenerated, iHeaderPrefixName);
             // followed by template parameters of the include
             if (iInclude != this)
-            {
-                lParameterNodes = iInclude.mDocument.SelectNodes("//ApplicationProgram/Static/Parameters//Parameter");
-                iInclude.ExportHeaderParameterBlock(lParameterNodes, iDefine, mHeaderGenerated, iHeaderPrefixName);
-            }
+                iInclude.ExportHeaderParameterBlock(iDefine, mHeaderGenerated, iHeaderPrefixName);
 
             ExportHeaderKoStart(iDefine, mHeaderGenerated, iHeaderPrefixName);
             if (iInclude != this) iInclude.ExportHeaderKoBlock(iDefine, mHeaderGenerated, iHeaderPrefixName);

@@ -326,7 +326,7 @@ namespace OpenKNXproducer
 
         private static (string, string) GetUnionSegment(XmlNode iNode)
         {
-            XmlNode lMemory = iNode.SelectSingleNode("Memory");
+            XmlNode lMemory = iNode["Memory"];
             return (lMemory?.NodeAttr("CodeSegment"), lMemory?.NodeAttr("BaseOffset"));
         }
 
@@ -342,7 +342,7 @@ namespace OpenKNXproducer
 
         private static int GetUnionOffset(CheckHelper iCheck, XmlNode iNode)
         {
-            XmlNode lMemory = iNode.SelectSingleNode("Memory");
+            XmlNode lMemory = iNode["Memory"];
             if (lMemory == null)
             {
                 iCheck.WriteFail("Found Union without Memory definition");
