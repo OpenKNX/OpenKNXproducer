@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The debug file contains comments with the names of parameters and communication objects, regardless of the number of channels. Two hyphens are not allowed in a comment, so they are separated. A ParameterRef without Parameter prevents the creation of a knxprod file. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="OpenKNXproducer" ToolVersion="*">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Number" Name="Number">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1101001" Name="MOD_Ch1Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1102001" Name="MOD_Ch2Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1103001" Name="MOD_Ch3Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1104001" Name="MOD_Ch4Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1105001" Name="MOD_Ch5Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1106001" Name="MOD_Ch6Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1107001" Name="MOD_Ch7Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1108001" Name="MOD_Ch8Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1109001" Name="MOD_Ch9Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1110001" Name="MOD_Ch10Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1111001" Name="MOD_Ch11Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1112001" Name="MOD_Ch12Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1113001" Name="MOD_Ch13Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1114001" Name="MOD_Ch14Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1115001" Name="MOD_Ch15Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1116001" Name="MOD_Ch16Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1117001" Name="MOD_Ch17Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1118001" Name="MOD_Ch18Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1119001" Name="MOD_Ch19Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1120001" Name="MOD_Ch20Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1121001" Name="MOD_Ch21Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1122001" Name="MOD_Ch22Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1123001" Name="MOD_Ch23Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1124001" Name="MOD_Ch24Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1125001" Name="MOD_Ch25Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1126001" Name="MOD_Ch26Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1127001" Name="MOD_Ch27Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1128001" Name="MOD_Ch28Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1129001" Name="MOD_Ch29Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1130001" Name="MOD_Ch30Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1131001" Name="MOD_Ch31Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1132001" Name="MOD_Ch32Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1133001" Name="MOD_Ch33Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1134001" Name="MOD_Ch34Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1135001" Name="MOD_Ch35Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1136001" Name="MOD_Ch36Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1137001" Name="MOD_Ch37Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1138001" Name="MOD_Ch38Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1139001" Name="MOD_Ch39Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1140001" Name="MOD_Ch40Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1141001" Name="MOD_Ch41Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number {{0:---}}" Value="1" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1090001_R-109000101" RefId="M-00FA_A-0001-01-0000_P-1090001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101001_R-110100101" RefId="M-00FA_A-0001-01-0000_P-1101001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102001_R-110200101" RefId="M-00FA_A-0001-01-0000_P-1102001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1103001_R-110300101" RefId="M-00FA_A-0001-01-0000_P-1103001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1104001_R-110400101" RefId="M-00FA_A-0001-01-0000_P-1104001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1105001_R-110500101" RefId="M-00FA_A-0001-01-0000_P-1105001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1106001_R-110600101" RefId="M-00FA_A-0001-01-0000_P-1106001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1107001_R-110700101" RefId="M-00FA_A-0001-01-0000_P-1107001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1108001_R-110800101" RefId="M-00FA_A-0001-01-0000_P-1108001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1109001_R-110900101" RefId="M-00FA_A-0001-01-0000_P-1109001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1110001_R-111000101" RefId="M-00FA_A-0001-01-0000_P-1110001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1111001_R-111100101" RefId="M-00FA_A-0001-01-0000_P-1111001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1112001_R-111200101" RefId="M-00FA_A-0001-01-0000_P-1112001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1113001_R-111300101" RefId="M-00FA_A-0001-01-0000_P-1113001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1114001_R-111400101" RefId="M-00FA_A-0001-01-0000_P-1114001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1115001_R-111500101" RefId="M-00FA_A-0001-01-0000_P-1115001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1116001_R-111600101" RefId="M-00FA_A-0001-01-0000_P-1116001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1117001_R-111700101" RefId="M-00FA_A-0001-01-0000_P-1117001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1118001_R-111800101" RefId="M-00FA_A-0001-01-0000_P-1118001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1119001_R-111900101" RefId="M-00FA_A-0001-01-0000_P-1119001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1120001_R-112000101" RefId="M-00FA_A-0001-01-0000_P-1120001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1121001_R-112100101" RefId="M-00FA_A-0001-01-0000_P-1121001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1122001_R-112200101" RefId="M-00FA_A-0001-01-0000_P-1122001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1123001_R-112300101" RefId="M-00FA_A-0001-01-0000_P-1123001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1124001_R-112400101" RefId="M-00FA_A-0001-01-0000_P-1124001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1125001_R-112500101" RefId="M-00FA_A-0001-01-0000_P-1125001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1126001_R-112600101" RefId="M-00FA_A-0001-01-0000_P-1126001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1127001_R-112700101" RefId="M-00FA_A-0001-01-0000_P-1127001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1128001_R-112800101" RefId="M-00FA_A-0001-01-0000_P-1128001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1129001_R-112900101" RefId="M-00FA_A-0001-01-0000_P-1129001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1130001_R-113000101" RefId="M-00FA_A-0001-01-0000_P-1130001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1131001_R-113100101" RefId="M-00FA_A-0001-01-0000_P-1131001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1132001_R-113200101" RefId="M-00FA_A-0001-01-0000_P-1132001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1133001_R-113300101" RefId="M-00FA_A-0001-01-0000_P-1133001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1134001_R-113400101" RefId="M-00FA_A-0001-01-0000_P-1134001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1135001_R-113500101" RefId="M-00FA_A-0001-01-0000_P-1135001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1136001_R-113600101" RefId="M-00FA_A-0001-01-0000_P-1136001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1137001_R-113700101" RefId="M-00FA_A-0001-01-0000_P-1137001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1138001_R-113800101" RefId="M-00FA_A-0001-01-0000_P-1138001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1139001_R-113900101" RefId="M-00FA_A-0001-01-0000_P-1139001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1140001_R-114000101" RefId="M-00FA_A-0001-01-0000_P-1140001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1141001_R-114100101" RefId="M-00FA_A-0001-01-0000_P-1141001" />
+            </ParameterRefs>
+            <ComObjectTable>
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1101000" Name="MOD_Ch1Ko0" Number="100" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1102000" Name="MOD_Ch2Ko0" Number="101" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1103000" Name="MOD_Ch3Ko0" Number="102" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1104000" Name="MOD_Ch4Ko0" Number="103" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1105000" Name="MOD_Ch5Ko0" Number="104" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1106000" Name="MOD_Ch6Ko0" Number="105" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1107000" Name="MOD_Ch7Ko0" Number="106" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1108000" Name="MOD_Ch8Ko0" Number="107" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1109000" Name="MOD_Ch9Ko0" Number="108" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1110000" Name="MOD_Ch10Ko0" Number="109" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1111000" Name="MOD_Ch11Ko0" Number="110" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1112000" Name="MOD_Ch12Ko0" Number="111" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1113000" Name="MOD_Ch13Ko0" Number="112" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1114000" Name="MOD_Ch14Ko0" Number="113" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1115000" Name="MOD_Ch15Ko0" Number="114" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1116000" Name="MOD_Ch16Ko0" Number="115" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1117000" Name="MOD_Ch17Ko0" Number="116" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1118000" Name="MOD_Ch18Ko0" Number="117" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1119000" Name="MOD_Ch19Ko0" Number="118" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1120000" Name="MOD_Ch20Ko0" Number="119" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1121000" Name="MOD_Ch21Ko0" Number="120" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1122000" Name="MOD_Ch22Ko0" Number="121" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1123000" Name="MOD_Ch23Ko0" Number="122" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1124000" Name="MOD_Ch24Ko0" Number="123" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1125000" Name="MOD_Ch25Ko0" Number="124" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1126000" Name="MOD_Ch26Ko0" Number="125" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1127000" Name="MOD_Ch27Ko0" Number="126" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1128000" Name="MOD_Ch28Ko0" Number="127" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1129000" Name="MOD_Ch29Ko0" Number="128" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1130000" Name="MOD_Ch30Ko0" Number="129" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1131000" Name="MOD_Ch31Ko0" Number="130" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1132000" Name="MOD_Ch32Ko0" Number="131" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1133000" Name="MOD_Ch33Ko0" Number="132" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1134000" Name="MOD_Ch34Ko0" Number="133" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1135000" Name="MOD_Ch35Ko0" Number="134" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1136000" Name="MOD_Ch36Ko0" Number="135" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1137000" Name="MOD_Ch37Ko0" Number="136" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1138000" Name="MOD_Ch38Ko0" Number="137" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1139000" Name="MOD_Ch39Ko0" Number="138" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1140000" Name="MOD_Ch40Ko0" Number="139" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1141000" Name="MOD_Ch41Ko0" Number="140" Text="KO" FunctionText="Function" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1101000_R-110100001" RefId="M-00FA_A-0001-01-0000_O-1101000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1102000_R-110200001" RefId="M-00FA_A-0001-01-0000_O-1102000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1103000_R-110300001" RefId="M-00FA_A-0001-01-0000_O-1103000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1104000_R-110400001" RefId="M-00FA_A-0001-01-0000_O-1104000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1105000_R-110500001" RefId="M-00FA_A-0001-01-0000_O-1105000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1106000_R-110600001" RefId="M-00FA_A-0001-01-0000_O-1106000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1107000_R-110700001" RefId="M-00FA_A-0001-01-0000_O-1107000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1108000_R-110800001" RefId="M-00FA_A-0001-01-0000_O-1108000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1109000_R-110900001" RefId="M-00FA_A-0001-01-0000_O-1109000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1110000_R-111000001" RefId="M-00FA_A-0001-01-0000_O-1110000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1111000_R-111100001" RefId="M-00FA_A-0001-01-0000_O-1111000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1112000_R-111200001" RefId="M-00FA_A-0001-01-0000_O-1112000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1113000_R-111300001" RefId="M-00FA_A-0001-01-0000_O-1113000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1114000_R-111400001" RefId="M-00FA_A-0001-01-0000_O-1114000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1115000_R-111500001" RefId="M-00FA_A-0001-01-0000_O-1115000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1116000_R-111600001" RefId="M-00FA_A-0001-01-0000_O-1116000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1117000_R-111700001" RefId="M-00FA_A-0001-01-0000_O-1117000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1118000_R-111800001" RefId="M-00FA_A-0001-01-0000_O-1118000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1119000_R-111900001" RefId="M-00FA_A-0001-01-0000_O-1119000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1120000_R-112000001" RefId="M-00FA_A-0001-01-0000_O-1120000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1121000_R-112100001" RefId="M-00FA_A-0001-01-0000_O-1121000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1122000_R-112200001" RefId="M-00FA_A-0001-01-0000_O-1122000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1123000_R-112300001" RefId="M-00FA_A-0001-01-0000_O-1123000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1124000_R-112400001" RefId="M-00FA_A-0001-01-0000_O-1124000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1125000_R-112500001" RefId="M-00FA_A-0001-01-0000_O-1125000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1126000_R-112600001" RefId="M-00FA_A-0001-01-0000_O-1126000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1127000_R-112700001" RefId="M-00FA_A-0001-01-0000_O-1127000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1128000_R-112800001" RefId="M-00FA_A-0001-01-0000_O-1128000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1129000_R-112900001" RefId="M-00FA_A-0001-01-0000_O-1129000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1130000_R-113000001" RefId="M-00FA_A-0001-01-0000_O-1130000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1131000_R-113100001" RefId="M-00FA_A-0001-01-0000_O-1131000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1132000_R-113200001" RefId="M-00FA_A-0001-01-0000_O-1132000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1133000_R-113300001" RefId="M-00FA_A-0001-01-0000_O-1133000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1134000_R-113400001" RefId="M-00FA_A-0001-01-0000_O-1134000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1135000_R-113500001" RefId="M-00FA_A-0001-01-0000_O-1135000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1136000_R-113600001" RefId="M-00FA_A-0001-01-0000_O-1136000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1137000_R-113700001" RefId="M-00FA_A-0001-01-0000_O-1137000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1138000_R-113800001" RefId="M-00FA_A-0001-01-0000_O-1138000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1139000_R-113900001" RefId="M-00FA_A-0001-01-0000_O-1139000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1140000_R-114000001" RefId="M-00FA_A-0001-01-0000_O-1140000" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1141000_R-114100001" RefId="M-00FA_A-0001-01-0000_O-1141000" />
+            </ComObjectRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-1" Name="Module" Number="MOD" Text="Module">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="Block1" Text="Block1">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="Separator" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD1" Name="MOD_Channel1" Number="MOD" Text="Channel 1">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-2" Name="MOD_Block1" Text="Block">
+                <!-- ParameterRefRef MOD_Ch1Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1101001_R-110100101" />
+                <!-- ComObjectRefRef MOD_Ch1Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1101000_R-110100001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD2" Name="MOD_Channel2" Number="MOD" Text="Channel 2">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="MOD_Block2" Text="Block">
+                <!-- ParameterRefRef MOD_Ch2Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1102001_R-110200101" />
+                <!-- ComObjectRefRef MOD_Ch2Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1102000_R-110200001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD3" Name="MOD_Channel3" Number="MOD" Text="Channel 3">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="MOD_Block3" Text="Block">
+                <!-- ParameterRefRef MOD_Ch3Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1103001_R-110300101" />
+                <!-- ComObjectRefRef MOD_Ch3Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1103000_R-110300001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD4" Name="MOD_Channel4" Number="MOD" Text="Channel 4">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="MOD_Block4" Text="Block">
+                <!-- ParameterRefRef MOD_Ch4Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1104001_R-110400101" />
+                <!-- ComObjectRefRef MOD_Ch4Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1104000_R-110400001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD5" Name="MOD_Channel5" Number="MOD" Text="Channel 5">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-6" Name="MOD_Block5" Text="Block">
+                <!-- ParameterRefRef MOD_Ch5Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1105001_R-110500101" />
+                <!-- ComObjectRefRef MOD_Ch5Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1105000_R-110500001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD6" Name="MOD_Channel6" Number="MOD" Text="Channel 6">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-7" Name="MOD_Block6" Text="Block">
+                <!-- ParameterRefRef MOD_Ch6Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1106001_R-110600101" />
+                <!-- ComObjectRefRef MOD_Ch6Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1106000_R-110600001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD7" Name="MOD_Channel7" Number="MOD" Text="Channel 7">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-8" Name="MOD_Block7" Text="Block">
+                <!-- ParameterRefRef MOD_Ch7Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1107001_R-110700101" />
+                <!-- ComObjectRefRef MOD_Ch7Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1107000_R-110700001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD8" Name="MOD_Channel8" Number="MOD" Text="Channel 8">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-9" Name="MOD_Block8" Text="Block">
+                <!-- ParameterRefRef MOD_Ch8Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1108001_R-110800101" />
+                <!-- ComObjectRefRef MOD_Ch8Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1108000_R-110800001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD9" Name="MOD_Channel9" Number="MOD" Text="Channel 9">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-10" Name="MOD_Block9" Text="Block">
+                <!-- ParameterRefRef MOD_Ch9Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1109001_R-110900101" />
+                <!-- ComObjectRefRef MOD_Ch9Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1109000_R-110900001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD10" Name="MOD_Channel10" Number="MOD" Text="Channel 10">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-11" Name="MOD_Block10" Text="Block">
+                <!-- ParameterRefRef MOD_Ch10Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1110001_R-111000101" />
+                <!-- ComObjectRefRef MOD_Ch10Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1110000_R-111000001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD11" Name="MOD_Channel11" Number="MOD" Text="Channel 11">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-12" Name="MOD_Block11" Text="Block">
+                <!-- ParameterRefRef MOD_Ch11Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1111001_R-111100101" />
+                <!-- ComObjectRefRef MOD_Ch11Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1111000_R-111100001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD12" Name="MOD_Channel12" Number="MOD" Text="Channel 12">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-13" Name="MOD_Block12" Text="Block">
+                <!-- ParameterRefRef MOD_Ch12Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1112001_R-111200101" />
+                <!-- ComObjectRefRef MOD_Ch12Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1112000_R-111200001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD13" Name="MOD_Channel13" Number="MOD" Text="Channel 13">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-14" Name="MOD_Block13" Text="Block">
+                <!-- ParameterRefRef MOD_Ch13Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1113001_R-111300101" />
+                <!-- ComObjectRefRef MOD_Ch13Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1113000_R-111300001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD14" Name="MOD_Channel14" Number="MOD" Text="Channel 14">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-15" Name="MOD_Block14" Text="Block">
+                <!-- ParameterRefRef MOD_Ch14Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1114001_R-111400101" />
+                <!-- ComObjectRefRef MOD_Ch14Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1114000_R-111400001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD15" Name="MOD_Channel15" Number="MOD" Text="Channel 15">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-16" Name="MOD_Block15" Text="Block">
+                <!-- ParameterRefRef MOD_Ch15Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1115001_R-111500101" />
+                <!-- ComObjectRefRef MOD_Ch15Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1115000_R-111500001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD16" Name="MOD_Channel16" Number="MOD" Text="Channel 16">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-17" Name="MOD_Block16" Text="Block">
+                <!-- ParameterRefRef MOD_Ch16Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1116001_R-111600101" />
+                <!-- ComObjectRefRef MOD_Ch16Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1116000_R-111600001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD17" Name="MOD_Channel17" Number="MOD" Text="Channel 17">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-18" Name="MOD_Block17" Text="Block">
+                <!-- ParameterRefRef MOD_Ch17Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1117001_R-111700101" />
+                <!-- ComObjectRefRef MOD_Ch17Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1117000_R-111700001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD18" Name="MOD_Channel18" Number="MOD" Text="Channel 18">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-19" Name="MOD_Block18" Text="Block">
+                <!-- ParameterRefRef MOD_Ch18Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1118001_R-111800101" />
+                <!-- ComObjectRefRef MOD_Ch18Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1118000_R-111800001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD19" Name="MOD_Channel19" Number="MOD" Text="Channel 19">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-20" Name="MOD_Block19" Text="Block">
+                <!-- ParameterRefRef MOD_Ch19Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1119001_R-111900101" />
+                <!-- ComObjectRefRef MOD_Ch19Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1119000_R-111900001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD20" Name="MOD_Channel20" Number="MOD" Text="Channel 20">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-21" Name="MOD_Block20" Text="Block">
+                <!-- ParameterRefRef MOD_Ch20Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1120001_R-112000101" />
+                <!-- ComObjectRefRef MOD_Ch20Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1120000_R-112000001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD21" Name="MOD_Channel21" Number="MOD" Text="Channel 21">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-22" Name="MOD_Block21" Text="Block">
+                <!-- ParameterRefRef MOD_Ch21Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1121001_R-112100101" />
+                <!-- ComObjectRefRef MOD_Ch21Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1121000_R-112100001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD22" Name="MOD_Channel22" Number="MOD" Text="Channel 22">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-23" Name="MOD_Block22" Text="Block">
+                <!-- ParameterRefRef MOD_Ch22Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1122001_R-112200101" />
+                <!-- ComObjectRefRef MOD_Ch22Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1122000_R-112200001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD23" Name="MOD_Channel23" Number="MOD" Text="Channel 23">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-24" Name="MOD_Block23" Text="Block">
+                <!-- ParameterRefRef MOD_Ch23Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1123001_R-112300101" />
+                <!-- ComObjectRefRef MOD_Ch23Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1123000_R-112300001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD24" Name="MOD_Channel24" Number="MOD" Text="Channel 24">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-25" Name="MOD_Block24" Text="Block">
+                <!-- ParameterRefRef MOD_Ch24Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1124001_R-112400101" />
+                <!-- ComObjectRefRef MOD_Ch24Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1124000_R-112400001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD25" Name="MOD_Channel25" Number="MOD" Text="Channel 25">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-26" Name="MOD_Block25" Text="Block">
+                <!-- ParameterRefRef MOD_Ch25Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1125001_R-112500101" />
+                <!-- ComObjectRefRef MOD_Ch25Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1125000_R-112500001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD26" Name="MOD_Channel26" Number="MOD" Text="Channel 26">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-27" Name="MOD_Block26" Text="Block">
+                <!-- ParameterRefRef MOD_Ch26Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1126001_R-112600101" />
+                <!-- ComObjectRefRef MOD_Ch26Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1126000_R-112600001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD27" Name="MOD_Channel27" Number="MOD" Text="Channel 27">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-28" Name="MOD_Block27" Text="Block">
+                <!-- ParameterRefRef MOD_Ch27Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1127001_R-112700101" />
+                <!-- ComObjectRefRef MOD_Ch27Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1127000_R-112700001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD28" Name="MOD_Channel28" Number="MOD" Text="Channel 28">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-29" Name="MOD_Block28" Text="Block">
+                <!-- ParameterRefRef MOD_Ch28Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1128001_R-112800101" />
+                <!-- ComObjectRefRef MOD_Ch28Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1128000_R-112800001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD29" Name="MOD_Channel29" Number="MOD" Text="Channel 29">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-30" Name="MOD_Block29" Text="Block">
+                <!-- ParameterRefRef MOD_Ch29Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1129001_R-112900101" />
+                <!-- ComObjectRefRef MOD_Ch29Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1129000_R-112900001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD30" Name="MOD_Channel30" Number="MOD" Text="Channel 30">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-31" Name="MOD_Block30" Text="Block">
+                <!-- ParameterRefRef MOD_Ch30Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1130001_R-113000101" />
+                <!-- ComObjectRefRef MOD_Ch30Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1130000_R-113000001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD31" Name="MOD_Channel31" Number="MOD" Text="Channel 31">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-32" Name="MOD_Block31" Text="Block">
+                <!-- ParameterRefRef MOD_Ch31Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1131001_R-113100101" />
+                <!-- ComObjectRefRef MOD_Ch31Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1131000_R-113100001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD32" Name="MOD_Channel32" Number="MOD" Text="Channel 32">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-33" Name="MOD_Block32" Text="Block">
+                <!-- ParameterRefRef MOD_Ch32Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1132001_R-113200101" />
+                <!-- ComObjectRefRef MOD_Ch32Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1132000_R-113200001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD33" Name="MOD_Channel33" Number="MOD" Text="Channel 33">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-34" Name="MOD_Block33" Text="Block">
+                <!-- ParameterRefRef MOD_Ch33Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1133001_R-113300101" />
+                <!-- ComObjectRefRef MOD_Ch33Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1133000_R-113300001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD34" Name="MOD_Channel34" Number="MOD" Text="Channel 34">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-35" Name="MOD_Block34" Text="Block">
+                <!-- ParameterRefRef MOD_Ch34Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1134001_R-113400101" />
+                <!-- ComObjectRefRef MOD_Ch34Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1134000_R-113400001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD35" Name="MOD_Channel35" Number="MOD" Text="Channel 35">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-36" Name="MOD_Block35" Text="Block">
+                <!-- ParameterRefRef MOD_Ch35Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1135001_R-113500101" />
+                <!-- ComObjectRefRef MOD_Ch35Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1135000_R-113500001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD36" Name="MOD_Channel36" Number="MOD" Text="Channel 36">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-37" Name="MOD_Block36" Text="Block">
+                <!-- ParameterRefRef MOD_Ch36Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1136001_R-113600101" />
+                <!-- ComObjectRefRef MOD_Ch36Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1136000_R-113600001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD37" Name="MOD_Channel37" Number="MOD" Text="Channel 37">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-38" Name="MOD_Block37" Text="Block">
+                <!-- ParameterRefRef MOD_Ch37Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1137001_R-113700101" />
+                <!-- ComObjectRefRef MOD_Ch37Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1137000_R-113700001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD38" Name="MOD_Channel38" Number="MOD" Text="Channel 38">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-39" Name="MOD_Block38" Text="Block">
+                <!-- ParameterRefRef MOD_Ch38Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1138001_R-113800101" />
+                <!-- ComObjectRefRef MOD_Ch38Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1138000_R-113800001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD39" Name="MOD_Channel39" Number="MOD" Text="Channel 39">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-40" Name="MOD_Block39" Text="Block">
+                <!-- ParameterRefRef MOD_Ch39Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1139001_R-113900101" />
+                <!-- ComObjectRefRef MOD_Ch39Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1139000_R-113900001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD40" Name="MOD_Channel40" Number="MOD" Text="Channel 40">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-41" Name="MOD_Block40" Text="Block">
+                <!-- ParameterRefRef MOD_Ch40Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1140001_R-114000101" />
+                <!-- ComObjectRefRef MOD_Ch40Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1140000_R-114000001" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD41" Name="MOD_Channel41" Number="MOD" Text="Channel 41">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-42" Name="MOD_Block41" Text="Block">
+                <!-- ParameterRefRef MOD_Ch41Number 'Number {{0:- - -}}'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1141001_R-114100101" />
+                <!-- ComObjectRefRef MOD_Ch41Ko0 'KO'-->
+                <ComObjectRefRef RefId="M-00FA_A-0001-01-0000_O-1141000_R-114100001" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

@@ -61,7 +61,6 @@ namespace OpenKNXproducer
             get { return mChannelCount; }
             set
             {
-                Program.MaxNumChannels = mChannelCount;
                 mChannelCount = value;
                 OriginalChannelCount = value;
             }

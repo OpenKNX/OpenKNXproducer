@@ -15,7 +15,7 @@ namespace OpenKNXproducer
         private readonly ProcessInclude mInclude;
         private readonly XmlDocument mXml;
         private readonly bool mWithVersions;
-        private readonly string mCommentDebug;
+        private readonly bool mWithComments;
 
         // Node cache: all nodes by Id, filled by CheckIdUniqueness
         private readonly Dictionary<string, XmlNode> mIds = [];
@@ -27,13 +27,13 @@ namespace OpenKNXproducer
         private string mApplicationId;
 
         /// <param name="iWithVersions">Document contains op:version, Ids have to be in OpenKNX format</param>
-        /// <param name="iCommentDebug">Add comments to references: auto, no, yes</param>
-        public SanityChecks(ProcessInclude iInclude, bool iWithVersions, string iCommentDebug)
+        /// <param name="iWithComments">Add comments with the names of referenced parameters and communication objects</param>
+        public SanityChecks(ProcessInclude iInclude, bool iWithVersions, bool iWithComments)
         {
             mInclude = iInclude;
             mXml = iInclude.GetDocument();
             mWithVersions = iWithVersions;
-            mCommentDebug = iCommentDebug;
+            mWithComments = iWithComments;
         }
 
         private XmlNodeList IdNodes => mIdNodes ??= mXml.SelectNodes("//*[@Id]");
@@ -1230,8 +1230,7 @@ namespace OpenKNXproducer
 
         private void CreateComment(XmlDocument iTargetNode, XmlNode iNode, string iId, string iSuffix = "")
         {
-            if (mCommentDebug == "no") return;
-            if (mCommentDebug == "auto" && Program.MaxNumChannels > 40) return;
+            if (!mWithComments) return;
 
             int lLength = iId.LastIndexOf("_R");
             if (lLength >= 0)
@@ -1245,6 +1244,8 @@ namespace OpenKNXproducer
                 if (mIds.ContainsKey(lTextId))
                 {
                     lText = mIds[lTextId].NodeAttr("Text");
+                    // -- is not allowed in a comment, the document could not be saved
+                    while (lText.Contains("--")) lText = lText.Replace("--", "- -");
                     XmlComment lComment = iTargetNode.CreateComment(string.Format(" {0}{3} {1} '{2}'", iNode.Name, lNodeName, lText, iSuffix));
                     // this is very slow!!! But there is no alternative in the current implementation
                     iNode.ParentNode.InsertBefore(lComment, iNode);

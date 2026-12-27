@@ -14,20 +14,6 @@ namespace OpenKNXproducer
     {
         public static string WorkingDir = "";
 
-        private static int mMaxNumChannels;
-        public static int MaxNumChannels
-        {
-            get
-            {
-                return mMaxNumChannels;
-            }
-            set
-            {
-                if (value > mMaxNumChannels)
-                    mMaxNumChannels = value;
-            }
-        }
-
         public static readonly Dictionary<string, Version> additionalMessages = [];
 
 #nullable enable
@@ -315,7 +301,7 @@ namespace OpenKNXproducer
             public string Prefix { get; set; } = "";
             [Option('d', "Debug", Required = false, HelpText = "Additional output of <xmlfile>.debug.xml, this file is the input file for knxprod converter")]
             public bool Debug { get; set; } = false;
-            [Option('C', "CommentDebug", Required = false, Default = "auto", MetaValue = "auto,no,yes", HelpText = "Add comments to additional output of <xmlfile>.debug.xml")]
+            [Option('C', "CommentDebug", Required = false, Default = "auto", MetaValue = "auto,no,yes", HelpText = "Add comments with names of parameters and communication objects to <xmlfile>.debug.xml, auto adds them in combination with --Debug")]
             public string CommentDebug { get; set; } = "auto";
             [Option('R', "NoRenumber", Required = false, HelpText = "Don't renumber ParameterSeparator- and ParameterBlock-Id's")]
             public bool NoRenumber { get; set; } = false;
@@ -330,8 +316,14 @@ namespace OpenKNXproducer
         {
             [Option('d', "Debug", Required = false, HelpText = "Additional output of <xmlfile>.debug.xml, this file is the input file for knxprod converter")]
             public bool Debug { get; set; } = false;
-            [Option('C', "CommentDebug", Required = false, Default = "auto", MetaValue = "auto,no,yes", HelpText = "Add comments to additional output of <xmlfile>.debug.xml")]
+            [Option('C', "CommentDebug", Required = false, Default = "auto", MetaValue = "auto,no,yes", HelpText = "Add comments with names of parameters and communication objects to <xmlfile>.debug.xml, auto adds them in combination with --Debug")]
             public string CommentDebug { get; set; } = "auto";
+        }
+
+        // without --Debug the debug file is just temporary, so nobody would read the comments
+        private static bool WithComments(string iCommentDebug, bool iDebug)
+        {
+            return iCommentDebug == "auto" ? iDebug : iCommentDebug != "no";
         }
 
         // exit code if processing was aborted, has to differ from 0 and 1, which are the results of the verbs
@@ -476,7 +468,7 @@ namespace OpenKNXproducer
             // check here for cmdline parameter supporting module copy (based on an included module)
             // if (true) lInclude.AddEtsExtensions();
             XmlDocument lXml = lInclude.GetDocument();
-            bool lSuccess = new SanityChecks(lInclude, lWithVersions, opts.CommentDebug).Run();
+            bool lSuccess = new SanityChecks(lInclude, lWithVersions, WithComments(opts.CommentDebug, opts.Debug)).Run();
             if (lSuccess) lSuccess = EnsureEtsNamingConventionForKO(lInclude);
             if (lSuccess) lSuccess = PushUpdateChannelToFirstPosition(lXml);
             if (lSuccess && opts.ExchangeKoTexts) ExchangeKoTextAndFunctionText(lXml);
@@ -597,7 +589,7 @@ namespace OpenKNXproducer
             lInclude.LoadAdvanced(lFileName);
             lInclude.SetNamespace();
             XmlDocument lXml = lInclude.GetDocument();
-            bool lSuccess = new SanityChecks(lInclude, false, opts.CommentDebug).Run();
+            bool lSuccess = new SanityChecks(lInclude, false, WithComments(opts.CommentDebug, opts.Debug)).Run();
             string lTempXmlFileName = Path.GetTempFileName();
             File.Delete(lTempXmlFileName);
             if (opts.Debug) lTempXmlFileName = opts.XmlFileName;
