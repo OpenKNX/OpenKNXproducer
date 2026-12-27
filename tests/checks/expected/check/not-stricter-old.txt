@@ -1,0 +1,47 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity...
+  --> Value 192.168.0 for IPAddress is not in the expected format xxx.xxx.xxx.xxx
+  --> Value abc for IPAddress is not in the expected format xxx.xxx.xxx.xxx
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity...
+  --> ComObject 'MainTypeOnly': ObjectSize '1 Bit' does not fit with DatePointType 'DPT-5'
+  --> ComObject 'MainTypeUnknownSize': ObjectSize '9 Bits' does not fit with DatePointType 'DPT-1'
+  --> ComObject 'SubType': ObjectSize '4 Bytes' does not fit with DatePointType 'DPST-1-1'
+- ComObjectRef-ObjectSize-Integrity...
+  --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000004_R-100000402': ObjectSize '2 Bytes' does not fit with DatePointType 'DPT-1' (one might me derived from ComObject Good)
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

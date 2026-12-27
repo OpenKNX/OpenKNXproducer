@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Errors which were not detected before producer 4.5.0: these are just warnings with an older minimal producer version. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.4.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Ip" Name="Ip">
+                <TypeIPAddress AddressType="HostAddress" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="IpTooBig" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpTooBig" Value="300.1.1.1" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="IpTooLong" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpTooLong" Value="1.2.3.4.5" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000003" Name="IpGood" ParameterType="M-00FA_A-0001-01-0000_PT-Ip" Text="IpGood" Value="192.168.0.1" />
+            </Parameters>
+            <ComObjectTable>
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000001" Name="Dpt1FoundInDpt12" Text="Dpt1FoundInDpt12" Number="1" FunctionText="" ObjectSize="4 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPT-1" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000002" Name="Dpt2FoundInDpt24" Text="Dpt2FoundInDpt24" Number="2" FunctionText="" ObjectSize="1 Byte" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPT-2" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000003" Name="Good" Text="Good" Number="3" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPT-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000003_R-100000301" RefId="M-00FA_A-0001-01-0000_O-1000003" />
+              <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000003_R-100000302" RefId="M-00FA_A-0001-01-0000_O-1000003" ObjectSize="4 Bytes" />
+            </ComObjectRefs>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

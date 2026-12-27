@@ -636,8 +636,14 @@ namespace OpenKNXproducer
 
         private void CheckIpAddressValue(string iValue)
         {
-            if (!FastRegex.IpAddress().IsMatch(iValue))
-                mCheck.WriteFail($"Value {iValue} for IPAddress is not in the expected format xxx.xxx.xxx.xxx");
+            if (FastRegex.IpAddress().IsMatch(iValue)) return;
+
+            // values like 300.1.1.1 or 1.2.3.4.5 were not detected before producer 4.5.0
+            const string lMessage = "Value {0} for IPAddress is not in the expected format xxx.xxx.xxx.xxx";
+            if (mCheck.CheckVersion("4.5.0") || !FastRegex.IpAddressBefore450().IsMatch(iValue))
+                mCheck.WriteFail(lMessage, iValue);
+            else
+                mCheck.WriteWarn(13, lMessage, iValue);
         }
 
         /// <returns>The value in scientific notation</returns>
@@ -739,7 +745,7 @@ namespace OpenKNXproducer
                 string lObjectSize = lNode.NodeAttr("ObjectSize");
                 string lDatapointType = lNode.NodeAttr("DatapointType");
                 if (!CheckComObjectSize(lObjectSize, lDatapointType))
-                    mCheck.WriteFail($"ComObject '{lNode.NodeAttr("Name")}': ObjectSize '{lObjectSize}' does not fit with DatePointType '{lDatapointType}'");
+                    ReportComObjectSize(lObjectSize, lDatapointType, $"ComObject '{lNode.NodeAttr("Name")}': ObjectSize '{lObjectSize}' does not fit with DatePointType '{lDatapointType}'");
             }
             mCheck.Finish();
         }
@@ -766,10 +772,26 @@ namespace OpenKNXproducer
                     lDatapointType = lComObject.NodeAttr("DatapointType");
                 }
                 if (!CheckComObjectSize(lObjectSize, lDatapointType))
-                    mCheck.WriteFail($"ComObjectRef '{lNode.NodeAttr("Id")}': ObjectSize '{lObjectSize}' does not fit with DatePointType '{lDatapointType}' (one might me derived from ComObject {lComObject.NodeAttr("Name")})");
+                    ReportComObjectSize(lObjectSize, lDatapointType, $"ComObjectRef '{lNode.NodeAttr("Id")}': ObjectSize '{lObjectSize}' does not fit with DatePointType '{lDatapointType}' (one might me derived from ComObject {lComObject.NodeAttr("Name")})");
             }
             mCheck.Finish();
         }
+
+        /// <summary>
+        /// A DPT without subtype was also found as part of another one (DPT-1 in DPT-12) before producer 4.5.0,
+        /// so the wrong size was not detected
+        /// </summary>
+        private void ReportComObjectSize(string iObjectSize, string iDatapointType, string iMessage)
+        {
+            bool lIsPartOfOtherDpt = sValidDptSizes.TryGetValue(iObjectSize, out string lValidDpts)
+                && (lValidDpts.Contains(iDatapointType) || cDptsWithAnySize.Contains(iDatapointType));
+            if (mCheck.CheckVersion("4.5.0") || !lIsPartOfOtherDpt)
+                mCheck.WriteFail(iMessage);
+            else
+                mCheck.WriteWarn(14, iMessage);
+        }
+
+        private const string cDptsWithAnySize = "DPT-24, DPT-28,";
 
         private static readonly Dictionary<string, string> sValidDptSizes = new()
         {
@@ -801,7 +823,7 @@ namespace OpenKNXproducer
                 lDpt = lDpt.Replace("DPST", "DPT");
             }
             lDpt += ','; // otherwise DPT-1 is also found in DPT-12
-            if ("DPT-24, DPT-28,".Contains(lDpt)) return true; // any object size allowed
+            if (cDptsWithAnySize.Contains(lDpt)) return true;
             if (!sValidDptSizes.ContainsKey(iObjectSize)) return false; // unknown size
             return sValidDptSizes[iObjectSize].Contains(lDpt);
         }

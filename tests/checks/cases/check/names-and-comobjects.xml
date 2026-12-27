@@ -44,6 +44,7 @@
               <ComObject Id="M-00FA_A-0001-01-0000_O-1000009" Name="MainTypeOnly" Text="MainTypeOnly" Number="9" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPT-5" />
               <ComObject Id="M-00FA_A-0001-01-0000_O-1000010" Name="Good" Text="Good" Number="10" FunctionText="" ObjectSize="2 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-9-1" />
               <ComObject Id="M-00FA_A-0001-01-0000_O-1000011" Name="NotConfusedWithDpt1" Text="NotConfusedWithDpt1" Number="11" FunctionText="" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-12-1" />
+              <ComObject Id="M-00FA_A-0001-01-0000_O-1000012" Name="Dpt1FoundInDpt12" Text="Dpt1FoundInDpt12" Number="12" FunctionText="" ObjectSize="4 Bytes" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPT-1" />
             </ComObjectTable>
             <ComObjectRefs>
               <ComObjectRef Id="M-00FA_A-0001-01-0000_O-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_O-1000001" />

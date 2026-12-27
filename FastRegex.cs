@@ -26,6 +26,10 @@ namespace OpenKNXproducer
         [GeneratedRegex(@"^((25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])\z")]
         public static partial Regex IpAddress();
 
+        // this was sufficient for an IP address before producer 4.5.0
+        [GeneratedRegex(@"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}")]
+        public static partial Regex IpAddressBefore450();
+
         [GeneratedRegex("<\\?xml-model.* href=\"(.*.xsd)\" ")]
         public static partial Regex XmlSchema();
 

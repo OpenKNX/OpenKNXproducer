@@ -30,6 +30,7 @@ Sanity checks...
   --> ComObject 'UnknownSize': ObjectSize '9 Bits' does not fit with DatePointType 'DPST-1-1'
   --> ComObject 'MainTypeOnly': ObjectSize '1 Bit' does not fit with DatePointType 'DPT-5'
   --> ComObject 'NotConfusedWithDpt1': ObjectSize '1 Bit' does not fit with DatePointType 'DPST-12-1'
+  --> ComObject 'Dpt1FoundInDpt12': ObjectSize '4 Bytes' does not fit with DatePointType 'DPT-1'
 - ComObjectRef-ObjectSize-Integrity...
   --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000010_R-100001001': ObjectSize '1 Byte' does not fit with DatePointType 'DPST-9-1' (one might me derived from ComObject Good)
   --> ComObjectRef 'M-00FA_A-0001-01-0000_O-1000010_R-100001002': ObjectSize '2 Bytes' does not fit with DatePointType 'DPST-14-1' (one might me derived from ComObject Good)
