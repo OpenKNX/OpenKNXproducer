@@ -76,6 +76,7 @@ namespace OpenKNXproducer
         {
             mBaggageDir = iBaggageDir;
             mPraefix = iPraefix;
+            if (!File.Exists(iDocFileName)) throw new DocumentException($"Documentation file {iDocFileName} not found, please check name and path");
             mLines = new(File.ReadAllLines(iDocFileName));
         }
 

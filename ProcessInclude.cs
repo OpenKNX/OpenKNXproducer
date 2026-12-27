@@ -1426,9 +1426,8 @@ namespace OpenKNXproducer
 
                 string lParameterTypeId = lNode.NodeAttr("ParameterType");
                 HeaderType lType = new(ParameterType(lParameterTypeId));
-                // wrong numbers were silently treated as 0 before producer 4.5.0
-                int lOffset = lMemory.NumberAttr("Offset", "4.5.0");
-                int lBitOffset = lMemory.NumberAttr("BitOffset", "4.5.0");
+                int lOffset = GetHeaderOffset(iDefine, lMemory, "Offset");
+                int lBitOffset = GetHeaderOffset(iDefine, lMemory, "BitOffset");
                 // Offset and BitOffset might be also defined in Parameter
                 if (lNode.Attributes["Offset"] != null) lOffset += lNode.NumberAttr("Offset");
                 if (iWithAbsoluteOffset && !AbsoluteSingleParameters) lOffset += ParameterBlockOffset;
@@ -1450,6 +1449,18 @@ namespace OpenKNXproducer
             cOut.AppendLine();
             cOut.Append(lMacros);
             cOut.AppendLine();
+        }
+
+        /// <param name="iStorage">Memory or Property</param>
+        private static int GetHeaderOffset(DefineContent iDefine, XmlNode iStorage, string iAttributeName)
+        {
+            // Property of a template might contain a calculation like %C-1%, which is replaced later on for each channel.
+            // The result is different for each channel, so there is no offset for the header file
+            string lValue = iStorage.NodeAttr(iAttributeName);
+            if (iDefine.IsTemplate && iStorage.Name == "Property" && lValue.Contains('%') && int.TryParse(ReplaceChannelTemplate(lValue, 1), out _))
+                return 0;
+            // wrong numbers were silently treated as 0 before producer 4.5.0
+            return iStorage.NumberAttr(iAttributeName, "4.5.0");
         }
 
         private static string GetParamMacro(HeaderParameter iParameter, string iName, string iExpression)

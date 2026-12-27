@@ -87,6 +87,7 @@ foreach ($lCase in $lCases) {
     if ($lVerb -eq "baggages") {
         $lHelpDir = New-Item -ItemType Directory -Force (Join-Path $lWorkDir $lCase.BaseName)
         $lArguments = "-d $($lCase.Name) -b $($lCase.BaseName) -p TST"
+        if ($lCase.BaseName -eq "stop-missing-file") { Remove-Item (Join-Path $lWorkDir $lCase.Name) }
     }
     $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" $lVerb $lArguments" `
         -WorkingDirectory $lWorkDir -NoNewWindow -PassThru `

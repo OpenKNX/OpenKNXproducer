@@ -35,8 +35,12 @@ Sanity checks...
 - Channel-Number-Prefix consistency... OK
 - Channel-in-Channel prevention... OK
 - Unused config entries... OK
-- Not replaced config entries... OK
+- Not replaced config entries...
+  --> WARN 002: The value %C-% of attribute Offset in node Property might be an unreplaced config entry
 - Integrity of script methods... OK
 - Minimal required module versions... OK
-- Further messages during document processing... NONE
+- Further messages during document processing...
+  --> Attribute Offset of Property in Parameter Ch%C%Wrong is not a number, value is '%C-%'
+  --> Attribute Offset of Property in Parameter MOD_Ch1Wrong is not a number, value is '%C-%'
+  --> Attribute Offset of Property in Parameter MOD_Ch2Wrong is not a number, value is '%C-%'
 Exit code: 1

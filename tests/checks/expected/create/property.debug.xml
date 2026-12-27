@@ -32,6 +32,12 @@
                 <!-- a comment in front of the memory -->
                 <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="0" BitOffset="0" />
               </Parameter>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1101004" Name="MOD_Ch1Calculated" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Calculated" Value="4">
+                <Property ObjectIndex="0" PropertyId="220" Offset="0" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1101005" Name="MOD_Ch1Wrong" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Wrong" Value="5">
+                <Property ObjectIndex="0" PropertyId="221" Offset="%C-%" BitOffset="0" />
+              </Parameter>
               <Parameter Id="M-00FA_A-0001-01-0000_P-1102001" Name="MOD_Ch2Number" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Number" Value="1">
                 <Property ObjectIndex="0" PropertyId="202" Offset="0" BitOffset="0" />
               </Parameter>
@@ -43,15 +49,25 @@
                 <!-- a comment in front of the memory -->
                 <Memory CodeSegment="M-00FA_A-0001-01-0000_RS-04-00000" Offset="1" BitOffset="0" />
               </Parameter>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1102004" Name="MOD_Ch2Calculated" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Calculated" Value="4">
+                <Property ObjectIndex="0" PropertyId="220" Offset="4" BitOffset="1" />
+              </Parameter>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1102005" Name="MOD_Ch2Wrong" ParameterType="M-00FA_A-0001-01-0000_PT-Number" Text="Wrong" Value="5">
+                <Property ObjectIndex="0" PropertyId="221" Offset="%C-%" BitOffset="0" />
+              </Parameter>
             </Parameters>
             <ParameterRefs>
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1090001_R-109000101" RefId="M-00FA_A-0001-01-0000_P-1090001" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101001_R-110100101" RefId="M-00FA_A-0001-01-0000_P-1101001" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101002_R-110100201" RefId="M-00FA_A-0001-01-0000_P-1101002" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101003_R-110100301" RefId="M-00FA_A-0001-01-0000_P-1101003" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101004_R-110100401" RefId="M-00FA_A-0001-01-0000_P-1101004" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1101005_R-110100501" RefId="M-00FA_A-0001-01-0000_P-1101005" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102001_R-110200101" RefId="M-00FA_A-0001-01-0000_P-1102001" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102002_R-110200201" RefId="M-00FA_A-0001-01-0000_P-1102002" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102003_R-110200301" RefId="M-00FA_A-0001-01-0000_P-1102003" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102004_R-110200401" RefId="M-00FA_A-0001-01-0000_P-1102004" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1102005_R-110200501" RefId="M-00FA_A-0001-01-0000_P-1102005" />
             </ParameterRefs>
           </Static>
           <Dynamic>

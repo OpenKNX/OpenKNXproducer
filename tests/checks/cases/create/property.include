@@ -18,11 +18,20 @@
                 <!-- a comment in front of the memory -->
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
               </Parameter>
+              <!-- calculations are valid, but not the last one -->
+              <Parameter Id="%AID%_P-%TT%%CC%004" Name="Ch%C%Calculated" ParameterType="%AID%_PT-Number" Text="Calculated" Value="4">
+                <Property ObjectIndex="0" PropertyId="220" Offset="%C*4-4%" BitOffset="%C-1%" />
+              </Parameter>
+              <Parameter Id="%AID%_P-%TT%%CC%005" Name="Ch%C%Wrong" ParameterType="%AID%_PT-Number" Text="Wrong" Value="5">
+                <Property ObjectIndex="0" PropertyId="221" Offset="%C-%" BitOffset="0" />
+              </Parameter>
             </Parameters>
             <ParameterRefs>
               <ParameterRef Id="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_P-%TT%%CC%001" />
               <ParameterRef Id="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_P-%TT%%CC%002" />
               <ParameterRef Id="%AID%_P-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_P-%TT%%CC%003" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%004_R-%TT%%CC%00401" RefId="%AID%_P-%TT%%CC%004" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%005_R-%TT%%CC%00501" RefId="%AID%_P-%TT%%CC%005" />
             </ParameterRefs>
           </Static>
         </ApplicationProgram>
