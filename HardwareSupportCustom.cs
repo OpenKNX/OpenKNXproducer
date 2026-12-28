@@ -9,7 +9,6 @@ namespace OpenKNXproducer
     {
         // root may contain either a string value or a nested Dictionary<string,string>
         static readonly Dictionary<string, object> sHardwareParamLong = new Dictionary<string, object>();
-        static readonly Dictionary<string, string> sHardwareParamShort = new Dictionary<string, string>();
 
         public static void ParseHardwareParams(XmlNodeList iHardwareParams, string iPrefix, int iChannelCount)
         {
@@ -23,33 +22,6 @@ namespace OpenKNXproducer
         {
             var sb = new StringBuilder();
             BuildCustomForLong(sb, sHardwareParamLong, 0);
-            return sb.ToString();
-        }
-
-        public static string OutputShortCustom()
-        {
-            var sb = new StringBuilder();
-            foreach (var kv in sHardwareParamShort)
-            {
-                sb.Append(kv.Key);
-                sb.Append('=');
-                sb.Append(kv.Value);
-                sb.AppendLine("\\");
-            }
-            return sb.ToString();
-        }
-
-        public static string OutputShortC()
-        {
-            var sb = new StringBuilder();
-            foreach (var kv in sHardwareParamShort)
-            {
-                sb.Append("HardwareConfig.Add(\"");
-                sb.Append(kv.Key);
-                sb.Append("\", \"");
-                sb.Append(kv.Value);
-                sb.AppendLine("\");");
-            }
             return sb.ToString();
         }
 
@@ -71,21 +43,21 @@ namespace OpenKNXproducer
                     {
                         string lNewParameterName = lParameterName.Replace("%C%", (i + 1).ToString());
                         string lNewDefaultName = lDefaultName.Replace("%C%", (i + 1).ToString());
-                        AddCustomEntry(lNewParameterName, lNewDefaultName);
+                        AddCustomEntry(lNewParameterName, lNewDefaultName, iPrefix);
                         lAdded = true;
                     }
                 }
             }
-            if (!lAdded) AddCustomEntry(lParameterName, lDefaultName);
-            iNode.Attributes.RemoveNamedItem(lHardwareAttr.Name);
+            if (!lAdded) AddCustomEntry(lParameterName, lDefaultName, iPrefix);
+            // the attribute is still necessary, HardwareParameters removes it
         }
 
-        private static void AddCustomEntry(string iParameterName, string iDefaultName)
+        private static void AddCustomEntry(string iParameterName, string iDefaultName, string iPrefix)
         {
             string lDefaultValue;
             if (ProcessInclude.Config.TryGetValue(iDefaultName, out ProcessInclude.ConfigEntry value))
             {
-                lDefaultValue = value.ConfigValue;
+                lDefaultValue = ReplaceChannelCount(value.ConfigValue, iPrefix);
                 if (!sHardwareParamLong.TryGetValue(iDefaultName, out var obj))
                 {
                     var dic = new Dictionary<string, object>();
@@ -97,10 +69,16 @@ namespace OpenKNXproducer
             }
             else
             {
-                lDefaultValue = iDefaultName;
+                lDefaultValue = ReplaceChannelCount(iDefaultName, iPrefix);
                 sHardwareParamLong[iParameterName] = lDefaultValue;
             }
-            sHardwareParamShort[iParameterName] = lDefaultValue;
+        }
+
+        private static string ReplaceChannelCount(string iValue, string iPrefix)
+        {
+            int lNumChannels = DefineContent.GetDefineContent(iPrefix.Trim('_')).NumChannels;
+            // modules without channels cannot use %N%
+            return lNumChannels > 0 ? iValue.Replace("%N%", lNumChannels.ToString()) : iValue;
         }
 
         static void BuildCustomForLong(StringBuilder cOutput, Dictionary<string, object> iDict, int indent)

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by hardware-values.xml and hardware-marked.xml, names of the parameters tell what is special about them -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Parameters>
+              <Parameter Id="%AID%_P-%TT%00001" Name="VisibleChannels" ParameterType="%AID%_PT-NumChannels" Text="1" Value="%MOD_NumChannelsDefault%" Access="None" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00002" Name="Mode" ParameterType="%AID%_PT-Mode" Text="2" Value="1" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00003" Name="Text" ParameterType="%AID%_PT-Text" Text="3" Value="abc" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00004" Name="Float" ParameterType="%AID%_PT-Float" Text="4" Value="1.5" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00005" Name="Color" ParameterType="%AID%_PT-Color" Text="5" Value="#FF8000" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00006" Name="Picture" ParameterType="%AID%_PT-Picture" Text="6" Value="" />
+              <Parameter Id="%AID%_P-%TT%00007" Name="NotUsed" ParameterType="%AID%_PT-Mode" Text="7" Value="0" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00008" Name="TwoRefs" ParameterType="%AID%_PT-Mode" Text="8" Value="0" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00009" Name="NotMarked" ParameterType="%AID%_PT-Mode" Text="9" Value="0" op:hardwareDefault="false" />
+              <Union SizeInBit="8">
+                <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00010" Name="JustInChoose" ParameterType="%AID%_PT-CheckBox" Offset="0" BitOffset="0" Text="10" Value="0" op:hardwareDefault="true" />
+              </Union>
+              <Parameter Id="%AID%_P-%TT%00011" Name="JustInAssign" ParameterType="%AID%_PT-OnOff" Text="11" Value="0" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00012" Name="Time" ParameterType="%AID%_PT-Time" Text="12" Value="60" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00013" Name="IpAddress" ParameterType="%AID%_PT-IpAddress" Text="13" Value="192.168.1.1" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00014" Name="Date" ParameterType="%AID%_PT-Date" Text="14" Value="2026-01-01" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00015" Name="NobodyChoosesRef" ParameterType="%AID%_PT-Mode" Text="15" Value="0" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-%TT%00016" Name="NotMarkedNoWarn" ParameterType="%AID%_PT-Mode" Text="16" Value="0" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-%TT%00001_R-%TT%0000101" RefId="%AID%_P-%TT%00001" />
+              <ParameterRef Id="%AID%_P-%TT%00002_R-%TT%0000201" RefId="%AID%_P-%TT%00002" />
+              <ParameterRef Id="%AID%_P-%TT%00003_R-%TT%0000301" RefId="%AID%_P-%TT%00003" />
+              <ParameterRef Id="%AID%_P-%TT%00004_R-%TT%0000401" RefId="%AID%_P-%TT%00004" />
+              <ParameterRef Id="%AID%_P-%TT%00005_R-%TT%0000501" RefId="%AID%_P-%TT%00005" />
+              <ParameterRef Id="%AID%_P-%TT%00006_R-%TT%0000601" RefId="%AID%_P-%TT%00006" />
+              <ParameterRef Id="%AID%_P-%TT%00007_R-%TT%0000701" RefId="%AID%_P-%TT%00007" />
+              <ParameterRef Id="%AID%_P-%TT%00008_R-%TT%0000801" RefId="%AID%_P-%TT%00008" />
+              <ParameterRef Id="%AID%_P-%TT%00008_R-%TT%0000802" RefId="%AID%_P-%TT%00008" Value="2" />
+              <ParameterRef Id="%AID%_P-%TT%00009_R-%TT%0000901" RefId="%AID%_P-%TT%00009" />
+              <ParameterRef Id="%AID%_UP-%TT%00010_R-%TT%0001001" RefId="%AID%_UP-%TT%00010" />
+              <ParameterRef Id="%AID%_P-%TT%00011_R-%TT%0001101" RefId="%AID%_P-%TT%00011" />
+              <ParameterRef Id="%AID%_P-%TT%00012_R-%TT%0001201" RefId="%AID%_P-%TT%00012" />
+              <ParameterRef Id="%AID%_P-%TT%00013_R-%TT%0001301" RefId="%AID%_P-%TT%00013" />
+              <ParameterRef Id="%AID%_P-%TT%00014_R-%TT%0001401" RefId="%AID%_P-%TT%00014" />
+              <ParameterRef Id="%AID%_P-%TT%00015_R-%TT%0001501" RefId="%AID%_P-%TT%00015" />
+              <ParameterRef Id="%AID%_P-%TT%00015_R-%TT%0001502" RefId="%AID%_P-%TT%00015" />
+              <ParameterRef Id="%AID%_P-%TT%00015_R-%TT%0001503" RefId="%AID%_P-%TT%00015" />
+              <ParameterRef Id="%AID%_P-%TT%00016_R-%TT%0001601" RefId="%AID%_P-%TT%00016" />
+            </ParameterRefs>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-%PREFIX%" Name="Module" Number="%PREFIX%" Text="Module" op:hardwareDefault="true">
+              <ParameterBlock Id="%AID%_PB-1" Name="Block1" Text="Block1">
+                <ParameterRefRef RefId="%AID%_P-%TT%00001_R-%TT%0000101" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00002_R-%TT%0000201" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00003_R-%TT%0000301" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00004_R-%TT%0000401" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00005_R-%TT%0000501" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00006_R-%TT%0000601" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00009_R-%TT%0000901" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00012_R-%TT%0001201" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00013_R-%TT%0001301" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00014_R-%TT%0001401" />
+                <ParameterRefRef RefId="%AID%_P-%TT%00016_R-%TT%0001601" />
+                <ParameterRefRef RefId="%AID%_P-%TT%01020_R-%TT%0102001" />
+                <ParameterRefRef RefId="%AID%_P-%TT%02020_R-%TT%0202001" />
+                <choose ParamRefId="%AID%_UP-%TT%00010_R-%TT%0001001">
+                  <when test="1">
+                    <ParameterRefRef RefId="%AID%_P-%TT%00008_R-%TT%0000802" />
+                    <Assign TargetParamRefRef="%AID%_P-%TT%00011_R-%TT%0001101" Value="1" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

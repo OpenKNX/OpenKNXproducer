@@ -1,0 +1,96 @@
+{
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "REG1-Base",
+      "build": { "pioEnv": "release_BASE", "featureSet": "esp32-ip" },
+      "hwConfig": {
+        "MOD_Unknown": 1,
+        "MOD_VisibleChannels": 9,
+        "MOD_Mode": 7,
+        "MOD_Text": "abcdef",
+        "MOD_Float": 100.5,
+        "MOD_Color": "red",
+        "MOD_Picture": "x",
+        "MOD_TwoRefs": 1,
+        "MOD_NotMarked": 1,
+        "MOD_f2Channel": 5,
+        "BUZZ_VisibleChannels": 9,
+        "BUZZ_Mode": null,
+        "BASE_ModuleEnabled_BUZZ": true
+      }
+    },
+    {
+      "id": "REG1-Base",
+      "info": "TYPE",
+      "build": { "pioEnv": "release_TYPE", "featureSet": "esp32-ip" },
+      "hwConfig": {
+        "MOD_VisibleChannels": true,
+        "MOD_Mode": false,
+        "MOD_Text": 5,
+        "MOD_Float": true,
+        "MOD_Color": 255,
+        "MOD_JustInChoose": 2,
+        "MOD_JustInAssign": "true",
+        "MOD_Time": "00:10",
+        "MOD_IpAddress": "192.168.1.300",
+        "MOD_Date": 20260101,
+        "MOD_TwoRefs:3": 1,
+        "MOD_f1Channel:1": 1,
+        "BASE_ModuleEnabled_": true,
+        "NoPrefix": 1
+      }
+    },
+    {
+      "id": "REG1-Base",
+      "info": "JSON",
+      "build": { "pioEnv": "release_JSON", "featureSet": "esp32-ip" },
+      "hwConfig": {
+        "MOD_VisibleChannels": "5",
+        "MOD_f1Channel": null,
+        "MOD_f2Channel": 1.5,
+        "MOD_Time": 1e2,
+        "MOD_Mode": 99999999999999999999,
+        "MOD_Float": 1e400,
+        "MOD_Color": [ "#FF0000" ],
+        "MOD_Text": { "de": "abc" },
+        "MOD_IpAddress": null,
+        "MOD_Date": false,
+        "MOD_JustInAssign": -99999999999999999999
+      }
+    },
+    {
+      "id": "REG1-Base",
+      "info": "VALID",
+      "build": { "pioEnv": "release_VALID", "featureSet": "esp32-ip" },
+      "hwConfig": {
+        "MOD_VisibleChannels": 4,
+        "MOD_f1Channel": 1,
+        "MOD_Mode": 2,
+        "MOD_Text": "\"<ä>\"",
+        "MOD_Float": 1.25e1,
+        "MOD_Color": "#ff8000",
+        "MOD_JustInChoose": true,
+        "MOD_JustInAssign": 1,
+        "MOD_Time": 3600,
+        "MOD_IpAddress": "10.0.0.1",
+        "MOD_Date": "2026-12-28",
+        "MOD_TwoRefs:2": 2,
+        "BASE_ModuleEnabled_MOD": false,
+        "BASE_ModuleEnabled_OTH": 1
+      }
+    },
+    {
+      "id": "REG1-Eth",
+      "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" },
+      "nowarn": [ { "id": 16, "regex": "MOD_NotMarkedNoWarn" }, { "id": 17, "regex": "Module QUIET" } ],
+      "hwConfig": {
+        "MOD_NotMarked": 1,
+        "MOD_NotMarkedNoWarn": 1,
+        "BUZZ_VisibleChannels": 1,
+        "QUIET_VisibleChannels": 1
+      }
+    }
+  ]
+}

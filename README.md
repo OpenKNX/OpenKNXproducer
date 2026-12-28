@@ -13,6 +13,7 @@ For [OpenKNX_Projects](https://github.com/OpenKNX) or for knxprod-creation with 
 * [Usage](#usage)
   * [Features and Arguments](#features-and-arguments)
   * [Examples](#examples)
+  * [Hardware configuration](#hardware-configuration)
   * [Tipps](#tipps)
 * [Installation](#installation)
   * [Requirements](#requirements)
@@ -50,6 +51,45 @@ This tool also creates a header file with defines for all parameter and communic
 - ``OpenKNXproducer check Sensor.xml``
 
   Reads Sensor.xml, do sanity checks
+
+
+### Hardware configuration
+
+An application may support several devices, which differ in the number of channels or in the available modules. The file `<OAM>.build.json` next to the main XML describes all these devices and their values. There is one file for all build kinds: `Shelly.build.json` belongs to `Shelly.xml` and `Shelly-Release.xml`. Without this file nothing changes. Its format is described by `build.schema.json` and `Hardwarekonfiguration.md` in OGM-Common.
+
+```json
+"hwConfig": {
+  "SWA_VisibleChannels": 2,
+  "SWA_HardwareVariantCanMeasure": true,
+  "BASE_ModuleEnabled_SHC": false
+}
+```
+
+`hwConfig` contains parameters with their final names, for channels names like `SWA_f1Something`. If a parameter has more than one `ParameterRef`, the name needs the suffix `:n` with the last two digits of the `Id` of the `ParameterRef`, e.g. `MOD_Name:2`.
+
+| Type | Value |
+|---|---|
+| `TypeNumber`, `TypeTime`, `TypeRestriction` | integer number, for parameters with 1 bit also `true` and `false` |
+| `TypeFloat` | number |
+| `TypeColor` | `"#RRGGBB"` |
+| `TypeText`, `TypeIPAddress`, `TypeDate` | text |
+
+Following attributes are used in the XML files of modules, the producer removes them from the result:
+
+| Attribute | Meaning |
+|---|---|
+| `op:hardwareDefault="true"` | At a `Parameter`: its value depends on the hardware. At the `Channel` of a module: the availability of the module depends on the hardware |
+| `op:hardwareConfig="true"` | The element is just used with a build JSON, otherwise it is removed |
+| `op:hardwarePart` | `image`, `text1`, `text2` or `url`: the element is just used for devices with this information |
+
+Wrong values are errors, additionally there are the following warnings. They can be suppressed with `op:nowarn` for all devices or with `nowarn` in the build JSON for one device.
+
+| Warning | Meaning |
+|---|---|
+| 15 | The device is not part of the device registry OGM-HardwareConfig |
+| 16 | A parameter in `hwConfig` is not marked with `op:hardwareDefault` |
+| 17 | The module of a parameter in `hwConfig` is not part of the application, its values are ignored |
+| 18 | The image is wider than 500 pixels |
 
 
 ### Tipps

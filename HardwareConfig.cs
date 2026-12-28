@@ -2,7 +2,7 @@ namespace OpenKNXproducer
 {
     /// <summary>
     /// Hardware configuration of an OAM, described by <OAM>.build.json next to the main XML.
-    /// Without this file nothing happens. Messages are collected and written with the sanity checks.
+    /// Without this file nothing happens and there are no messages. Messages are collected and written with the sanity checks.
     /// </summary>
     static class HardwareConfig
     {
@@ -97,6 +97,7 @@ namespace OpenKNXproducer
 
         public static void Fail(string iFormat, params object[] iParams)
         {
+            if (!sHasFile) return;
             string lMessage = CheckHelper.FormatMessage(iFormat, iParams);
             HasErrors = true;
             sMessages.Add(lCheck => lCheck.WriteFail(lMessage));
@@ -105,6 +106,7 @@ namespace OpenKNXproducer
         /// <param name="iEntry">device whose nowarn applies, null for general warnings</param>
         public static void Warn(uint iWarnId, HardwareEntry iEntry, string iFormat, params object[] iParams)
         {
+            if (!sHasFile) return;
             string lMessage = CheckHelper.FormatMessage(iFormat, iParams);
             if (iEntry != null && iEntry.IsSuppressed(iWarnId, lMessage)) return;
             sMessages.Add(lCheck => lCheck.WriteWarn(iWarnId, lMessage));

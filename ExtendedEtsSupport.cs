@@ -434,10 +434,17 @@ static class ExtendedEtsSupport
             return "";
         }
         string lResult = iName.Replace("%C%", "~");
-        _ = int.TryParse(iParameterRefId[^2..], out int lRefSuffix);
+        int lRefSuffix = GetRefSuffix(iParameterRefId);
         if (iParameterRefCount > 1 || lRefSuffix != 1)
             lResult = $"{lResult}:{lRefSuffix}";
         return lResult;
+    }
+
+    /// <returns>Number of the ParameterRef, these are the last two digits of its Id</returns>
+    public static int GetRefSuffix(string iParameterRefId)
+    {
+        _ = int.TryParse(iParameterRefId[Math.Max(iParameterRefId.Length - 2, 0)..], out int lRefSuffix);
+        return lRefSuffix;
     }
 
     /// <returns>Default as JavaScript value, empty if the parameter has no value at all</returns>
@@ -445,6 +452,12 @@ static class ExtendedEtsSupport
     {
         if (iValue.StartsWith('%') && iValue.EndsWith('%'))
             return cNoDefault;
+        return GetScriptValue(iValue, iTypeName);
+    }
+
+    /// <returns>JavaScript value, empty if the parameter has no value at all</returns>
+    public static string GetScriptValue(string iValue, string iTypeName)
+    {
         switch (iTypeName)
         {
             case "": // the type is not known

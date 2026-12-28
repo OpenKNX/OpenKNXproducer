@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hardware values of hardware-values.build.json are checked against the resolved document. The wrong Channel number just prevents the knxprod file. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <op:define prefix="BASE" ModuleType="10" share="module-prefix.include" NumChannels="0" KoOffset="1" header="BASE.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:define prefix="UCT" ModuleType="19" share="ConfigTransfer.share.xml" NumChannels="0" KoOffset="1" header="UCT.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:define prefix="MOD" ModuleType="40" share="hardware-values.include" template="hardware-values-templ.include" NumChannels="2" KoOffset="1" header="MOD.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:define prefix="OTH" ModuleType="41" share="Other.share.xml" NumChannels="0" KoOffset="1" header="OTH.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:config name="%MOD_NumChannelsDefault%" value="%N%" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Byte" Name="Byte">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Bit" Name="Bit">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-NumChannels" Name="NumChannels">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="4" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-CheckBox" Name="CheckBox">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" UIHint="CheckBox" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-OnOff" Name="OnOff">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Mode" Name="Mode">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Text="Off" Value="0" Id="%ENID%" />
+                  <Enumeration Text="On" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Auto" Value="2" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Text" Name="Text">
+                <TypeText SizeInBit="40" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Float" Name="Float">
+                <TypeFloat Encoding="IEEE-754 Single" minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Color" Name="Color">
+                <TypeColor Space="RGB" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Picture" Name="Picture">
+                <TypePicture HorizontalAlignment="Left" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Time" Name="Time">
+                <TypeTime SizeInBit="16" Unit="Seconds" minInclusive="0" maxInclusive="3600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-IpAddress" Name="IpAddress">
+                <TypeIPAddress AddressType="HostAddress" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Date" Name="Date">
+                <TypeDate Encoding="DPT 11" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <op:include href="module-prefix.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" prefix="BASE" />
+              <op:include href="hardware-values.include" xpath="//ApplicationProgram/Static/Parameters/*" type="parameter" prefix="MOD" />
+              <op:include href="hardware-values-templ.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" type="template" prefix="MOD" />
+            </Parameters>
+            <ParameterRefs>
+              <op:include href="module-prefix.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="BASE" />
+              <op:include href="hardware-values.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="MOD" />
+              <op:include href="hardware-values-templ.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" type="template" prefix="MOD" />
+            </ParameterRefs>
+            <Script>
+              // the module list is just generated for documents with a script
+            </Script>
+          </Static>
+          <Dynamic>
+            <op:include href="module-prefix.include" xpath="//ApplicationProgram/Dynamic/Channel" prefix="BASE" />
+            <op:include href="hardware-values.include" xpath="//ApplicationProgram/Dynamic/Channel" prefix="MOD" />
+            <Channel Id="%AID%_CH-2" Name="Other" Number="OTH" Text="Other module">
+              <ParameterBlock Id="%AID%_PB-2" Name="Block2" Text="Block2">
+                <ParameterSeparator Id="%AID%_PS-2" Text="Separator" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="%AID%_CH-3" Name="WrongNumber" Number="XYZ" Text="Wrong">
+              <ParameterBlock Id="%AID%_PB-3" Name="Block3" Text="Block3">
+                <ParameterSeparator Id="%AID%_PS-3" Text="Separator" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

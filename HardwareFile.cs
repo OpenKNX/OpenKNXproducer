@@ -95,7 +95,14 @@ namespace OpenKNXproducer
             try
             {
                 // ReadAllText removes a BOM
-                return JsonNode.Parse(File.ReadAllText(iFileName), documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
+                JsonNode lResult = JsonNode.Parse(File.ReadAllText(iFileName), documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
+                // texts are decoded when they are read, so an incomplete character like \ud800 is found now and not anywhere later on
+                lResult?.ToJsonString();
+                return lResult;
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new DocumentException($"File {iFileName} is not valid JSON: {e.Message}", e);
             }
             catch (JsonException e)
             {

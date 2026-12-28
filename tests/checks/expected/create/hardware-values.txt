@@ -1,0 +1,82 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency...
+  --> Channel number for Channel WrongNumber should be same as module prefix, but is XYZ. Use Number="%PREFIX%"
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Hardware configuration...
+  --> Device 'REG1-Base': unknown parameter MOD_Unknown
+  --> Device 'REG1-Base': value 9 of MOD_VisibleChannels has to be between 1 and 4
+  --> Device 'REG1-Base': value 7 of MOD_Mode is not contained in the enumeration
+  --> Device 'REG1-Base': value 'abcdef' of MOD_Text is longer than 5 characters
+  --> Device 'REG1-Base': value 100.5 of MOD_Float has to be between 0 and 100
+  --> Device 'REG1-Base': value 'red' of MOD_Color is not a color, use #RRGGBB
+  --> Device 'REG1-Base': MOD_Picture is a picture, it cannot be used as hardware value
+  --> Parameter MOD_TwoRefs has more than one ParameterRef, use MOD_TwoRefs:1 or MOD_TwoRefs:2
+  --> WARN 016: Parameter MOD_NotMarked is used as hardware value, but it is not marked with op:hardwareDefault
+  --> Device 'REG1-Base': value 5 of MOD_f2Channel has to be between 1 and 4
+  --> WARN 017: Module BUZZ is not part of this application, its hardware values are ignored
+  --> Device 'REG1-Base (TYPE)': value true of MOD_VisibleChannels is only allowed for parameters with 1 bit
+  --> Device 'REG1-Base (TYPE)': value false of MOD_Mode is only allowed for parameters with 1 bit
+  --> Device 'REG1-Base (TYPE)': value 5 of MOD_Text has to be a text
+  --> Device 'REG1-Base (TYPE)': value true of MOD_Float has to be a number
+  --> Device 'REG1-Base (TYPE)': value 255 of MOD_Color is not a color, use #RRGGBB
+  --> Device 'REG1-Base (TYPE)': value 2 of MOD_JustInChoose has to be between 0 and 1
+  --> Device 'REG1-Base (TYPE)': value 'true' of MOD_JustInAssign has to be a number
+  --> Device 'REG1-Base (TYPE)': value '00:10' of MOD_Time has to be a number
+  --> Device 'REG1-Base (TYPE)': value '192.168.1.300' of MOD_IpAddress is not an IP address, use xxx.xxx.xxx.xxx
+  --> Device 'REG1-Base (TYPE)': value 20260101 of MOD_Date has to be a text
+  --> Device 'REG1-Base (TYPE)': unknown parameter MOD_TwoRefs:3
+  --> Device 'REG1-Base (TYPE)': unknown parameter MOD_f1Channel:1
+  --> Device 'REG1-Base (TYPE)': unknown parameter BASE_ModuleEnabled_
+  --> Device 'REG1-Base (TYPE)': unknown parameter NoPrefix
+  --> Device 'REG1-Base (JSON)': value '5' of MOD_VisibleChannels has to be a number
+  --> Device 'REG1-Base (JSON)': value null of MOD_f1Channel has to be a number
+  --> Device 'REG1-Base (JSON)': value 1.5 of MOD_f2Channel has to be a number without decimals and exponent
+  --> Device 'REG1-Base (JSON)': value 1e2 of MOD_Time has to be a number without decimals and exponent
+  --> Device 'REG1-Base (JSON)': value 99999999999999999999 of MOD_Mode is not contained in the enumeration
+  --> Device 'REG1-Base (JSON)': value 1e400 of MOD_Float has to be between 0 and 100
+  --> Device 'REG1-Base (JSON)': value [...] of MOD_Color is not a color, use #RRGGBB
+  --> Device 'REG1-Base (JSON)': value {...} of MOD_Text has to be a text
+  --> Device 'REG1-Base (JSON)': value null of MOD_IpAddress is not an IP address, use xxx.xxx.xxx.xxx
+  --> Device 'REG1-Base (JSON)': value false of MOD_Date has to be a text
+  --> Device 'REG1-Base (JSON)': value -99999999999999999999 of MOD_JustInAssign is not contained in the enumeration
+  --> Parameter MOD_NobodyChoosesRef has more than one ParameterRef, use MOD_NobodyChoosesRef:1, MOD_NobodyChoosesRef:2 or MOD_NobodyChoosesRef:3
+  --> Parameter MOD_NotUsed is a hardware parameter, but it is not used in the dynamic part
+- Further messages during document processing... NONE
+Exit code: 1

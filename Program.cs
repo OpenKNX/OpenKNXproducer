@@ -598,6 +598,8 @@ namespace OpenKNXproducer
             Console.WriteLine("Reading and resolving xml file {0}", lFileName);
             ProcessInclude lInclude = ProcessInclude.Factory(opts.XmlFileName, "");
             lInclude.LoadAdvanced(lFileName);
+            // there are no devices, this just removes op:hardwareDefault
+            HardwareParameters.Collect(lInclude);
             lInclude.SetNamespace();
             XmlDocument lXml = lInclude.GetDocument();
             bool lSuccess = new SanityChecks(lInclude, false, WithComments(opts.CommentDebug, opts.Debug)).Run();

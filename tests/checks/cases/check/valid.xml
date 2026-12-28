@@ -51,7 +51,7 @@
             <Parameters>
               <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="Byte" ParameterType="M-00FA_A-0001-01-0000_PT-Byte" Text="Byte" Value="255" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-1000002" Name="Signed" ParameterType="M-00FA_A-0001-01-0000_PT-Signed" Text="Signed" Value="-128" />
-              <Parameter Id="M-00FA_A-0001-01-0000_P-1000003" Name="Enum" ParameterType="M-00FA_A-0001-01-0000_PT-Enum" Text="Enum" Value="3" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000003" Name="Enum" ParameterType="M-00FA_A-0001-01-0000_PT-Enum" Text="Enum" Value="3" op:hardwareDefault="true" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-1000004" Name="Text" ParameterType="M-00FA_A-0001-01-0000_PT-Text" Text="Text" Value="0123456789" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-1000005" Name="Float" ParameterType="M-00FA_A-0001-01-0000_PT-Float" Text="Float" Value="21.5" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-1000006" Name="Color" ParameterType="M-00FA_A-0001-01-0000_PT-Color" Text="Color" Value="#A0B1C2" />
@@ -160,7 +160,7 @@
                 <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="Separator" />
               </ParameterBlock>
             </ChannelIndependentBlock>
-            <Channel Id="M-00FA_A-0001-01-0000_CH-1" Name="Channel" Number="%UPDATE%" Text="Channel" TextParameterRefId="M-00FA_A-0001-01-0000_P-1000004_R-100000401">
+            <Channel op:hardwareDefault="true" Id="M-00FA_A-0001-01-0000_CH-1" Name="Channel" Number="%UPDATE%" Text="Channel" TextParameterRefId="M-00FA_A-0001-01-0000_P-1000004_R-100000401">
               <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-2" Name="InChannel" Text="InChannel">
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000002_R-100000201" />
               </ParameterBlock>

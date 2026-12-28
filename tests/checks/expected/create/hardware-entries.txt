@@ -48,5 +48,6 @@ Sanity checks...
   --> WARN 015: Device 'MY-DEVICE' is not part of the device registry
   --> Device 'MY-DEVICE': no 0x2511 is already used by 'SHELLY-PLUG-S-GEN3'
   --> Device 'MY-DEVICE': info 'FW498' and 'FW1044' have the same check number, choose a different info
+  --> WARN 017: Module SWA is not part of this application, its hardware values are ignored
 - Further messages during document processing... NONE
 Exit code: 1

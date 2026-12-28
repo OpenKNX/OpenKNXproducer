@@ -719,12 +719,6 @@ namespace OpenKNXproducer
         bool ProcessFinish(XmlNode iTargetNode)
         {
             Console.WriteLine("Processing merged file...");
-            // Console.WriteLine();
-            // Console.WriteLine(HardwareSupportCustom.OutputLong());
-            // Console.WriteLine();
-            // Console.WriteLine(HardwareSupportCustom.OutputShortCustom());
-            // Console.WriteLine();
-            // Console.WriteLine(HardwareSupportCustom.OutputShortC());
             ProcessConfig(iTargetNode);
             MergeParameterTypes();
             ReplaceKoTemplateFinal(iTargetNode);
@@ -806,6 +800,8 @@ namespace OpenKNXproducer
 
             // support ModuleCopy
             ExtendedEtsSupport.AddEtsExtensions(this, lApplicationVersion, lApplicationNumber);
+            // now all parameters have their final name, type and default
+            HardwareParameters.Collect(this);
 
             int lParameterSeparatorCount = 1;
             int lParameterBlockCount = 1;
