@@ -736,12 +736,12 @@ namespace OpenKNXproducer
                             lIdPart = "_P-";
                         }
                         lIdMatch = lIdPart + @"[1-3]?\d\d{6}";
-                        lIdMatchReadable = lIdPart + "tcccnnn$";
+                        lIdMatchReadable = lIdPart + "tcccnnn$ or tccnnnn$";
                         break;
                     case "ComObject":
                         lIdPart = "_O-";
                         lIdMatch = lIdPart + @"[1-3]?\d\d{6}";
-                        lIdMatchReadable = lIdPart + "tcccnnn$";
+                        lIdMatchReadable = lIdPart + "tcccnnn$ or tccnnnn$";
                         break;
                     case "ParameterType":
                         lIdPart = "_PT-";
@@ -759,7 +759,7 @@ namespace OpenKNXproducer
                         lIdPart = "_R-";
                         if (lId.Contains(lIdPart)) lIdPart = "";
                         lIdMatch = @"([1-3]?\d\d{6})_R-\1\d\d$";
-                        lIdMatchReadable = "tcccnnn_R-tcccnnnrr";
+                        lIdMatchReadable = "tcccnnn_R-tcccnnnrr or tccnnnn_R-tccnnnnrr";
                         break;
                     case "ParameterBlock":
                         lIdPart = "_PB-";
