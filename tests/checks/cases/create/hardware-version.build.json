@@ -1,0 +1,7 @@
+{
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "1.0.0",
+  "devices": [
+    { "id": "REG1-Base", "build": { "pioEnv": "release_REG1_BASE", "featureSet": "rp2040-tp" } }
+  ]
+}

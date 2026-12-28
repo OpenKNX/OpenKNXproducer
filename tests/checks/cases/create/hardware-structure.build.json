@@ -1,6 +1,6 @@
 {
   "OpenKnxContentType": "OpenKNX/Device",
-  "OpenKnxFormatVersion": 1,
+  "OpenKnxFormatVersion": "v2.0.0",
   "comment": "unknown",
   "devices": [
     5,
@@ -12,6 +12,11 @@
     { "id": "REG1-LAN-SEN-Multi", "build": { "pioEnv": "release_SEN", "featureSet": "esp32-ip", "onlyFor": 1, "fixedName": "yes" },
       "nowarn": [ { "regex": "(" }, { "id": 16, "regex": "(" }, { "id": 16, "text": "x" } ] },
     { "id": "DEV-A", "name": "A", "no": "0xF001", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_A", "featureSet": "esp32-ip" } },
-    { "id": "DEV-B", "name": "B", "no": "0xF001", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_B", "featureSet": "esp32-ip" } }
+    { "id": "DEV-B", "name": "B", "no": "0xF001", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_B", "featureSet": "esp32-ip" } },
+    { "id": "BAD_ID", "name": "", "no": "0xF003", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Eth", "info": "LAN", "typo": 1, "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Eth", "info": "WIFI", "typo": 1, "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" } },
+    { "id": "MY-DEVICE", "info": "A", "name": "My device", "no": "0xF004", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_A", "featureSet": "esp32-ip" } },
+    { "id": "MY-DEVICE", "info": "B", "name": "My device", "no": "0xF005", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_B", "featureSet": "esp32-ip" } }
   ]
 }

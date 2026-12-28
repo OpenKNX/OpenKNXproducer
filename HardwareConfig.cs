@@ -33,25 +33,27 @@ namespace OpenKNXproducer
             if (!sHasFile) return;
             var lEntries = HardwareFile.ReadEntries(lFileName);
             CheckDevices(lEntries, HardwareFile.ReadRegistry(CurrentDir));
-            Entries.AddRange(lEntries.Select(lItem => lItem.Entry));
+            Entries.AddRange(lEntries);
         }
 
         // matches all entries with the device registry and checks that they are unique
-        private static void CheckDevices(List<(HardwareEntry Entry, string Label)> iEntries, List<HardwareDevice> iRegistry)
+        private static void CheckDevices(List<HardwareEntry> iEntries, List<HardwareDevice> iRegistry)
         {
             Dictionary<string, string> lPioEnvs = new(StringComparer.Ordinal);
             // unregistered devices by number
             Dictionary<int, string> lOwnNumbers = [];
             List<HardwareEntry> lPrevious = [];
-            foreach (var (lEntry, lLabel) in iEntries)
+            foreach (HardwareEntry lEntry in iEntries)
             {
+                // messages about the device as such are the same for all its firmwares
+                string lDeviceName = lEntry.DeviceName;
                 HardwareDevice lDevice = lEntry.Id != ""
                     ? iRegistry.FirstOrDefault(lItem => lItem.Id == lEntry.Id)
                     : iRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number);
                 if (lDevice != null)
                 {
                     if (lEntry.Number != 0 && lEntry.Number != lDevice.Number)
-                        Fail("Device '{0}': id belongs to 0x{1:X4}, but no is 0x{2:X4}", lLabel, lDevice.Number, lEntry.Number);
+                        Fail("Device '{0}': id belongs to 0x{1:X4}, but no is 0x{2:X4}", lDeviceName, lDevice.Number, lEntry.Number);
                     lEntry.Id = lDevice.Id;
                     lEntry.Name = lDevice.Name;
                     lEntry.Number = lDevice.Number;
@@ -60,18 +62,18 @@ namespace OpenKNXproducer
                 {
                     // without id and a valid number there is already a message
                     if (lEntry.Id != "" || lEntry.Number != 0)
-                        Fail("Device '{0}' is not part of the device registry, it needs id, no and name", lLabel);
+                        Fail("Device '{0}' is not part of the device registry, it needs id, no and name", lDeviceName);
                 }
                 else
                 {
-                    Warn(15, lEntry, "Device '{0}' is not part of the device registry", lLabel);
+                    Warn(15, lEntry, "Device '{0}' is not part of the device registry", lDeviceName);
                     if (lEntry.Number != 0)
                     {
                         string lOwner = iRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number)?.Id;
                         if (lOwner == null && !lOwnNumbers.TryAdd(lEntry.Number, lEntry.Id) && lOwnNumbers[lEntry.Number] != lEntry.Id)
                             lOwner = lOwnNumbers[lEntry.Number];
                         if (lOwner != null)
-                            Fail("Device '{0}': no 0x{1:X4} is already used by '{2}'", lLabel, lEntry.Number, lOwner);
+                            Fail("Device '{0}': no 0x{1:X4} is already used by '{2}'", lDeviceName, lEntry.Number, lOwner);
                     }
                 }
 
@@ -79,14 +81,17 @@ namespace OpenKNXproducer
                 {
                     var lSameDevice = lPrevious.Where(lItem => lItem.Id == lEntry.Id && (lEntry.Id != "" || lItem.Number == lEntry.Number)).ToList();
                     if (lSameDevice.Any(lItem => lItem.Info == lEntry.Info))
-                        Fail("Device '{0}' is defined more than once, use info to distinguish several firmwares", lLabel);
+                        Fail("Device '{0}' is defined more than once, use info to distinguish several firmwares", lDeviceName);
                     else if (lSameDevice.FirstOrDefault(lItem => lItem.Key == lEntry.Key) is HardwareEntry lOther)
-                        Fail("Device '{0}': info '{1}' and '{2}' have the same check number, choose a different info", lLabel, lOther.Info, lEntry.Info);
+                        Fail("Device '{0}': info '{1}' and '{2}' have the same check number, choose a different info", lDeviceName, lOther.Info, lEntry.Info);
+                    // one device has just one DEVICE_NO, for registered devices it is the one of the registry
+                    if (lEntry.Number != 0 && lSameDevice.FirstOrDefault(lItem => lItem.Number != 0 && lItem.Number != lEntry.Number) is HardwareEntry lFirst)
+                        Fail("Device '{0}': no 0x{1:X4} differs from 0x{2:X4} in a previous entry", lDeviceName, lEntry.Number, lFirst.Number);
                     lPrevious.Add(lEntry);
                 }
 
-                if (lEntry.PioEnv != "" && !lPioEnvs.TryAdd(lEntry.PioEnv, lLabel))
-                    Fail("Device '{0}': pioEnv '{1}' is already used by '{2}'", lLabel, lEntry.PioEnv, lPioEnvs[lEntry.PioEnv]);
+                if (lEntry.PioEnv != "" && !lPioEnvs.TryAdd(lEntry.PioEnv, lEntry.Label))
+                    Fail("Device '{0}': pioEnv '{1}' is already used by '{2}'", lEntry.Label, lEntry.PioEnv, lPioEnvs[lEntry.PioEnv]);
             }
         }
 

@@ -13,7 +13,11 @@ namespace OpenKNXproducer
         public int Number;                    // DEVICE_NO
         public string[] OnlyFor = [];         // empty: all build kinds
         public JsonObject HwConfig = new();
+        public string DeviceName = "";        // how the JSON names the device: id, else no
         public readonly List<(uint Id, Regex Regex)> NoWarn = [];
+
+        /// <summary>Name of the entry in messages, unique for each firmware</summary>
+        public string Label => Info == "" ? DeviceName : $"{DeviceName} ({Info})";
 
         public string Title => Info == "" ? Name : $"{Name} ({Info})";
 
@@ -45,6 +49,9 @@ namespace OpenKNXproducer
     static class HardwareFile
     {
         private const string cContentType = "OpenKNX/ApplicationBuild";
+        // patterns of build.schema.json
+        private const string cNamePattern = @"^[A-Za-z0-9-]+\z";
+        private const string cVersionPattern = @"^v[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z";
         private static readonly string[] sFileFields = ["$schema", "OpenKnxContentType", "OpenKnxFormatVersion", "devices"];
         private static readonly string[] sDeviceFields = ["id", "no", "name", "info", "image", "text", "url", "build", "hwConfig", "removed", "nowarn"];
         private static readonly string[] sBuildFields = ["pioEnv", "featureSet", "firmwareName", "productName", "fixedName", "onlyFor", "debugFor"];
@@ -128,12 +135,11 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
-        /// Entries of the build JSON as they are written there, without any information of the registry.
-        /// Each entry comes with its label for messages.
+        /// Entries of the build JSON as they are written there, without any information of the registry
         /// </summary>
-        public static List<(HardwareEntry Entry, string Label)> ReadEntries(string iFileName)
+        public static List<HardwareEntry> ReadEntries(string iFileName)
         {
-            List<(HardwareEntry, string)> lResult = [];
+            List<HardwareEntry> lResult = [];
             string lFile = Path.GetFileName(iFileName);
             if (Parse(iFileName) is not JsonObject lRoot)
             {
@@ -144,7 +150,13 @@ namespace OpenKNXproducer
             ReadString(lRoot, "$schema", lFile);
             if (ReadString(lRoot, "OpenKnxContentType", lFile, iRequired: true) is string lType && lType != cContentType)
                 HardwareConfig.Fail($"{lFile}: OpenKnxContentType has to be '{cContentType}', but is '{lType}'");
-            ReadString(lRoot, "OpenKnxFormatVersion", lFile, iRequired: true);
+            if (ReadString(lRoot, "OpenKnxFormatVersion", lFile, iRequired: true) is string lVersion)
+            {
+                if (!Regex.IsMatch(lVersion, cVersionPattern))
+                    HardwareConfig.Fail($"{lFile}: OpenKnxFormatVersion has to be like v1.0.0, but is '{lVersion}'");
+                else if (!lVersion.StartsWith("v1."))
+                    HardwareConfig.Fail($"{lFile}: OpenKnxFormatVersion '{lVersion}' is not supported, this producer supports just v1");
+            }
             if (lRoot["devices"] is not JsonArray lDevices || lDevices.Count == 0)
             {
                 HardwareConfig.Fail($"{lFile}: devices has to be an array with at least one device");
@@ -157,41 +169,45 @@ namespace OpenKNXproducer
                     HardwareConfig.Fail($"{lFile}: devices[{lIndex}] has to be an object");
                     continue;
                 }
-                string lLabel = GetString(lDevice["id"]) ?? GetString(lDevice["no"]) ?? $"devices[{lIndex}]";
-                lResult.Add((ReadEntry(lDevice, $"Device '{lLabel}'"), lLabel));
+                lResult.Add(ReadEntry(lDevice, lIndex));
             }
             return lResult;
         }
 
-        private static HardwareEntry ReadEntry(JsonObject iDevice, string iContext)
+        private static HardwareEntry ReadEntry(JsonObject iDevice, int iIndex)
         {
             HardwareEntry lEntry = new() { Json = iDevice };
-            CheckFields(iDevice, sDeviceFields, iContext, "");
-            lEntry.Id = ReadString(iDevice, "id", iContext) ?? "";
-            lEntry.Name = ReadString(iDevice, "name", iContext) ?? "";
-            lEntry.Image = ReadString(iDevice, "image", iContext) ?? "";
-            lEntry.Text = ReadString(iDevice, "text", iContext) ?? "";
-            lEntry.Url = ReadString(iDevice, "url", iContext) ?? "";
+            // all messages use the label, so we need its parts first
+            string lId = GetString(iDevice["id"]);
+            lEntry.DeviceName = !string.IsNullOrEmpty(lId) ? lId : GetString(iDevice["no"]) ?? $"devices[{iIndex}]";
+            if (GetString(iDevice["info"]) is string lValidInfo && Regex.IsMatch(lValidInfo, cNamePattern))
+                lEntry.Info = lValidInfo;
+            string lContext = $"Device '{lEntry.Label}'";
+            CheckFields(iDevice, sDeviceFields, lContext, "");
+            // an invalid id is kept, otherwise there would be misleading messages about a missing one
+            lEntry.Id = ReadString(iDevice, "id", lContext) ?? "";
+            if (lId != null && !Regex.IsMatch(lId, cNamePattern))
+                HardwareConfig.Fail($"{lContext}: id may just contain A-Z, a-z, 0-9 and -, but is '{lId}'");
+            lEntry.Name = ReadString(iDevice, "name", lContext) ?? "";
+            CheckNotEmpty(iDevice, "name", lContext);
+            lEntry.Image = ReadString(iDevice, "image", lContext) ?? "";
+            lEntry.Text = ReadString(iDevice, "text", lContext) ?? "";
+            lEntry.Url = ReadString(iDevice, "url", lContext) ?? "";
             if (!iDevice.ContainsKey("id") && !iDevice.ContainsKey("no"))
-                HardwareConfig.Fail($"{iContext}: id or no is required");
-            if (ReadString(iDevice, "no", iContext) is string lNumber)
+                HardwareConfig.Fail($"{lContext}: id or no is required");
+            if (ReadString(iDevice, "no", lContext) is string lNumber)
             {
                 lEntry.Number = ParseNumber(lNumber);
                 if (lEntry.Number == 0)
-                    HardwareConfig.Fail($"{iContext}: no has to be like 0x0400 (4 hex digits with capital letters, not 0x0000 or 0xFFFF), but is '{lNumber}'");
+                    HardwareConfig.Fail($"{lContext}: no has to be like 0x0400 (4 hex digits with capital letters, not 0x0000 or 0xFFFF), but is '{lNumber}'");
             }
-            if (ReadString(iDevice, "info", iContext) is string lInfo)
-            {
-                if (Regex.IsMatch(lInfo, @"^[A-Za-z0-9-]+\z"))
-                    lEntry.Info = lInfo;
-                else
-                    HardwareConfig.Fail($"{iContext}: info may just contain A-Z, a-z, 0-9 and -, but is '{lInfo}'");
-            }
-            if (ReadObject(iDevice, "build", iContext, iRequired: true) is JsonObject lBuild)
-                ReadBuild(lEntry, lBuild, iContext);
-            lEntry.HwConfig = ReadObject(iDevice, "hwConfig", iContext) ?? new JsonObject();
-            ReadObject(iDevice, "removed", iContext);
-            ReadNoWarn(lEntry, iDevice, iContext);
+            if (ReadString(iDevice, "info", lContext) is string lInfo && lEntry.Info != lInfo)
+                HardwareConfig.Fail($"{lContext}: info may just contain A-Z, a-z, 0-9 and -, but is '{lInfo}'");
+            if (ReadObject(iDevice, "build", lContext, iRequired: true) is JsonObject lBuild)
+                ReadBuild(lEntry, lBuild, lContext);
+            lEntry.HwConfig = ReadObject(iDevice, "hwConfig", lContext) ?? new JsonObject();
+            ReadObject(iDevice, "removed", lContext);
+            ReadNoWarn(lEntry, iDevice, lContext);
             return lEntry;
         }
 
@@ -200,6 +216,7 @@ namespace OpenKNXproducer
             const string cPath = "build.";
             CheckFields(iBuild, sBuildFields, iContext, cPath);
             iEntry.PioEnv = ReadString(iBuild, "pioEnv", iContext, cPath, true) ?? "";
+            CheckNotEmpty(iBuild, "pioEnv", iContext, cPath);
             ReadString(iBuild, "featureSet", iContext, cPath, true);
             ReadString(iBuild, "firmwareName", iContext, cPath);
             ReadString(iBuild, "productName", iContext, cPath);
@@ -258,6 +275,12 @@ namespace OpenKNXproducer
             foreach (var lProperty in iObject)
                 if (!iKnown.Contains(lProperty.Key))
                     HardwareConfig.Fail($"{iContext}: unknown field '{iPath}{lProperty.Key}'");
+        }
+
+        private static void CheckNotEmpty(JsonObject iObject, string iName, string iContext, string iPath = "")
+        {
+            if (GetString(iObject[iName]) == "")
+                HardwareConfig.Fail($"{iContext}: {iPath}{iName} must not be empty");
         }
 
         // null, if the field is missing or has the wrong type

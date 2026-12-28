@@ -42,7 +42,7 @@ Sanity checks...
 - Hardware configuration...
   --> hardware-structure.build.json: unknown field 'comment'
   --> hardware-structure.build.json: OpenKnxContentType has to be 'OpenKNX/ApplicationBuild', but is 'OpenKNX/Device'
-  --> hardware-structure.build.json: OpenKnxFormatVersion has to be a string
+  --> hardware-structure.build.json: OpenKnxFormatVersion 'v2.0.0' is not supported, this producer supports just v1
   --> hardware-structure.build.json: devices[0] has to be an object
   --> Device 'devices[1]': id or no is required
   --> Device 'REG1-Base': name has to be a string
@@ -59,6 +59,13 @@ Sanity checks...
   --> Device 'REG1-LAN-SEN-Multi': nowarn.id has to be the number of a warning
   --> Device 'REG1-LAN-SEN-Multi': nowarn.regex '(' is not a valid regular expression
   --> Device 'REG1-LAN-SEN-Multi': unknown field 'nowarn.text'
+  --> Device 'BAD_ID': id may just contain A-Z, a-z, 0-9 and -, but is 'BAD_ID'
+  --> Device 'BAD_ID': name must not be empty
+  --> Device 'BAD_ID': build.pioEnv must not be empty
+  --> Device 'REG1-Eth (LAN)': unknown field 'typo'
+  --> Device 'REG1-Eth (WIFI)': unknown field 'typo'
   --> Device 'DEV-B': no 0xF001 is already used by 'DEV-A'
+  --> Device 'REG1-Eth (WIFI)': pioEnv 'release_ETH' is already used by 'REG1-Eth (LAN)'
+  --> Device 'MY-DEVICE': no 0xF005 differs from 0xF004 in a previous entry
 - Further messages during document processing... NONE
 Exit code: 1
