@@ -37,10 +37,10 @@ namespace OpenKNXproducer
         [GeneratedRegex(@"%(Z{1,4})%")]
         public static partial Regex ChannelLetterPattern();
 
-        [GeneratedRegex(@"%!K(\d{1,3})!C(\d{1,4})!(\w*)!%")]
+        [GeneratedRegex(@"%!K(\d{1,4})!C(\d{1,4})!(\w*)!%")]
         public static partial Regex KoTemplateFinal();
 
-        [GeneratedRegex(@"%K(\d{1,3})%")]
+        [GeneratedRegex(@"%K(\d{1,4})%")]
         public static partial Regex KoTemplate();
 
         [GeneratedRegex(@"!?\[.*\]\(.*\)")]
