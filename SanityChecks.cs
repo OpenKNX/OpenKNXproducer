@@ -899,7 +899,7 @@ namespace OpenKNXproducer
             // each match starts with a dash, this includes also Ids of Hardware
             foreach (XmlAttribute lNode in mXml.AttributesWith("-"))
             {
-                if (lNode.Value != null)
+                if (lNode.Value != null && !HardwareGenerator.IsUserText(lNode))
                 {
                     var lMatch = regex3.Match(lNode.Value);
                     if (lMatch.Success)
@@ -1144,6 +1144,8 @@ namespace OpenKNXproducer
             Regex lConfigName = FastRegex.ConfigName();
             foreach (XmlAttribute lAttr in mXml.AttributesWith("%"))
             {
+                // i.e. a url with %20
+                if (HardwareGenerator.IsUserText(lAttr)) continue;
                 Match lMatch = lConfigName.Match(lAttr.Value);
                     if (lMatch.Success)
                         mCheck.WriteWarn(2, "The value {0} of attribute {1} in node {2} might be an unreplaced config entry", lAttr.Value, lAttr.Name, lAttr.OwnerElement.Name);

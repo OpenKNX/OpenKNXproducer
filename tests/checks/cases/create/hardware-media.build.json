@@ -1,0 +1,69 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "REG1-Base",
+      "image": "Images/device.png",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "url": "https://device.openknx.de/X?a=1&b=\"2\"<ä>\\%HwUrlJson%",
+      "build": { "pioEnv": "release_BASE", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "image": "Images/same-device.png",
+      "text": "c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c\nZeilenumbruch an Stelle 256",
+      "url": "https://x.de/a%20b%20c",
+      "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-LAN-SEN-Multi",
+      "image": "Images/second/device.png",
+      "text": "Erste Zeile\r\nZweite Zeile\nWort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünfx",
+      "build": { "pioEnv": "release_MULTI", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "SHELLY-PLUG-S-GEN3",
+      "image": "Images/wide.png",
+      "text": "Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wortx",
+      "build": { "pioEnv": "release_PLUG", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "SHELLY-PLUS-1",
+      "image": "Images/wide.png",
+      "text": "Titel\nWort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünf Wort fünfx",
+      "build": { "pioEnv": "release_PLUS_1", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "SHELLY-PLUS-1",
+      "info": "WIFI",
+      "image": "Images/wide-nowarn.png",
+      "url": "https://x.de/doc-2026-12-2901",
+      "build": { "pioEnv": "release_PLUS_1_WIFI", "featureSet": "esp32-ip" },
+      "nowarn": [
+        { "id": 18 }
+      ]
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "JPEG",
+      "image": "Images/photo.jpeg",
+      "text": "\"%HwKey%\" & <%HwText2%>\n100 % 50%",
+      "build": { "pioEnv": "release_JPEG", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "NOTHING",
+      "build": { "pioEnv": "release_NOTHING", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "BIG",
+      "image": "Images/inactive.png",
+      "text": "Just for Big",
+      "url": "https://x.de/big",
+      "build": { "pioEnv": "release_BIG", "featureSet": "esp32-ip", "onlyFor": "Big" }
+    }
+  ]
+}

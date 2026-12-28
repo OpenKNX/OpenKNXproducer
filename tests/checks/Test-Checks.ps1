@@ -6,7 +6,7 @@
   the subdirectory is the verb). The complete output of the sanity checks and the exit code are
   compared with the files in "expected". If there is also an expected debug.xml, header file (.h)
   or hardware proposal (.build.proposal.json), it is compared, too. The output names all written
-  proposals and all build JSONs which were changed. Documents for the verb "baggages" are markdown files, here all created help
+  proposals, all copied baggages and all build JSONs which were changed. Documents for the verb "baggages" are markdown files, here all created help
   texts are compared.
 .PARAMETER Name
   Run only these cases (file name without extension).
@@ -109,6 +109,13 @@ foreach ($lCase in $lCases) {
     foreach ($lFile in Get-ChildItem $lCase.Directory -Filter "*.build.json") {
         if ((Get-FileHash $lFile.FullName).Hash -ne (Get-FileHash (Join-Path $lWorkDir $lFile.Name)).Hash) { $lOutput += "Changed: $($lFile.Name)`n" }
     }
+    # all copied files, the producer creates the names for the pictures of the hardware page
+    $lBaggagesDir = Join-Path $lWorkDir "$($lCase.BaseName).baggages"
+    if ($lVerb -eq "create" -and (Test-Path $lBaggagesDir)) {
+        foreach ($lFile in Get-ChildItem $lBaggagesDir -File -Recurse | Sort-Object FullName) {
+            $lOutput += "Baggage: $($lFile.FullName.Substring($lBaggagesDir.Length + 1).Replace("\", "/")), $($lFile.Length) bytes`n"
+        }
+    }
     [System.IO.File]::WriteAllText("$lActual.txt", $lOutput, $lUtf8)
     $lFiles = @(".txt")
     if (Test-Path "$lExpected.build.proposal.json") {
@@ -129,6 +136,8 @@ foreach ($lCase in $lCases) {
         $lFiles += ".debug.xml"
         $lDebugXml = Join-Path $lWorkDir "$($lCase.BaseName).debug.xml"
         $lText = if (Test-Path $lDebugXml) { Get-DebugXml $lDebugXml } else { "" }
+        # write time of the copied files
+        if ($lVerb -eq "create") { $lText = $lText -replace 'TimeInfo="[^"]*"', 'TimeInfo="*"' }
         [System.IO.File]::WriteAllText("$lActual.debug.xml", $lText, $lUtf8)
     }
     if (Test-Path "$lExpected.h") {

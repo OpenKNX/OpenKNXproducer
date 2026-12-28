@@ -1,0 +1,77 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "REG1-Eth",
+      "info": "MISSING",
+      "image": "Images/missing.png",
+      "build": { "pioEnv": "release_MISSING", "featureSet": "esp32-ip", "onlyFor": "Big" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "GIF",
+      "image": "Images/picture.gif",
+      "build": { "pioEnv": "release_GIF", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "PNG",
+      "image": "Images/damaged.png",
+      "build": { "pioEnv": "release_PNG", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "JPG",
+      "image": "Images/damaged.jpg",
+      "build": { "pioEnv": "release_JPG", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "EMPTY",
+      "image": "Images/empty.png",
+      "build": { "pioEnv": "release_EMPTY", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "NO-BLANK",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "url": "ftp://x.de",
+      "build": { "pioEnv": "release_NO_BLANK", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "SECOND-PART",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "url": "https://x.de/a b",
+      "build": { "pioEnv": "release_SECOND_PART", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "LONG",
+      "url": "https://x.de/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "build": { "pioEnv": "release_LONG", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "NO-VALUES",
+      "image": "",
+      "text": "",
+      "url": "",
+      "build": { "pioEnv": "release_NO_VALUES", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "SAME-HASH-1",
+      "image": "Images/collision-1.png",
+      "build": { "pioEnv": "release_SAME_HASH_1", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "SAME-HASH-2",
+      "image": "Images/collision-2.png",
+      "build": { "pioEnv": "release_SAME_HASH_2", "featureSet": "esp32-ip" }
+    }
+  ]
+}

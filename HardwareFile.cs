@@ -53,6 +53,8 @@ namespace OpenKNXproducer
         // patterns of build.schema.json
         private const string cNamePattern = @"^[A-Za-z0-9-]+\z";
         private const string cVersionPattern = @"^v[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z";
+        private const string cUrlPattern = @"^https?://\S+\z";
+        private const int cMaxUrlLength = 255;
         private static readonly string[] sFileFields = ["$schema", "OpenKnxContentType", "OpenKnxFormatVersion", "devices"];
         private static readonly string[] sDeviceFields = ["id", "no", "name", "info", "image", "text", "url", "build", "hwConfig", "removed", "nowarn"];
         private static readonly string[] sBuildFields = ["pioEnv", "featureSet", "firmwareName", "productName", "fixedName", "onlyFor", "debugFor"];
@@ -83,10 +85,13 @@ namespace OpenKNXproducer
         }
 
         /// <summary>FNV-1a with 32 bit over UTF-8</summary>
-        public static uint Fnv1a(string iText)
+        public static uint Fnv1a(string iText) => Fnv1a(Encoding.UTF8.GetBytes(iText));
+
+        /// <summary>FNV-1a with 32 bit</summary>
+        public static uint Fnv1a(byte[] iData)
         {
             uint lHash = 2166136261;
-            foreach (byte lByte in Encoding.UTF8.GetBytes(iText))
+            foreach (byte lByte in iData)
                 lHash = unchecked((lHash ^ lByte) * 16777619);
             return lHash;
         }
@@ -214,6 +219,10 @@ namespace OpenKNXproducer
             CheckCharacters("name", lEntry.Name, lContext);
             CheckCharacters("text", lEntry.Text, lContext);
             CheckCharacters("url", lEntry.Url, lContext);
+            CheckNotEmpty(iDevice, "image", lContext);
+            CheckNotEmpty(iDevice, "text", lContext);
+            if (GetString(iDevice["url"]) is string lUrl && (lUrl.Length > cMaxUrlLength || !Regex.IsMatch(lUrl, cUrlPattern)))
+                HardwareConfig.Fail($"{lContext}: url has to start with http:// or https://, without blanks and with at most {cMaxUrlLength} characters, but is '{lUrl}'");
             if (!iDevice.ContainsKey("id") && !iDevice.ContainsKey("no"))
                 HardwareConfig.Fail($"{lContext}: id or no is required");
             if (ReadString(iDevice, "no", lContext) is string lNumber)

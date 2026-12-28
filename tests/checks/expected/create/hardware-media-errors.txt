@@ -1,0 +1,59 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity...
+  --> M-00FA_A-0001-01-0000_P-1000099_R-100009901 is referenced in ParameterRefRef , but not defined
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Hardware configuration...
+  --> Device 'REG1-Eth (NO-BLANK)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'ftp://x.de'
+  --> Device 'REG1-Eth (SECOND-PART)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'https://x.de/a b'
+  --> Device 'REG1-Eth (LONG)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'https://x.de/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  --> Device 'REG1-Eth (NO-VALUES)': image must not be empty
+  --> Device 'REG1-Eth (NO-VALUES)': text must not be empty
+  --> Device 'REG1-Eth (NO-VALUES)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is ''
+  --> Device 'REG1-Eth (NO-BLANK)': text does not fit into two parts of 255 characters
+  --> Device 'REG1-Eth (SECOND-PART)': text does not fit into two parts of 255 characters
+  --> Device 'REG1-Eth (MISSING)': image Images/missing.png does not exist
+  --> Device 'REG1-Eth (GIF)': image Images/picture.gif has to be a PNG or JPEG file
+  --> Device 'REG1-Eth (PNG)': image Images/damaged.png has to be a PNG or JPEG file
+  --> Device 'REG1-Eth (JPG)': image Images/damaged.jpg has to be a PNG or JPEG file
+  --> Device 'REG1-Eth (EMPTY)': image Images/empty.png has to be a PNG or JPEG file
+  --> Device 'REG1-Eth (SAME-HASH-2)': images Images/collision-1.png and Images/collision-2.png have the same check number, change one of them
+- Further messages during document processing... NONE
+Exit code: 1
+Proposal file: hardware-media-errors.build.proposal.json
