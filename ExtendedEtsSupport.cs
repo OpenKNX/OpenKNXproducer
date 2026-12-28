@@ -464,7 +464,7 @@ static class ExtendedEtsSupport
             case "TypeNumber":
             case "TypeRestriction":
                 _ = long.TryParse(iValue, out long lInt);
-                return lInt.ToString();
+                return lInt.ToString(CultureInfo.InvariantCulture);
             case "TypeFloat":
                 _ = double.TryParse(iValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double lFloat);
                 return lFloat.ToString(CultureInfo.InvariantCulture);
@@ -472,7 +472,7 @@ static class ExtendedEtsSupport
                 if (iValue.Length == 7 && iValue.StartsWith('#')) iValue = iValue[1..];
                 if (iValue.Length == 6) iValue = "FF" + iValue;
                 _ = int.TryParse(iValue, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int lColor);
-                return lColor.ToString();
+                return lColor.ToString(CultureInfo.InvariantCulture);
             case "TypePicture":
                 return "";
             default:

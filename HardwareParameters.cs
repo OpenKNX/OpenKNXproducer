@@ -373,7 +373,8 @@ namespace OpenKNXproducer
                 if (lName.StartsWith(cModuleSwitch, StringComparison.Ordinal))
                 {
                     // a switch without ParameterRef is not part of the module list, so there is nothing to switch
-                    if (lIsUsed || (sMarkedSwitches.Contains(lName) && lRefs.Count > 0)) lSwitches.Add(Find(lName));
+                    // Find is null for a name with ':', which is reserved for the suffix of a ParameterRef
+                    if ((lIsUsed || (sMarkedSwitches.Contains(lName) && lRefs.Count > 0)) && Find(lName) is HardwareParameter lSwitch) lSwitches.Add(lSwitch);
                     continue;
                 }
                 if (!lIsUsed && !sMarkedParameters.Contains(lNode)) continue;
@@ -384,7 +385,8 @@ namespace OpenKNXproducer
                 }
                 if (CheckRefNames(lName)) continue;
                 HardwareParameter lParameter = Find(lName);
-                if (lParameter.TypeError == null) All.Add(lParameter);
+                if (lParameter == null) HardwareConfig.Fail("Parameter {0} cannot be used as hardware value, its name contains ':'", lName);
+                else if (lParameter.TypeError == null) All.Add(lParameter);
                 else HardwareConfig.Fail("Parameter {0}", lParameter.TypeError);
             }
             All.AddRange(lSwitches);
