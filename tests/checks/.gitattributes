@@ -1,2 +1,4 @@
 # expected files are compared byte by byte
 expected/** -text
+# build JSONs are inputs and outputs of the proposal, their line endings matter
+cases/**/*.build.json -text

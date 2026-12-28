@@ -144,11 +144,12 @@ namespace OpenKNXproducer
         /// <summary>
         /// Entries of the build JSON as they are written there, without any information of the registry
         /// </summary>
-        public static List<HardwareEntry> ReadEntries(string iFileName)
+        public static List<HardwareEntry> ReadEntries(string iFileName, out JsonNode oDocument)
         {
             List<HardwareEntry> lResult = [];
             string lFile = Path.GetFileName(iFileName);
-            if (Parse(iFileName) is not JsonObject lRoot)
+            oDocument = Parse(iFileName);
+            if (oDocument is not JsonObject lRoot)
             {
                 HardwareConfig.Fail($"{lFile}: the content has to be an object");
                 return lResult;

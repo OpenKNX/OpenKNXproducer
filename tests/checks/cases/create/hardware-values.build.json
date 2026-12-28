@@ -40,7 +40,8 @@
         "MOD_f1Channel:1": 1,
         "BASE_ModuleEnabled_": true,
         "NoPrefix": 1
-      }
+      },
+      "removed": { "MOD_Gone": "x" }
     },
     {
       "id": "REG1-Base",
@@ -90,7 +91,14 @@
         "MOD_NotMarkedNoWarn": 1,
         "BUZZ_VisibleChannels": 1,
         "QUIET_VisibleChannels": 1
-      }
+      },
+      "removed": { "MOD_Mode": 2, "MOD_OldOne": 3, "BUZZ_Mode": 1 }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "BROKEN",
+      "build": { "pioEnv": "release_BROKEN", "featureSet": "esp32-ip" },
+      "hwConfig": [ 1 ]
     }
   ]
 }

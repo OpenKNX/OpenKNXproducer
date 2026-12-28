@@ -42,3 +42,4 @@ Sanity checks...
 - Hardware configuration... OK
 - Further messages during document processing... NONE
 Exit code: 1
+Proposal file: hardware-kind.build.proposal.json

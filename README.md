@@ -55,7 +55,7 @@ This tool also creates a header file with defines for all parameter and communic
 
 ### Hardware configuration
 
-An application may support several devices, which differ in the number of channels or in the available modules. The file `<OAM>.build.json` next to the main XML describes all these devices and their values. There is one file for all build kinds: `Shelly.build.json` belongs to `Shelly.xml` and `Shelly-Release.xml`. Without this file nothing changes. Its format is described by `build.schema.json` and `Hardwarekonfiguration.md` in OGM-Common.
+An application may support several devices, which differ in the number of channels or in the available modules. The file `<OAM>.build.json` next to the main XML describes all these devices and their values. There is one file for all build kinds: `Shelly.build.json` belongs to `Shelly.xml` and `Shelly-Release.xml`. Without this file nothing changes in the result. Its format is described by `build.schema.json` and `Hardwarekonfiguration.md` in OGM-Common.
 
 ```json
 "hwConfig": {
@@ -63,6 +63,12 @@ An application may support several devices, which differ in the number of channe
   "SWA_HardwareVariantCanMeasure": true,
   "BASE_ModuleEnabled_SHC": false
 }
+```
+
+Each run of `create` writes `<OAM>.build.proposal.json` next to it, also if there are errors. It contains the build JSON, completed by all parameters marked with `op:hardwareDefault` and their defaults. Parameters which do not exist any more are moved to `removed`, but not those of modules which are not part of the application. The developer takes over the changes by hand, the producer never changes `<OAM>.build.json`. Without a build JSON the proposal contains a sample entry, it is just written for documents whose `op:minOpenKNXproducerVersion` is at least 4.6.0. The proposal does not belong into the repository, add this line to `.gitignore`:
+
+```
+**/*.build.proposal.json
 ```
 
 `hwConfig` contains parameters with their final names, for channels names like `SWA_f1Something`. If a parameter has more than one `ParameterRef`, the name needs the suffix `:n` with the last two digits of the `Id` of the `ParameterRef`, e.g. `MOD_Name:2`.

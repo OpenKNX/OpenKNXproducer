@@ -1,0 +1,29 @@
+{
+  "$schema": "../lib/OGM-Common/scripts/setup/build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "MY-DEVICE",
+      "name": "My device",
+      "no": "0xF001",
+      "build": { "pioEnv": "release_MY_DEVICE", "featureSet": "rp2040-tp" },
+      "hwConfig": {
+        "MOD_VisibleChannels": 2,
+        "MOD_Mode": 1,
+        "MOD_Text": "abc",
+        "MOD_Float": 1.5,
+        "MOD_Color": "#FF8000",
+        "MOD_NotUsed": 0,
+        "MOD_JustInChoose": false,
+        "MOD_JustInAssign": false,
+        "MOD_Time": 60,
+        "MOD_IpAddress": "192.168.1.1",
+        "MOD_Date": "2026-01-01",
+        "MOD_f1Channel": 1,
+        "MOD_f2Channel": 2,
+        "BASE_ModuleEnabled_MOD": true
+      }
+    }
+  ]
+}

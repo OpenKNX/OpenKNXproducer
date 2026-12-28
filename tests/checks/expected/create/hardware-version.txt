@@ -43,3 +43,4 @@ Sanity checks...
   --> hardware-version.build.json: OpenKnxFormatVersion has to be like v1.0.0, but is '1.0.0'
 - Further messages during document processing... NONE
 Exit code: 1
+Proposal file: hardware-version.build.proposal.json

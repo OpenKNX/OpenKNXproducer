@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  --> Device 'REG1-Eth (BROKEN)': hwConfig has to be an object
   --> Device 'REG1-Base': unknown parameter MOD_Unknown
   --> Device 'REG1-Base': value 9 of MOD_VisibleChannels has to be between 1 and 4
   --> Device 'REG1-Base': value 7 of MOD_Mode is not contained in the enumeration
@@ -80,3 +81,4 @@ Sanity checks...
   --> Parameter MOD_NotUsed is a hardware parameter, but it is not used in the dynamic part
 - Further messages during document processing... NONE
 Exit code: 1
+Proposal file: hardware-values.build.proposal.json

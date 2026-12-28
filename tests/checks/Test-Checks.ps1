@@ -4,8 +4,9 @@
 .DESCRIPTION
   Builds the producer from the working tree and runs it for each document in "cases" (the name of
   the subdirectory is the verb). The complete output of the sanity checks and the exit code are
-  compared with the files in "expected". If there is also an expected debug.xml or header file (.h),
-  it is compared, too. Documents for the verb "baggages" are markdown files, here all created help
+  compared with the files in "expected". If there is also an expected debug.xml, header file (.h)
+  or hardware proposal (.build.proposal.json), it is compared, too. The output names all written
+  proposals and all build JSONs which were changed. Documents for the verb "baggages" are markdown files, here all created help
   texts are compared.
 .PARAMETER Name
   Run only these cases (file name without extension).
@@ -89,6 +90,7 @@ foreach ($lCase in $lCases) {
         $lArguments = "-d $($lCase.Name) -b $($lCase.BaseName) -p TST"
         if ($lCase.BaseName -eq "stop-missing-file") { Remove-Item (Join-Path $lWorkDir $lCase.Name) }
     }
+    Get-ChildItem $lWorkDir -Filter "*.build.proposal.json" | Remove-Item
     $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" $lVerb $lArguments" `
         -WorkingDirectory $lWorkDir -NoNewWindow -PassThru `
         -RedirectStandardOutput "$lActual.console.log" -RedirectStandardError "$lActual.error.log"
@@ -100,8 +102,29 @@ foreach ($lCase in $lCases) {
             $lOutput += "`n=== $($lFile.Name)`n" + [System.IO.File]::ReadAllText($lFile.FullName).Replace("`r`n", "`n")
         }
     }
+    # the proposal is named after the OAM, which may differ from the name of the case
+    $lProposals = @(Get-ChildItem $lWorkDir -Filter "*.build.proposal.json" | Sort-Object Name)
+    foreach ($lFile in $lProposals) { $lOutput += "Proposal file: $($lFile.Name)`n" }
+    # the producer must never change a build JSON
+    foreach ($lFile in Get-ChildItem $lCase.Directory -Filter "*.build.json") {
+        if ((Get-FileHash $lFile.FullName).Hash -ne (Get-FileHash (Join-Path $lWorkDir $lFile.Name)).Hash) { $lOutput += "Changed: $($lFile.Name)`n" }
+    }
     [System.IO.File]::WriteAllText("$lActual.txt", $lOutput, $lUtf8)
     $lFiles = @(".txt")
+    if (Test-Path "$lExpected.build.proposal.json") {
+        $lFiles += ".build.proposal.json"
+        $lText = ""
+        if ($lProposals.Count -eq 1) {
+            # byte by byte, because line endings and BOM matter
+            Copy-Item $lProposals[0].FullName "$lActual.build.proposal.json"
+            # without build JSON the line endings are those of the system
+            if (-not (Test-Path ($lProposals[0].FullName -replace '\.proposal\.json$', '.json'))) {
+                $lText = [System.IO.File]::ReadAllText($lProposals[0].FullName).Replace("`r`n", "`n")
+                [System.IO.File]::WriteAllText("$lActual.build.proposal.json", $lText, $lUtf8)
+            }
+        }
+        else { [System.IO.File]::WriteAllText("$lActual.build.proposal.json", "", $lUtf8) }
+    }
     if (Test-Path "$lExpected.debug.xml") {
         $lFiles += ".debug.xml"
         $lDebugXml = Join-Path $lWorkDir "$($lCase.BaseName).debug.xml"

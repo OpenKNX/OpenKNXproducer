@@ -29,6 +29,7 @@ The exit code is 0 if everything is identical, otherwise 1.
 - `valid.xml` and `limits.xml` have no errors, so there must not be any message.
 - `stop-*.xml` contains errors which make further processing impossible: the producer stops with a clear message (exit code 2).
 - For some documents there is also an expected `debug.xml`, because the checks change the document (values are corrected, comments are added and `op:` attributes are removed) or because the generated content is tested (`module-prefix`).
+- For some documents there is an expected `<document>.build.proposal.json`, it is compared byte by byte (without build JSON the line endings are ignored). The output also names every written proposal (after the OAM, not the document) and every build JSON which was changed.
 - `header-signed` and `header-types` have an expected header file (`.h`), because the generated macros are tested.
 
 `expected` contains the **current** behaviour, even where a message could be better. The exit codes of `check` are 1 for "no errors" and 0 for "errors".
@@ -44,4 +45,4 @@ Output of the last run is in `.cache/actual`.
 
 Add a document to `cases/check` or `cases/create` and run the script with `-Name <document> -Update`. Check the new file in `expected`: does it contain exactly the messages you want to see?
 
-A document in `cases/create` needs at least one error, otherwise the producer tries to create a knxprod file and this requires ETS. If the `debug.xml` has to be compared, create an empty file `expected/<verb>/<document>.debug.xml` before. The same applies to the header file with `expected/<verb>/<document>.h`.
+A document in `cases/create` needs at least one error, otherwise the producer tries to create a knxprod file and this requires ETS. If the `debug.xml` has to be compared, create an empty file `expected/<verb>/<document>.debug.xml` before. The same applies to the header file with `expected/<verb>/<document>.h` and to the hardware proposal with `expected/<verb>/<document>.build.proposal.json`.

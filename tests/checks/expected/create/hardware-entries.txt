@@ -51,3 +51,4 @@ Sanity checks...
   --> WARN 017: Module SWA is not part of this application, its hardware values are ignored
 - Further messages during document processing... NONE
 Exit code: 1
+Proposal file: hardware-entries.build.proposal.json

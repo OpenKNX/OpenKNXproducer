@@ -480,6 +480,8 @@ namespace OpenKNXproducer
             // if (true) lInclude.AddEtsExtensions();
             XmlDocument lXml = lInclude.GetDocument();
             bool lSuccess = new SanityChecks(lInclude, lWithVersions, WithComments(opts.CommentDebug, opts.Debug)).Run();
+            // also with errors, the proposal helps to correct them
+            HardwareProposal.Write();
             if (lSuccess) lSuccess = EnsureEtsNamingConventionForKO(lInclude);
             if (lSuccess) lSuccess = PushUpdateChannelToFirstPosition(lXml);
             if (lSuccess && opts.ExchangeKoTexts) ExchangeKoTextAndFunctionText(lXml);

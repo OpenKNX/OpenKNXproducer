@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace OpenKNXproducer
 {
     /// <summary>
@@ -7,7 +9,12 @@ namespace OpenKNXproducer
     static class HardwareConfig
     {
         private static readonly List<Action<CheckHelper>> sMessages = [];
-        private static bool sHasFile;
+
+        private static bool HasFile => FileName != "";
+        /// <summary>Path of the build JSON, empty if there is none</summary>
+        public static string FileName { get; private set; } = "";
+        /// <summary>Content of the build JSON as it is written there</summary>
+        public static JsonNode Document { get; private set; }
 
         public static bool HasDevices => Entries.Count > 0;
         public static bool HasErrors { get; private set; }
@@ -24,14 +31,17 @@ namespace OpenKNXproducer
             sMessages.Clear();
             Entries.Clear();
             HasErrors = false;
+            FileName = "";
+            Document = null;
             OamName = HardwareFile.FindOamName(iXmlFileName, out string lBuildKind);
             BuildKind = lBuildKind;
             CurrentDir = Path.GetDirectoryName(Path.GetFullPath(iXmlFileName));
             // relative like the XML file name, so messages are as short as the call
             string lFileName = Path.Combine(Path.GetDirectoryName(iXmlFileName), OamName + ".build.json");
-            sHasFile = File.Exists(lFileName);
-            if (!sHasFile) return;
-            var lEntries = HardwareFile.ReadEntries(lFileName);
+            if (!File.Exists(lFileName)) return;
+            FileName = lFileName;
+            var lEntries = HardwareFile.ReadEntries(lFileName, out JsonNode lDocument);
+            Document = lDocument;
             CheckDevices(lEntries, HardwareFile.ReadRegistry(CurrentDir));
             Entries.AddRange(lEntries);
         }
@@ -97,7 +107,7 @@ namespace OpenKNXproducer
 
         public static void Fail(string iFormat, params object[] iParams)
         {
-            if (!sHasFile) return;
+            if (!HasFile) return;
             string lMessage = CheckHelper.FormatMessage(iFormat, iParams);
             HasErrors = true;
             sMessages.Add(lCheck => lCheck.WriteFail(lMessage));
@@ -106,7 +116,7 @@ namespace OpenKNXproducer
         /// <param name="iEntry">device whose nowarn applies, null for general warnings</param>
         public static void Warn(uint iWarnId, HardwareEntry iEntry, string iFormat, params object[] iParams)
         {
-            if (!sHasFile) return;
+            if (!HasFile) return;
             string lMessage = CheckHelper.FormatMessage(iFormat, iParams);
             if (iEntry != null && iEntry.IsSuppressed(iWarnId, lMessage)) return;
             sMessages.Add(lCheck => lCheck.WriteWarn(iWarnId, lMessage));
@@ -114,7 +124,7 @@ namespace OpenKNXproducer
 
         public static void WriteMessages(CheckHelper iCheck)
         {
-            if (!sHasFile) return;
+            if (!HasFile) return;
             iCheck.Start("- Hardware configuration...");
             foreach (var lMessage in sMessages)
                 lMessage(iCheck);
