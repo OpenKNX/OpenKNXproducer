@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- used by script-includes.xml -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%">
+          <Static>
+            <Script>
+              function MOD_first(device, online, progress, context) { }
+              <op:include href="script-includes-second.js" prefix="MOD" type="script" />
+              <op:include href="script-includes-third.js" prefix="MOD" type="script" />
+            </Script>
+          </Static>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

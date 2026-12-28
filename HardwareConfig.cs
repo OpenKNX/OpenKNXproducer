@@ -10,7 +10,7 @@ namespace OpenKNXproducer
     {
         private static readonly List<Action<CheckHelper>> sMessages = [];
 
-        private static bool HasFile => FileName != "";
+        public static bool HasFile => FileName != "";
         /// <summary>Path of the build JSON, empty if there is none</summary>
         public static string FileName { get; private set; } = "";
         /// <summary>Content of the build JSON as it is written there</summary>

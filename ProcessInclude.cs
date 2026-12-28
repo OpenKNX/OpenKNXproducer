@@ -1879,6 +1879,7 @@ namespace OpenKNXproducer
         public void ResolveIncludes(string iCurrentDir)
         {
             InitNamespaceManager();
+            ResolveHardwareConfig();
             // retrieve min version
             GetMinVersions(mDocument, nsmgr);
             ParseConfigNodes(iCurrentDir);
@@ -1906,6 +1907,22 @@ namespace OpenKNXproducer
 
             foreach (XmlNode lDefineNode in lDefineNodes)
                 lDefineNode.ParentNode.RemoveChild(lDefineNode);
+        }
+
+        /// <summary>
+        /// Elements with op:hardwareConfig are just used with a build JSON. The others have to be removed at first,
+        /// so their op:config and op:nowarn have no effect and their includes are not loaded
+        /// </summary>
+        private void ResolveHardwareConfig()
+        {
+            foreach (XmlAttribute lAttribute in mDocument.SelectNodes("//@oknxp:hardwareConfig", nsmgr).Cast<XmlAttribute>().ToList())
+            {
+                XmlElement lElement = lAttribute.OwnerElement;
+                if (lAttribute.Value == "true" && !HardwareConfig.HasFile)
+                    lElement.ParentNode.RemoveChild(lElement);
+                else
+                    lElement.RemoveAttributeNode(lAttribute);
+            }
         }
 
         /// <summary>
@@ -2008,7 +2025,10 @@ namespace OpenKNXproducer
             // the declaration of a part is just loaded, its content is inserted by usePart
             if (iIncludeNode.LocalName != "part")
                 InsertChannels(iIncludeNode, lChildren, lInclude, lDefine);
-            iIncludeNode.ParentNode.RemoveChild(iIncludeNode);
+            XmlNode lParent = iIncludeNode.ParentNode;
+            lParent.RemoveChild(iIncludeNode);
+            // an xpath with text() finds just the first one of adjacent text nodes, the other scripts would be lost
+            if (lInclude.IsScript) lParent.Normalize();
             TimeSpan lDiff = DateTime.Now - lStart;
             if (lDiff.TotalSeconds >= 1 && lDefine.IsTemplate)
                 Console.WriteLine("Multiplying {2} channels of {1} took {0:0.##} seconds", lDiff.TotalSeconds, lInclude.mHeaderPrefixName.Trim('_'), lInclude.ChannelCount);

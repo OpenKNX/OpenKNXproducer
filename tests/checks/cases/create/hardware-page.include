@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reduced copy of OGM-Common/src/Common.share.xml with its complete hardware page. It follows that file, Hardware.script.js is an identical copy. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <op:minOpenKNXproducerVersion value="4.6.0" />
+  <op:nowarn id="3" regex="BASE_Nop"/>
+  <!-- op:hardwareConfig: just used if the application has a build JSON (doc/Hardwarekonfiguration.md), otherwise OpenKNXproducer removes the element.
+       op:hardwarePart: part of a template, which OpenKNXproducer copies for each device with this information -->
+  <op:nowarn id="3" regex="BASE_hw" op:hardwareConfig="true"/>
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-Text40Byte" Name="Text40Byte">
+                <TypeText SizeInBit="320" />
+              </ParameterType>
+              <!-- Hardware page, OpenKNXproducer adds an Enumeration for each device -->
+              <ParameterType Id="%AID%_PT-HwDevice" Name="HwDevice" op:hardwareConfig="true">
+                <TypeRestriction Base="Value" SizeInBit="32" UIHint="DropDown">
+                  <Enumeration Text="Alles" Value="0" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HwNumber" Name="HwNumber" op:hardwareConfig="true">
+                <TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="2147483647" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HwText" Name="HwText" op:hardwareConfig="true">
+                <TypeText SizeInBit="1600" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-HwUrl" Name="HwUrl" op:hardwareConfig="true">
+                <TypeText SizeInBit="2040" />
+              </ParameterType>
+              <!-- template: one per picture -->
+              <ParameterType Id="%AID%_PT-HwPicture%HwNumber%" Name="HwPicture%HwNumber%" op:hardwareConfig="true" op:hardwarePart="image">
+                <TypePicture RefId="%HwPictureFile%" HorizontalAlignment="Left" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="%AID%_P-%TT%00001" Name="Comment" ParameterType="%AID%_PT-Text40Byte" Text="Kommentar" Value="" />
+              <!-- Hardware page, all without device memory. Their Ids must not change, they have to survive updates of the application -->
+              <Parameter Id="%AID%_P-0099701" Name="HwDevice" ParameterType="%AID%_PT-HwDevice" Text="Gerätetyp" Value="0" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099702" Name="HwAppliedState" ParameterType="%AID%_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099703" Name="HwAppliedDevice" ParameterType="%AID%_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099704" Name="HwPageTitle" ParameterType="%AID%_PT-HwText" Text="" Value="Hardware" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
+              <!-- template: one per picture -->
+              <Parameter Id="%AID%_P-0097%HwNumber%" Name="HwPicture%HwNumber%" ParameterType="%AID%_PT-HwPicture%HwNumber%" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" op:hardwarePart="image" />
+              <!-- template: one per device with a url. It is editable, because ETS does not allow to copy the text of a readonly field -->
+              <Parameter Id="%AID%_P-0098%HwNumber%" Name="HwUrl%HwNumber%" ParameterType="%AID%_PT-HwUrl" Text="Weitere Informationen" Value="%HwUrl%" op:configTransfer="never" op:hardwareConfig="true" op:hardwarePart="url" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-%TT%00001_R-%TT%0000101" RefId="%AID%_P-%TT%00001" />
+              <!-- Hardware page -->
+              <ParameterRef Id="%AID%_P-0099701_R-009970101" RefId="%AID%_P-0099701" op:hardwareConfig="true" />
+              <ParameterRef Id="%AID%_P-0099702_R-009970201" RefId="%AID%_P-0099702" op:hardwareConfig="true" />
+              <ParameterRef Id="%AID%_P-0099703_R-009970301" RefId="%AID%_P-0099703" op:hardwareConfig="true" />
+              <ParameterRef Id="%AID%_P-0099704_R-009970401" RefId="%AID%_P-0099704" op:hardwareConfig="true" />
+              <ParameterRef Id="%AID%_P-0099705_R-009970501" RefId="%AID%_P-0099705" op:hardwareConfig="true" />
+              <!-- templates: one per picture, one per device with a url -->
+              <ParameterRef Id="%AID%_P-0097%HwNumber%_R-0097%HwNumber%01" RefId="%AID%_P-0097%HwNumber%" op:hardwareConfig="true" op:hardwarePart="image" />
+              <ParameterRef Id="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" RefId="%AID%_P-0098%HwNumber%" op:hardwareConfig="true" op:hardwarePart="url" />
+            </ParameterRefs>
+            <ParameterCalculations op:hardwareConfig="true">
+              <!-- template: one per device with a url. The url field is on both sides, so it reverts each change on its own.
+                   The AliasName has to be different, otherwise the knxprod cannot be signed -->
+              <ParameterCalculation Id="%AID%_PC-0098%HwNumber%" Language="JavaScript" Name="HwUrl%HwNumber%" LRTransformationFunc="BASE_hwKeepUrl" LRTransformationParameters="{&quot;Url&quot;: &quot;%HwUrlJson%&quot;}" RLTransformationFunc="BASE_Nop" op:hardwarePart="url">
+                <LParameters>
+                  <ParameterRefRef RefId="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" AliasName="Url" />
+                </LParameters>
+                <RParameters>
+                  <ParameterRefRef RefId="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" AliasName="Output" />
+                </RParameters>
+              </ParameterCalculation>
+            </ParameterCalculations>
+            <Script>
+              function BASE_Nop(input, output, context) { }
+              <op:include href="Hardware.script.js" prefix="BASE" type="script" op:hardwareConfig="true" />
+            </Script>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-%PREFIX%" Number="%PREFIX%" Name="Main" Text="OpenKNX">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Basic" Text="Allgemein">
+                <ParameterRefRef RefId="%AID%_P-%TT%00001_R-%TT%0000101" />
+              </ParameterBlock>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Hardware" Text="{{0:Hardware}}" TextParameterRefId="%AID%_P-0099704_R-009970401" op:hardwareConfig="true">
+                <!-- Hidden -->
+                <ParameterRefRef RefId="%AID%_P-0099702_R-009970201" />
+                <ParameterRefRef RefId="%AID%_P-0099703_R-009970301" />
+                <ParameterRefRef RefId="%AID%_P-0099704_R-009970401" />
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Gerät auswählen" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" />
+                <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" EventHandler="BASE_hwApply" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Der Knopf überschreibt geänderte Hardware-Werte." />
+                <choose ParamRefId="%AID%_P-0099701_R-009970101">
+                  <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
+                       The placeholder HwPicture is the HwNumber of the first device with the same picture -->
+                  <when test="%HwKey%">
+                    <choose ParamRefId="%AID%_P-0099702_R-009970201">
+                      <when test="!=%HwState%">
+                        <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                    <ParameterBlock Id="%AID%_PB-nnn" Name="HwPicture%HwKey%" Inline="true" Layout="Grid" op:hardwarePart="image">
+                      <Rows>
+                        <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                      </Rows>
+                      <Columns>
+                        <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
+                      </Columns>
+                      <ParameterRefRef RefId="%AID%_P-0097%HwPicture%_R-0097%HwPicture%01" Cell="1,1" />
+                    </ParameterBlock>
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText1%" op:hardwarePart="text1" />
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText2%" op:hardwarePart="text2" />
+                    <ParameterRefRef RefId="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" op:hardwarePart="url" />
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Die URL lässt sich nur kopieren, nicht ändern." UIHint="Information" op:hardwarePart="url" />
+                  </when>
+                </choose>
+                <!-- an abort is not visible without a connected device, because then there is no progress. Nothing depends on this line -->
+                <ParameterRefRef RefId="%AID%_P-0099705_R-009970501" />
+              </ParameterBlock>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Extended" Text="Erweitert">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Erweitert" UIHint="Headline" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
