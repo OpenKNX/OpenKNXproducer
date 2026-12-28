@@ -1,0 +1,8 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    { "id": "REG1-Base", "build": { "pioEnv": "release_REG1_BASE", "featureSet": "rp2040-tp" }, "hwConfig": { "MOD_VisibleChannels": 1 } }
+  ]
+}

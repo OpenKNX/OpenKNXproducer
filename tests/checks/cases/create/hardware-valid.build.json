@@ -1,0 +1,45 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "REG1-LAN-SEN-Multi",
+      "build": { "pioEnv": "release_MULTI", "featureSet": "esp32-ip" },
+      "hwConfig": {
+        "MOD_VisibleChannels": 1,
+        "MOD_TwoRefs:2": 1,
+        "MOD_HasRelais": false,
+        "MOD_Text": "Relais \"1\" & <ä>",
+        "MOD_Float": 0.25,
+        "MOD_Color": "#00ff00"
+      }
+    },
+    {
+      "id": "REG1-LAN-SEN-Multi",
+      "info": "WIFI",
+      "build": { "pioEnv": "release_MULTI_WIFI", "featureSet": "esp32-ip", "onlyFor": "beta" },
+      "nowarn": [ { "id": 17 } ],
+      "hwConfig": {
+        "MOD_VisibleChannels": 2,
+        "MOD_Float": -2.5e1,
+        "BUZZ_VisibleChannels": 1
+      }
+    },
+    {
+      "id": "BIG-DEVICE",
+      "no": "0xF002",
+      "name": "Just for Big",
+      "build": { "pioEnv": "release_BIG", "featureSet": "esp32-ip", "onlyFor": "Big" },
+      "nowarn": [ { "id": 15 }, { "id": 16 } ],
+      "hwConfig": { "MOD_JustInBig": 4 }
+    },
+    {
+      "id": "TEST-CO",
+      "no": "0xF001",
+      "name": "Test & \"Co\" <ä>",
+      "build": { "pioEnv": "release_TEST", "featureSet": "esp32-ip" },
+      "nowarn": [ { "id": 15 } ]
+    }
+  ]
+}

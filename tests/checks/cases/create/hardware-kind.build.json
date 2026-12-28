@@ -4,6 +4,8 @@
   "OpenKnxFormatVersion": "v1.0.0",
   "devices": [
     { "id": "REG1-Base", "build": { "pioEnv": "release_REG1_BASE", "featureSet": "rp2040-tp", "onlyFor": "Big", "debugFor": ["Big"] } },
-    { "id": "REG1-Eth", "build": { "pioEnv": "release_REG1_ETH", "featureSet": "rp2040-ip", "onlyFor": ["Beta"] } }
+    { "id": "REG1-Eth", "build": { "pioEnv": "release_REG1_ETH", "featureSet": "rp2040-ip", "onlyFor": ["Beta"] },
+      "nowarn": [ { "id": 16 } ], "hwConfig": { "MOD_JustInBeta": 1 } },
+    { "id": "SHELLY-PLUS-1", "build": { "pioEnv": "release_SHELLY_PLUS_1", "featureSet": "esp32-ip" }, "hwConfig": { "MOD_VisibleChannels": 1 } }
   ]
 }

@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uses hardware-kind.build.json with build kind Big, onlyFor as string and as array is valid. The dropdown contains just devices for Big and
+     those without onlyFor. The missing ParameterRef just prevents the knxprod file. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="OpenKNXproducer" ToolVersion="*">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="M-00FA_H-1-1_HP-0001-01-0000_CI-1-1" Name="Test" Number="1" ProductRefId="M-00FA_H-1-1_P-1" Hardware2ProgramRefId="M-00FA_H-1-1_HP-0001-01-0000" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0001-01-0000" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="M-00FA_A-0001-01-0000_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-Text40Byte" Name="Text40Byte">
+                <TypeText SizeInBit="320" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwDevice" Name="HwDevice">
+                <TypeRestriction Base="Value" SizeInBit="32" UIHint="DropDown">
+                  <Enumeration Text="Alles" Value="0" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-0" />
+                  <Enumeration Text="OpenKNX REG1 Basismodul" Value="1024" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-1024" />
+                  <Enumeration Text="Shelly Plus 1" Value="9473" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-9473" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwNumber" Name="HwNumber">
+                <TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="2147483647" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwText" Name="HwText">
+                <TypeText SizeInBit="1600" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwUrl" Name="HwUrl">
+                <TypeText SizeInBit="2040" />
+              </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-NumChannels" Name="NumChannels">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="4" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-00FA_A-0001-01-0000_P-1000001" Name="BASE_Comment" ParameterType="M-00FA_A-0001-01-0000_PT-Text40Byte" Text="Kommentar" Value="" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099701" Name="BASE_HwDevice" ParameterType="M-00FA_A-0001-01-0000_PT-HwDevice" Text="Gerätetyp" Value="0" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099702" Name="BASE_HwAppliedState" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099703" Name="BASE_HwAppliedDevice" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099704" Name="BASE_HwPageTitle" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="" Value="Hardware" Access="None" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-4000001" Name="MOD_VisibleChannels" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="1" Value="4" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-4000002" Name="MOD_JustInBeta" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="2" Value="2" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-1000001_R-100000101" RefId="M-00FA_A-0001-01-0000_P-1000001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099701_R-009970101" RefId="M-00FA_A-0001-01-0000_P-0099701" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099702_R-009970201" RefId="M-00FA_A-0001-01-0000_P-0099702" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099703_R-009970301" RefId="M-00FA_A-0001-01-0000_P-0099703" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099704_R-009970401" RefId="M-00FA_A-0001-01-0000_P-0099704" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099705_R-009970501" RefId="M-00FA_A-0001-01-0000_P-0099705" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-4000001_R-400000101" RefId="M-00FA_A-0001-01-0000_P-4000001" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-4000002_R-400000201" RefId="M-00FA_A-0001-01-0000_P-4000002" />
+            </ParameterRefs>
+            <Script>
+var BASE_hwDefaults = {"MOD_VisibleChannels":4,"MOD_JustInBeta":2};
+var BASE_hwDevices = {
+"0":{"no":0,"info":"","name":"Alles","state":0,"values":{}},
+"1024":{"no":1024,"info":"","name":"OpenKNX REG1 Basismodul","state":18652613,"values":{}},
+"9473":{"no":9473,"info":"","name":"Shelly Plus 1","state":2067868366,"values":{"MOD_VisibleChannels":1}}
+};
+
+              function BASE_Nop(input, output, context) { }
+              // Script of the hardware page, see doc/Hardwarekonfiguration.md. It is just used with a build JSON (&lt;OAM&gt;.build.json).
+// ETS executes JScript (ES3): there is no let, const, arrow function or JSON object.
+// OpenKNXproducer inserts the data in front of this script:
+//   BASE_hwDefaults: defaults of all hardware parameters, {"SWA_VisibleChannels":4}
+//   BASE_hwDevices:  devices by value of the dropdown, "0" is "Alles", name is the text of the dropdown,
+//                    {"9472":{"no":9472,"info":"","name":"Shelly Plus 1","state":1499286368,"values":{"SWA_VisibleChannels":1}}}
+// The name of a parameter ends with :n, if it has several ParameterRefs and the n-th is meant.
+
+// ParameterCalculation of the url field of a device, context contains its url. It reverts each change of the user.
+// It must not throw an exception, otherwise ETS also reverts a change of the dropdown.
+function BASE_hwKeepUrl(input, output, context) {
+    try {
+        if (output.Output != context.Url)
+            output.Output = context.Url;
+    } catch (e) { }
+}
+
+function BASE_hwError(e) {
+    return (e &amp;&amp; e.message) ? e.message : String(e);
+}
+
+// progress is just available for buttons with EventHandlerOnline, otherwise it is undefined
+function BASE_hwProgress(progress, percent, text) {
+    if (!progress)
+        return;
+    progress.setText("Hardware: " + text);
+    progress.setProgress(percent);
+}
+
+function BASE_hwParam(device, name) {
+    var parts = name.split(":");
+    var param = device.getParameterByName(parts[0]);
+    if (param &amp;&amp; parts.length &gt; 1) {
+        // the last two digits of the Id are the number of the ParameterRef
+        var refId = param.parameterRefId;
+        var suffix = (parts[1].length &lt; 2 ? "0" : "") + parts[1];
+        if (refId.slice(-2) != suffix)
+            param = device.getParameterById(refId.slice(0, -2) + suffix);
+    }
+    if (!param)
+        throw new Error("Parameter " + name + " fehlt");
+    return param;
+}
+
+// sets a parameter just if its value changes and remembers the old value for BASE_hwRestore
+function BASE_hwSet(device, name, value, changes) {
+    var param = BASE_hwParam(device, name);
+    var old = param.value;
+    // a number has to be written as number, in a text ETS expects the decimal separator of its language
+    var newValue = (typeof old == "number") ? Number(value) : String(value);
+    if (typeof newValue == "number" &amp;&amp; isNaN(newValue))
+        throw new Error("Parameter " + name + ": " + value + " ist keine Zahl");
+    if (old == newValue)
+        return;
+    changes.push([name, old]);
+    param.value = newValue;
+}
+
+// writes the old values back in reverse order
+function BASE_hwRestore(device, changes) {
+    for (var i = changes.length - 1; i &gt;= 0; i--)
+        BASE_hwParam(device, changes[i][0]).value = changes[i][1];
+}
+
+// button "Werte aus gewählter Hardware übernehmen"
+function BASE_hwApply(device, online, progress, context) {
+    var select = BASE_hwParam(device, "BASE_HwDevice");
+    var key = Number(select.value);
+    var previous = Number(BASE_hwParam(device, "BASE_HwAppliedDevice").value);
+    var hardware = BASE_hwDevices[key];
+    if (!hardware)
+        throw new Error("Hardware: keine Daten zu Nummer " + key);
+
+    BASE_hwProgress(progress, 10, hardware.name + " wird übernommen...");
+    var changes = [];
+    try {
+        // values of the device or the default, so no old value remains if the device changes
+        for (var name in BASE_hwDefaults) {
+            var value = hardware.values[name];
+            BASE_hwSet(device, name, value === undefined ? BASE_hwDefaults[name] : value, changes);
+        }
+        var count = changes.length;
+        BASE_hwSet(device, "BASE_HwAppliedState", hardware.state, changes);
+        BASE_hwSet(device, "BASE_HwAppliedDevice", key, changes);
+        BASE_hwParam(device, "BASE_HwResult").value = hardware.name + " übernommen, " + count + " Werte geändert.";
+    } catch (e) {
+        // if this fails, the error is passed on to ETS, which reverts everything
+        BASE_hwRestore(device, changes);
+        select.value = previous;
+        // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
+        var text = BASE_hwError(e);
+        text = text.indexOf("AbortActivityCalculationException") &gt;= 0 ? "Abgebrochen, es wurde nichts geändert."
+            : "Fehler, alte Werte und Auswahl wiederhergestellt. Grund: " + text;
+        BASE_hwParam(device, "BASE_HwResult").value = text.substring(0, 200);
+        BASE_hwProgress(progress, 100, text);
+        return;
+    }
+    BASE_hwProgress(progress, 100, hardware.name + " übernommen.");
+}
+</Script>
+          </Static>
+          <Dynamic>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-BASE" Number="BASE" Name="BASE_Main" Text="OpenKNX">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-1" Name="Basic" Text="Allgemein">
+                <!-- ParameterRefRef BASE_Comment 'Kommentar'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000001_R-100000101" />
+              </ParameterBlock>
+              <!-- ParameterBlock BASE_HwPageTitle ''-->
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-2" Name="BASE_Hardware" Text="{{0:Hardware}}" TextParameterRefId="M-00FA_A-0001-01-0000_P-0099704_R-009970401">
+                <!-- Hidden -->
+                <!-- ParameterRefRef BASE_HwAppliedState 'HW-Stand'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201" />
+                <!-- ParameterRefRef BASE_HwAppliedDevice 'Übernommene Hardware'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099703_R-009970301" />
+                <!-- ParameterRefRef BASE_HwPageTitle ''-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099704_R-009970401" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="Gerät auswählen" UIHint="Headline" />
+                <!-- ParameterRefRef BASE_HwDevice 'Gerätetyp'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101" />
+                <Button Id="M-00FA_A-0001-01-0000_B-1000003" Text="Werte aus gewählter Hardware übernehmen" Name="BASE_HwApply" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="Der Knopf überschreibt geänderte Hardware-Werte." />
+                <!-- choose BASE_HwDevice 'Gerätetyp'-->
+                <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101">
+                  <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
+                       The placeholder HwPicture is the HwNumber of the first device with the same picture -->
+                  <when test="0">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=0">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                  </when>
+                  <when test="1024">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=18652613">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                  </when>
+                  <when test="9473">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=2067868366">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                  </when>
+                </choose>
+                <!-- an abort is not visible without a connected device, because then there is no progress. Nothing depends on this line -->
+                <!-- ParameterRefRef BASE_HwResult 'Letztes Ergebnis'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
+              </ParameterBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="BASE_Extended" Text="Erweitert">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Erweitert" UIHint="Headline" />
+              </ParameterBlock>
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="Error" Text="Error">
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000099_R-100009901" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="M-00FA_A-0001-01-0000_CH-MOD" Number="MOD" Name="MOD_Main" Text="Module">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="MOD_Values" Text="Values">
+                <!-- ParameterRefRef MOD_VisibleChannels '1'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-4000001_R-400000101" />
+                <!-- ParameterRefRef MOD_JustInBeta '2'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-4000002_R-400000201" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="M-00FA_H-1-1" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="M-00FA_H-1-1_P-1" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="M-00FA_H-1-1_HP-0001-01-0000" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="M-00FA_A-0001-01-0000" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

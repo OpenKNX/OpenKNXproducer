@@ -802,6 +802,8 @@ namespace OpenKNXproducer
             ExtendedEtsSupport.AddEtsExtensions(this, lApplicationVersion, lApplicationNumber);
             // now all parameters have their final name, type and default
             HardwareParameters.Collect(this);
+            // has to be done before Ids are replaced and numbered
+            HardwareGenerator.Generate(this);
 
             int lParameterSeparatorCount = 1;
             int lParameterBlockCount = 1;

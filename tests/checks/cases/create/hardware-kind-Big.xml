@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Uses hardware-kind.build.json with build kind Big, onlyFor as string and as array is valid. The wrong Channel number just prevents the knxprod file. -->
+<!-- Uses hardware-kind.build.json with build kind Big, onlyFor as string and as array is valid. The dropdown contains just devices for Big and
+     those without onlyFor. The missing ParameterRef just prevents the knxprod file. -->
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
   <op:minOpenKNXproducerVersion value="4.5.0" />
-  <op:define prefix="BASE" ModuleType="10" share="module-list.include" NumChannels="0" KoOffset="1" header="Base.h">
+  <op:define prefix="BASE" ModuleType="10" share="hardware-page.include" NumChannels="0" KoOffset="1" header="BASE.h">
     <op:verify File="new.json" ModuleVersion="2.0" />
   </op:define>
-  <op:define prefix="MOD" ModuleType="11" share="Module.share.xml" NumChannels="0" KoOffset="1" header="Module.h">
+  <op:define prefix="MOD" ModuleType="40" share="Module.share.xml" NumChannels="0" KoOffset="1" header="MOD.h">
     <op:verify File="new.json" ModuleVersion="2.0" />
   </op:define>
   <ManufacturerData>
@@ -22,26 +23,42 @@
               <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
             </Code>
             <ParameterTypes>
-              <ParameterType Id="%AID%_PT-Byte" Name="Byte">
-                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
-              </ParameterType>
-              <ParameterType Id="%AID%_PT-Bit" Name="Bit">
-                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" />
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterTypes/ParameterType" prefix="BASE" />
+              <ParameterType Id="%AID%_PT-NumChannels" Name="NumChannels">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="4" />
               </ParameterType>
             </ParameterTypes>
             <Parameters>
-              <op:include href="module-list.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" type="template" prefix="BASE" />
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" type="parameter" prefix="BASE" />
+              <Parameter Id="%AID%_P-4000001" Name="MOD_VisibleChannels" ParameterType="%AID%_PT-NumChannels" Text="1" Value="4" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000002" Name="MOD_JustInBeta" ParameterType="%AID%_PT-NumChannels" Text="2" Value="2" />
             </Parameters>
+            <ParameterRefs>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="BASE" />
+              <ParameterRef Id="%AID%_P-4000001_R-400000101" RefId="%AID%_P-4000001" />
+              <ParameterRef Id="%AID%_P-4000002_R-400000201" RefId="%AID%_P-4000002" />
+            </ParameterRefs>
+            <ParameterCalculations>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterCalculations/ParameterCalculation" prefix="BASE" />
+            </ParameterCalculations>
+            <Script>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Script/text()" prefix="BASE" />
+            </Script>
           </Static>
           <Dynamic>
-            <Channel Id="%AID%_CH-1" Name="Good" Number="MOD" Text="Module">
-              <ParameterBlock Id="%AID%_PB-1" Name="Block1" Text="Block1">
-                <ParameterSeparator Id="%AID%_PS-1" Text="Separator" />
+            <Channel Id="%AID%_CH-BASE" Number="BASE" Name="BASE_Main" Text="OpenKNX">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Basic" Text="Allgemein">
+                <op:include href="hardware-page.include" xpath="//Dynamic/Channel/ParameterBlock[@Name='Basic']/*" IsInner="true" prefix="BASE" />
+              </ParameterBlock>
+              <op:include href="hardware-page.include" xpath="//Dynamic/Channel/*[not(self::ParameterBlock[@Name='Basic'])]" prefix="BASE" />
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Error" Text="Error">
+                <ParameterRefRef RefId="%AID%_P-1000099_R-100009901" />
               </ParameterBlock>
             </Channel>
-            <Channel Id="%AID%_CH-2" Name="WrongNumber" Number="XYZ" Text="Other">
-              <ParameterBlock Id="%AID%_PB-2" Name="Block2" Text="Block2">
-                <ParameterSeparator Id="%AID%_PS-2" Text="Separator" />
+            <Channel Id="%AID%_CH-MOD" Number="MOD" Name="MOD_Main" Text="Module">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="MOD_Values" Text="Values">
+                <ParameterRefRef RefId="%AID%_P-4000001_R-400000101" />
+                <ParameterRefRef RefId="%AID%_P-4000002_R-400000201" />
               </ParameterBlock>
             </Channel>
           </Dynamic>

@@ -4,7 +4,8 @@ Sanity checks...
 - Id-Uniqueness... OK
 - ParameterType-Id-Syntax... OK
 - Id-R_Suffix-Uniqueness... OK
-- RefId-Integrity... OK
+- RefId-Integrity...
+  --> M-00FA_A-0001-01-0000_P-1000099_R-100009901 is referenced in ParameterRefRef , but not defined
 - ParamRefId-Integrity... OK
 - AllocatorRefId-Integrity... OK
 - BaseValue-Integrity... OK
@@ -31,8 +32,7 @@ Sanity checks...
 - Baggage-File-Existence... OK
 - Application data... OK
 - Memory size... OK
-- Channel-Number-Prefix consistency...
-  --> Channel number for Channel WrongNumber should be same as module prefix, but is XYZ. Use Number="%PREFIX%"
+- Channel-Number-Prefix consistency... OK
 - Channel-in-Channel prevention... OK
 - Unused config entries...
   --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced

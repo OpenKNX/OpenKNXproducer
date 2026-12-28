@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The proposal of hardware-stable.build.json (BOM and CRLF) is identical to this file without BOM, so a taken over proposal does not change any more. -->
+<!-- The proposal of hardware-stable.build.json (BOM and CRLF) is identical to this file without BOM, so a taken over proposal does not change any more.
+     Because of the errors the hardware page is not filled, but there are no further messages about its templates. -->
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
   <op:minOpenKNXproducerVersion value="4.5.0" />
   <op:define prefix="BASE" ModuleType="10" share="module-prefix.include" NumChannels="0" KoOffset="1" header="BASE.h">
@@ -75,19 +76,26 @@
               <ParameterType Id="%AID%_PT-Date" Name="Date">
                 <TypeDate Encoding="DPT 11" />
               </ParameterType>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterTypes/ParameterType[starts-with(@Name,'Hw')]" prefix="BASE" />
             </ParameterTypes>
             <Parameters>
               <op:include href="module-prefix.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" prefix="BASE" />
               <op:include href="hardware-values.include" xpath="//ApplicationProgram/Static/Parameters/*" type="parameter" prefix="MOD" />
               <op:include href="hardware-values-templ.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" type="template" prefix="MOD" />
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Parameters/*[contains(@Name,'Hw')]" prefix="BASE" />
             </Parameters>
             <ParameterRefs>
               <op:include href="module-prefix.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="BASE" />
               <op:include href="hardware-values.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="MOD" />
               <op:include href="hardware-values-templ.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" type="template" prefix="MOD" />
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef[contains(@Id,'_P-009')]" prefix="BASE" />
             </ParameterRefs>
+            <ParameterCalculations>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterCalculations/ParameterCalculation" prefix="BASE" />
+            </ParameterCalculations>
             <Script>
               // the module list is just generated for documents with a script
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Script/text()" prefix="BASE" />
             </Script>
           </Static>
           <Dynamic>
@@ -102,6 +110,9 @@
               <ParameterBlock Id="%AID%_PB-3" Name="Block3" Text="Block3">
                 <ParameterSeparator Id="%AID%_PS-3" Text="Separator" />
               </ParameterBlock>
+            </Channel>
+            <Channel Id="%AID%_CH-4" Name="BASE_Hardware" Number="BASE" Text="Hardware">
+              <op:include href="hardware-page.include" xpath="//Dynamic/Channel/ParameterBlock[@Name='Hardware']" prefix="BASE" />
             </Channel>
           </Dynamic>
         </ApplicationProgram>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hardware page is filled with the devices of hardware-valid.build.json: dropdown, hint and data of the script. MOD_JustInBig is just used by
+     a device of another build kind, so it has a default, but the device is missing. The missing ParameterRef just prevents the knxprod file. -->
+<KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
+  <op:minOpenKNXproducerVersion value="4.5.0" />
+  <op:define prefix="BASE" ModuleType="10" share="hardware-page.include" NumChannels="0" KoOffset="1" header="BASE.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <op:define prefix="MOD" ModuleType="40" share="Module.share.xml" NumChannels="0" KoOffset="1" header="MOD.h">
+    <op:verify File="new.json" ModuleVersion="2.0" />
+  </op:define>
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <Catalog>
+        <CatalogSection Id="M-00FA_CS-1" Name="Test" Number="1" DefaultLanguage="de">
+          <CatalogItem Id="%CatalogItemId%" Name="Test" Number="1" ProductRefId="%ProductId%" Hardware2ProgramRefId="%Hardware2ProgramId%" DefaultLanguage="de" />
+        </CatalogSection>
+      </Catalog>
+      <ApplicationPrograms>
+        <ApplicationProgram Id="%AID%" ApplicationNumber="1" ApplicationVersion="1" ReplacesVersions="0" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="de" DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <RelativeSegment Id="%AID%_RS-04-00000" Name="Parameters" Offset="0" Size="100" LoadStateMachine="4" />
+            </Code>
+            <ParameterTypes>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterTypes/ParameterType" prefix="BASE" />
+              <ParameterType Id="%AID%_PT-NumChannels" Name="NumChannels">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="4" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-CheckBox" Name="CheckBox">
+                <TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1" UIHint="CheckBox" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Text" Name="Text">
+                <TypeText SizeInBit="400" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Float" Name="Float">
+                <TypeFloat Encoding="IEEE-754 Single" minInclusive="-100" maxInclusive="100" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-Color" Name="Color">
+                <TypeColor Space="RGB" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Parameters/Parameter" type="parameter" prefix="BASE" />
+              <Parameter Id="%AID%_P-4000001" Name="MOD_VisibleChannels" ParameterType="%AID%_PT-NumChannels" Text="1" Value="4" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000002" Name="MOD_HasRelais" ParameterType="%AID%_PT-CheckBox" Text="2" Value="1" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000003" Name="MOD_Text" ParameterType="%AID%_PT-Text" Text="3" Value="Standard &quot;a\b&quot;" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000004" Name="MOD_Float" ParameterType="%AID%_PT-Float" Text="4" Value="1.5" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000005" Name="MOD_Color" ParameterType="%AID%_PT-Color" Text="5" Value="#FF0000" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000006" Name="MOD_TwoRefs" ParameterType="%AID%_PT-NumChannels" Text="6" Value="3" op:hardwareDefault="true" />
+              <Parameter Id="%AID%_P-4000007" Name="MOD_JustInBig" ParameterType="%AID%_PT-NumChannels" Text="7" Value="2" />
+              <Parameter Id="%AID%_P-4000008" Name="MOD_NoHardware" ParameterType="%AID%_PT-NumChannels" Text="8" Value="1" />
+            </Parameters>
+            <ParameterRefs>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterRefs/ParameterRef" prefix="BASE" />
+              <ParameterRef Id="%AID%_P-4000001_R-400000101" RefId="%AID%_P-4000001" />
+              <ParameterRef Id="%AID%_P-4000002_R-400000201" RefId="%AID%_P-4000002" />
+              <ParameterRef Id="%AID%_P-4000003_R-400000301" RefId="%AID%_P-4000003" />
+              <ParameterRef Id="%AID%_P-4000004_R-400000401" RefId="%AID%_P-4000004" />
+              <ParameterRef Id="%AID%_P-4000005_R-400000501" RefId="%AID%_P-4000005" />
+              <ParameterRef Id="%AID%_P-4000006_R-400000601" RefId="%AID%_P-4000006" />
+              <ParameterRef Id="%AID%_P-4000006_R-400000602" RefId="%AID%_P-4000006" />
+              <ParameterRef Id="%AID%_P-4000007_R-400000701" RefId="%AID%_P-4000007" />
+              <ParameterRef Id="%AID%_P-4000008_R-400000801" RefId="%AID%_P-4000008" />
+            </ParameterRefs>
+            <ParameterCalculations>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/ParameterCalculations/ParameterCalculation" prefix="BASE" />
+            </ParameterCalculations>
+            <Script>
+              <op:include href="hardware-page.include" xpath="//ApplicationProgram/Static/Script/text()" prefix="BASE" />
+            </Script>
+          </Static>
+          <Dynamic>
+            <Channel Id="%AID%_CH-BASE" Number="BASE" Name="BASE_Main" Text="OpenKNX">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Basic" Text="Allgemein">
+                <op:include href="hardware-page.include" xpath="//Dynamic/Channel/ParameterBlock[@Name='Basic']/*" IsInner="true" prefix="BASE" />
+              </ParameterBlock>
+              <op:include href="hardware-page.include" xpath="//Dynamic/Channel/*[not(self::ParameterBlock[@Name='Basic'])]" prefix="BASE" />
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Error" Text="Error">
+                <ParameterRefRef RefId="%AID%_P-1000099_R-100009901" />
+              </ParameterBlock>
+            </Channel>
+            <Channel Id="%AID%_CH-MOD" Number="MOD" Name="MOD_Main" Text="Module">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="MOD_Values" Text="Values">
+                <ParameterRefRef RefId="%AID%_P-4000001_R-400000101" />
+                <ParameterRefRef RefId="%AID%_P-4000002_R-400000201" />
+                <ParameterRefRef RefId="%AID%_P-4000003_R-400000301" />
+                <ParameterRefRef RefId="%AID%_P-4000004_R-400000401" />
+                <ParameterRefRef RefId="%AID%_P-4000005_R-400000501" />
+                <ParameterRefRef RefId="%AID%_P-4000006_R-400000601" />
+                <ParameterRefRef RefId="%AID%_P-4000006_R-400000602" />
+                <ParameterRefRef RefId="%AID%_P-4000007_R-400000701" />
+                <ParameterRefRef RefId="%AID%_P-4000008_R-400000801" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+      <Hardware>
+        <Hardware Id="%HardwareId%" Name="Test" SerialNumber="1" VersionNumber="1" BusCurrent="10" HasIndividualAddress="true" HasApplicationProgram="true">
+          <Products>
+            <Product Id="%ProductId%" Text="Test" OrderNumber="1" IsRailMounted="false" DefaultLanguage="de">
+              <RegistrationInfo RegistrationStatus="Registered" />
+            </Product>
+          </Products>
+          <Hardware2Programs>
+            <Hardware2Program Id="%Hardware2ProgramId%" MediumTypes="MT-0">
+              <ApplicationProgramRef RefId="%AID%" />
+              <RegistrationInfo RegistrationStatus="Registered" RegistrationNumber="0001/11" />
+            </Hardware2Program>
+          </Hardware2Programs>
+        </Hardware>
+      </Hardware>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
