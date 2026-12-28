@@ -99,6 +99,12 @@
       "info": "BROKEN",
       "build": { "pioEnv": "release_BROKEN", "featureSet": "esp32-ip" },
       "hwConfig": [ 1 ]
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "CONTROL",
+      "build": { "pioEnv": "release_CONTROL", "featureSet": "esp32-ip" },
+      "hwConfig": { "MOD_Text": "a\u0001b", "MOD_Date": "\uffff" }
     }
   ]
 }

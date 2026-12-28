@@ -66,6 +66,9 @@ Sanity checks...
   --> Device 'REG1-Eth (WIFI)': unknown field 'typo'
   --> Device 'SHELLY-PLUG-S-GEN3': info may just contain A-Z, a-z, 0-9 and -, but is ''
   --> Device '0xF006': id may just contain A-Z, a-z, 0-9 and -, but is ''
+  --> Device 'CONTROL': name contains the character U+0007, which is not allowed in XML
+  --> Device 'CONTROL': text contains the character U+001B, which is not allowed in XML
+  --> Device 'CONTROL': url contains the character U+FFFE, which is not allowed in XML
   --> Device 'DEV-B': no 0xF001 is already used by 'DEV-A'
   --> Device 'REG1-Eth (WIFI)': pioEnv 'release_ETH' is already used by 'REG1-Eth (LAN)'
   --> Device 'MY-DEVICE': no 0xF005 differs from 0xF004 in a previous entry

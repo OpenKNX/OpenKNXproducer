@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Xml;
 
 namespace OpenKNXproducer
 {
@@ -88,6 +89,15 @@ namespace OpenKNXproducer
             foreach (byte lByte in Encoding.UTF8.GetBytes(iText))
                 lHash = unchecked((lHash ^ lByte) * 16777619);
             return lHash;
+        }
+
+        /// <returns>first character which cannot be part of an XML document like U+0001, null if there is none</returns>
+        public static string FindInvalidCharacter(string iText)
+        {
+            // an incomplete surrogate pair is not valid JSON, so it cannot appear here
+            foreach (char lChar in iText)
+                if (!XmlConvert.IsXmlChar(lChar) && !char.IsSurrogate(lChar)) return $"U+{(int)lChar:X4}";
+            return null;
         }
 
         private static JsonNode Parse(string iFileName)
@@ -201,6 +211,9 @@ namespace OpenKNXproducer
             lEntry.Image = ReadString(iDevice, "image", lContext) ?? "";
             lEntry.Text = ReadString(iDevice, "text", lContext) ?? "";
             lEntry.Url = ReadString(iDevice, "url", lContext) ?? "";
+            CheckCharacters("name", lEntry.Name, lContext);
+            CheckCharacters("text", lEntry.Text, lContext);
+            CheckCharacters("url", lEntry.Url, lContext);
             if (!iDevice.ContainsKey("id") && !iDevice.ContainsKey("no"))
                 HardwareConfig.Fail($"{lContext}: id or no is required");
             if (ReadString(iDevice, "no", lContext) is string lNumber)
@@ -289,6 +302,12 @@ namespace OpenKNXproducer
         {
             if (GetString(iObject[iName]) == "")
                 HardwareConfig.Fail($"{iContext}: {iPath}{iName} must not be empty");
+        }
+
+        private static void CheckCharacters(string iName, string iText, string iContext)
+        {
+            if (FindInvalidCharacter(iText) is string lCharacter)
+                HardwareConfig.Fail($"{iContext}: {iName} contains the character {lCharacter}, which is not allowed in XML");
         }
 
         // null, if the field is missing or has the wrong type

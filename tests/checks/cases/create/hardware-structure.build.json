@@ -19,6 +19,7 @@
     { "id": "MY-DEVICE", "info": "A", "name": "My device", "no": "0xF004", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_A", "featureSet": "esp32-ip" } },
     { "id": "MY-DEVICE", "info": "B", "name": "My device", "no": "0xF005", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_B", "featureSet": "esp32-ip" } },
     { "id": "SHELLY-PLUG-S-GEN3", "info": "", "build": { "pioEnv": "release_EMPTY_INFO", "featureSet": "esp32-ip" } },
-    { "id": "", "name": "Empty id", "no": "0xF006", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_EMPTY_ID", "featureSet": "esp32-ip" } }
+    { "id": "", "name": "Empty id", "no": "0xF006", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_EMPTY_ID", "featureSet": "esp32-ip" } },
+    { "id": "CONTROL", "name": "a\u0007b", "no": "0xF007", "text": "\u001b[31mred", "url": "https://x.de/\ufffe", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_CONTROL", "featureSet": "esp32-ip" } }
   ]
 }

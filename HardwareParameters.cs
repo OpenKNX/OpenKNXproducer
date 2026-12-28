@@ -90,6 +90,7 @@ namespace OpenKNXproducer
         {
             // ETS uses a number for TypeTime, ConfigTransfer handles it as text
             string lScript = ExtendedEtsSupport.GetScriptValue(iText, TypeName == "TypeTime" ? "TypeNumber" : TypeName);
+            if (lScript == "-0") lScript = "0"; // -0.0 is the same value as 0
             if (IsInteger || TypeName == "TypeFloat") return new(lScript, lScript);
             return new(TypeName == "TypeColor" ? iText.ToUpperInvariant() : iText, lScript);
         }
@@ -116,13 +117,18 @@ namespace OpenKNXproducer
             oText = lNumber.ToString(CultureInfo.InvariantCulture);
             if (TypeName == "TypeRestriction")
             {
-                bool lFound = mType.ChildNodes.Cast<XmlNode>().Any(lNode => lNode.Name == "Enumeration" && long.TryParse(lNode.NodeAttr("Value"), out long lEnum) && lEnum == lNumber);
+                bool lFound = mType.ChildNodes.Cast<XmlNode>().Any(lNode => lNode.Name == "Enumeration" && TryParse(lNode.NodeAttr("Value"), out long lEnum) && lEnum == lNumber);
                 return lFound ? null : $"{Describe(iValue)} is not contained in the enumeration";
             }
             // wrong limits are reported by the sanity checks
-            if (!long.TryParse(mType.NodeAttr("minInclusive"), out long lMin)) lMin = long.MinValue;
-            if (!long.TryParse(mType.NodeAttr("maxInclusive"), out long lMax)) lMax = long.MaxValue;
+            if (!TryParse(mType.NodeAttr("minInclusive"), out long lMin)) lMin = long.MinValue;
+            if (!TryParse(mType.NodeAttr("maxInclusive"), out long lMax)) lMax = long.MaxValue;
             return lNumber >= lMin && lNumber <= lMax ? null : $"{Describe(iValue)} has to be between {lMin} and {lMax}";
+        }
+
+        private static bool TryParse(string iValue, out long oNumber)
+        {
+            return long.TryParse(iValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out oNumber);
         }
 
         private string ReadFloat(JsonNode iValue, out string oText)
@@ -166,7 +172,8 @@ namespace OpenKNXproducer
         private string ReadString(JsonNode iValue, out string oText)
         {
             oText = GetKind(iValue) == JsonValueKind.String ? iValue.GetValue<string>() : null;
-            return oText == null ? $"{Describe(iValue)} has to be a text" : null;
+            if (oText == null) return $"{Describe(iValue)} has to be a text";
+            return HardwareFile.FindInvalidCharacter(oText) is string lCharacter ? $"value of {Name} contains the character {lCharacter}, which is not allowed in XML" : null;
         }
 
         private static JsonValueKind GetKind(JsonNode iValue)

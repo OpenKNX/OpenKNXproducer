@@ -463,7 +463,7 @@ static class ExtendedEtsSupport
             case "": // the type is not known
             case "TypeNumber":
             case "TypeRestriction":
-                _ = long.TryParse(iValue, out long lInt);
+                _ = long.TryParse(iValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out long lInt);
                 return lInt.ToString(CultureInfo.InvariantCulture);
             case "TypeFloat":
                 _ = double.TryParse(iValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double lFloat);

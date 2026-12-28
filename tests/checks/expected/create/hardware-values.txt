@@ -77,6 +77,8 @@ Sanity checks...
   --> Device 'REG1-Base (JSON)': value null of MOD_IpAddress is not an IP address, use xxx.xxx.xxx.xxx
   --> Device 'REG1-Base (JSON)': value false of MOD_Date has to be a text
   --> Device 'REG1-Base (JSON)': value -99999999999999999999 of MOD_JustInAssign is not contained in the enumeration
+  --> Device 'REG1-Eth (CONTROL)': value of MOD_Text contains the character U+0001, which is not allowed in XML
+  --> Device 'REG1-Eth (CONTROL)': value of MOD_Date contains the character U+FFFF, which is not allowed in XML
   --> Parameter MOD_NobodyChoosesRef has more than one ParameterRef, use MOD_NobodyChoosesRef:1, MOD_NobodyChoosesRef:2 or MOD_NobodyChoosesRef:3
   --> Parameter MOD_NotUsed is a hardware parameter, but it is not used in the dynamic part
 - Further messages during document processing... NONE

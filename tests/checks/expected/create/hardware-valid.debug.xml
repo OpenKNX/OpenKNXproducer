@@ -92,7 +92,7 @@ var BASE_hwDevices = {
 "0":{"no":0,"info":"","name":"Alles","state":0,"values":{}},
 "1109":{"no":1109,"info":"","name":"OpenKNX REG1 Multisensor LAN","state":1315858081,"values":{"MOD_Color":-16711936,"MOD_Float":0.25,"MOD_HasRelais":0,"MOD_Text":"Relais \"1\" &amp; &lt;ä&gt;","MOD_TwoRefs:2":1,"MOD_VisibleChannels":1}},
 "1992819797":{"no":1109,"info":"WIFI","name":"OpenKNX REG1 Multisensor LAN (WIFI)","state":1440434305,"values":{"MOD_Float":-25,"MOD_VisibleChannels":2}},
-"61441":{"no":61441,"info":"","name":"Test \u0026 \u0022Co\u0022 \u003C\u00E4\u003E","state":18652613,"values":{}}
+"61441":{"no":61441,"info":"","name":"Test \u0026 \u0022Co\u0022 \u003C\u00E4\u003E","state":40827275,"values":{"MOD_Float":0}}
 };
 
               function BASE_Nop(input, output, context) { }
@@ -266,7 +266,7 @@ function BASE_hwApply(device, online, progress, context) {
                   <when test="61441">
                     <!-- choose BASE_HwAppliedState 'HW-Stand'-->
                     <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
-                      <when test="!=18652613">
+                      <when test="!=40827275">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
                         <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
