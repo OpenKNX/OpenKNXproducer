@@ -521,7 +521,7 @@ namespace OpenKNXproducer
             lValue = ReplaceChannelTemplate(lValue, iChannel);
             lValue = ReplaceKoTemplate(iDefine, lValue, iChannel, iInclude, iAttr.Name == "Number", iAttr);
             if (iAttr.Name == "Name" && iAttr.OwnerElement.Name != "ParameterType" && iTargetNode.Name != "Argument" && !iInclude.IsInnerInclude)
-                if (!lValue.StartsWith(iInclude.mHeaderPrefixName))
+                if (!lValue.StartsWith(iInclude.mHeaderPrefixName, StringComparison.Ordinal))
                     lValue = iInclude.mHeaderPrefixName + lValue;
             iAttr.Value = lValue;
         }
@@ -624,7 +624,7 @@ namespace OpenKNXproducer
                 XmlNode lPathAttr = iTargetNode.Attributes.GetNamedItem("TargetPath");
                 string lTargetPath = lPathAttr.Value;
                 string lSourceDirName = "";
-                if (lFileName.StartsWith("..\\"))
+                if (lFileName.StartsWith("..\\", StringComparison.Ordinal))
                     lSourceDirName = iInclude.mCurrentDir;
                 else
                     lSourceDirName = Path.Combine(iInclude.mCurrentDir, "Baggages", lTargetPath);
@@ -632,7 +632,7 @@ namespace OpenKNXproducer
                 lPathAttr.Value = Path.Combine(BaggagesBaseDir, lTargetPath);
                 // on MacOS/Linux we have to replace the path separator
                 lPathAttr.Value = lPathAttr.Value.Replace("/", "\\");
-                if (lBaggageId.StartsWith("%FILE-HELP") || lBaggageId.StartsWith("%FILE-ICONS"))
+                if (lBaggageId.StartsWith("%FILE-HELP", StringComparison.Ordinal) || lBaggageId.StartsWith("%FILE-ICONS", StringComparison.Ordinal))
                 {
                     // context sensitive help and icons have to be merged
                     // we expect a directory, even if the file notation says ".zip"
@@ -800,7 +800,7 @@ namespace OpenKNXproducer
             lIsInt = int.TryParse(lApplicationProgramNode.RequiredAttr("ApplicationVersion").Value, out lApplicationVersion);
             XmlNode lReplacesVersionsAttribute = lApplicationProgramNode.Attributes.GetNamedItem("ReplacesVersions");
             string lOldId = lApplicationId;//.Replace("M-00FA_A", ""); // CalculateId(1, 1);
-            if (lOldId.StartsWith("M-") && lOldId.Length > 8) lOldId = lOldId.Substring(8);
+            if (lOldId.StartsWith("M-", StringComparison.Ordinal) && lOldId.Length > 8) lOldId = lOldId.Substring(8);
             string lNewId = CalculateId(lApplicationNumber, lApplicationVersion);
             if (lOldId == "%AID%") lNewId = "M-00FA_A" + lNewId;
 
@@ -987,7 +987,7 @@ namespace OpenKNXproducer
             if (lMessage != null)
             {
                 lId = lMessage.NodeAttr("Id");
-                lId = lId[(lId.IndexOf("_M-")+3)..];
+                lId = lId[(lId.IndexOf("_M-", StringComparison.Ordinal)+3)..];
             }
             else
                 Program.Message(true, $"JavaScript: calcMessage(\"{iName}\") does not refer an existing message");
@@ -1031,7 +1031,7 @@ namespace OpenKNXproducer
 
             bool HandleZipFile(string iZipPattern, ref bool eZipType)
             {
-                if (lIdNode.Value.StartsWith(iZipPattern))
+                if (lIdNode.Value.StartsWith(iZipPattern, StringComparison.Ordinal))
                 {
                     if (eZipType)
                     {
@@ -1179,11 +1179,11 @@ namespace OpenKNXproducer
             // we assume, that the iterator first provides the PB and later on the subPB, 
             // before the next PB is offered.
             string lValue = lAttr.Value;
-            int lPos = lValue.IndexOf("_PB-");
+            int lPos = lValue.IndexOf("_PB-", StringComparison.Ordinal);
             if (lValue[(lPos + 4)..].Contains('_'))
             {
                 // this is a subblock, we assume, that its main block was already renumbered
-                lValue = lValue[..lValue.LastIndexOf("_")];
+                lValue = lValue[..lValue.LastIndexOf("_", StringComparison.Ordinal)];
                 lAttr.Value = lAttr.Value.Replace(lValue, mLastParameterBlockId);
             }
             else
@@ -1692,7 +1692,7 @@ namespace OpenKNXproducer
                     lValue = mParameterNames[lValue];
                     if (lRefIdSuffix != "")
                     {
-                        lValue = lValue + "_R" + lValue[lValue.IndexOf("-%T")..] + lRefIdSuffix;
+                        lValue = lValue + "_R" + lValue[lValue.IndexOf("-%T", StringComparison.Ordinal)..] + lRefIdSuffix;
                     }
                     lIdAttribute.Value = lValue;
                 }
@@ -1709,7 +1709,7 @@ namespace OpenKNXproducer
             if (iXmlString.Contains("oldxmlns"))
             {
                 // we get rid of default namespace, we already have an original (this file was already processed by our processor)
-                int lStart = iXmlString.IndexOf(" xmlns=\"");
+                int lStart = iXmlString.IndexOf(" xmlns=\"", StringComparison.Ordinal);
                 if (lStart < 0)
                 {
                     iXmlString = iXmlString.Replace("oldxmlns", "xmlns");

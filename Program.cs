@@ -47,7 +47,7 @@ namespace OpenKNXproducer
             {
                 string lId = lComObject.NodeAttr("Id");
                 string lNumber = lComObject.NodeAttr("Number");
-                string lNewId = lId[..(lId.LastIndexOf("_O-") + 3)] + lNumber;
+                string lNewId = lId[..(lId.LastIndexOf("_O-", StringComparison.Ordinal) + 3)] + lNumber;
                 lComObject.Attributes.GetNamedItem("Id").Value = lNewId;
                 lComObjectsMap.Add(lId, lNewId);
             }
@@ -102,9 +102,17 @@ namespace OpenKNXproducer
 
         private static bool ValidateXsd(string iWorkingDir, string iTempFileName, string iXmlFileName, string iXsdFileName, bool iAutoXsd)
         {
+            return ValidateXsd(iWorkingDir, iTempFileName, iXmlFileName, iXsdFileName, iAutoXsd, out _);
+        }
+
+        // oDocument is the parsed file, it can be used instead of reading the file again, null if it differs from the file
+        private static bool ValidateXsd(string iWorkingDir, string iTempFileName, string iXmlFileName, string iXsdFileName, bool iAutoXsd, out XDocument oDocument)
+        {
             string lContent = File.ReadAllText(iTempFileName);
             XDocument lDocument = XDocument.Parse(lContent, LoadOptions.SetLineInfo);
-            lDocument.Root.Attribute("oldxmlns")?.Remove();
+            XAttribute lOldXmlns = lDocument.Root.Attribute("oldxmlns");
+            lOldXmlns?.Remove();
+            oDocument = lOldXmlns == null ? lDocument : null;
 
             string lXmlFileName = Path.GetFullPath(iXmlFileName);
             bool lError = false;
@@ -155,7 +163,9 @@ namespace OpenKNXproducer
         {
             // a file which we have just written is valid XML, so we read it again just for the validation against a xsd
             bool lWithXsd = iAutoXsd || !string.IsNullOrEmpty(iXsdFileName);
-            if ((lWithXsd || !iIsOwnFile) && ValidateXsd(iWorkingDir, iTempXmlFileName, iTempXmlFileName, iXsdFileName, iAutoXsd)) return 1;
+            // the signer needs the same document, parsing it once saves about a second for big applications
+            XDocument lDocument = null;
+            if ((lWithXsd || !iIsOwnFile) && ValidateXsd(iWorkingDir, iTempXmlFileName, iTempXmlFileName, iXsdFileName, iAutoXsd, out lDocument)) return 1;
             // delete output in case it exists
             File.Delete(iKnxprodFileName);
             int lResult = 0;
@@ -166,7 +176,7 @@ namespace OpenKNXproducer
             }
             try
             {
-                var lTask = OpenKNX.Toolbox.Sign.SignHelper.ExportKnxprodAsync(iWorkingDir, iKnxprodFileName, iTempXmlFileName, iXsdFileName, iIsDebug, iAutoXsd, iBaggagesDirName);
+                var lTask = OpenKNX.Toolbox.Sign.SignHelper.ExportKnxprodAsync(iWorkingDir, iKnxprodFileName, iTempXmlFileName, iXsdFileName, iIsDebug, iAutoXsd, iBaggagesDirName, iDocument: lDocument);
                 Console.WriteLine();
                 Console.Write("Generating knxprod file...");
                 // a dot each 0.5 seconds, but we continue as soon as the task is finished

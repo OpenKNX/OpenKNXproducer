@@ -816,7 +816,7 @@ namespace OpenKNXproducer
             if (string.IsNullOrEmpty(iDatapointType)) return true; // nothing to check
 
             string lDpt = iDatapointType;
-            if (lDpt.StartsWith("DPST"))
+            if (lDpt.StartsWith("DPST", StringComparison.Ordinal))
             {
                 int lPos = lDpt.LastIndexOf('-');
                 if (lPos > 0) lDpt = lDpt[..lPos]; // DPST-1-1 -> DPST-1
@@ -892,7 +892,7 @@ namespace OpenKNXproducer
         {
             mCheck.Start("- Id-Namespace...");
             string lRefNs = ApplicationId; //.Replace("M-00FA_A", "");
-            if (lRefNs.StartsWith("M-") && lRefNs.Length > 8) lRefNs = lRefNs.Substring(8);
+            if (lRefNs.StartsWith("M-", StringComparison.Ordinal) && lRefNs.Length > 8) lRefNs = lRefNs.Substring(8);
             // check all nodes according to refid
             Regex regex3 = FastRegex.IdNamespace();
             // each match starts with a dash, this includes also Ids of Hardware
