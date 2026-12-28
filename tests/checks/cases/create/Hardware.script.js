@@ -47,11 +47,13 @@ function BASE_hwSet(device, name, value, changes) {
     var param = BASE_hwParam(device, name);
     var old = param.value;
     // a number has to be written as number, in a text ETS expects the decimal separator of its language
-    value = (typeof old == "number") ? Number(value) : String(value);
-    if (old == value)
+    var newValue = (typeof old == "number") ? Number(value) : String(value);
+    if (typeof newValue == "number" && isNaN(newValue))
+        throw new Error("Parameter " + name + ": " + value + " ist keine Zahl");
+    if (old == newValue)
         return;
     changes.push([name, old]);
-    param.value = value;
+    param.value = newValue;
 }
 
 // writes the old values back in reverse order

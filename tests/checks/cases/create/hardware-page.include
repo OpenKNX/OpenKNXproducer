@@ -90,7 +90,7 @@
 
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Gerät auswählen" UIHint="Headline" />
                 <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" />
-                <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" EventHandler="BASE_hwApply" />
+                <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Der Knopf überschreibt geänderte Hardware-Werte." />
                 <choose ParamRefId="%AID%_P-0099701_R-009970101">
                   <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
