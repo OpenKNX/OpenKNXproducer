@@ -64,6 +64,8 @@ Sanity checks...
   --> Device 'BAD_ID': build.pioEnv must not be empty
   --> Device 'REG1-Eth (LAN)': unknown field 'typo'
   --> Device 'REG1-Eth (WIFI)': unknown field 'typo'
+  --> Device 'SHELLY-PLUG-S-GEN3': info may just contain A-Z, a-z, 0-9 and -, but is ''
+  --> Device '0xF006': id may just contain A-Z, a-z, 0-9 and -, but is ''
   --> Device 'DEV-B': no 0xF001 is already used by 'DEV-A'
   --> Device 'REG1-Eth (WIFI)': pioEnv 'release_ETH' is already used by 'REG1-Eth (LAN)'
   --> Device 'MY-DEVICE': no 0xF005 differs from 0xF004 in a previous entry

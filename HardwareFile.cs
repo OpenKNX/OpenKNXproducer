@@ -201,7 +201,7 @@ namespace OpenKNXproducer
                 if (lEntry.Number == 0)
                     HardwareConfig.Fail($"{lContext}: no has to be like 0x0400 (4 hex digits with capital letters, not 0x0000 or 0xFFFF), but is '{lNumber}'");
             }
-            if (ReadString(iDevice, "info", lContext) is string lInfo && lEntry.Info != lInfo)
+            if (ReadString(iDevice, "info", lContext) is string lInfo && !Regex.IsMatch(lInfo, cNamePattern))
                 HardwareConfig.Fail($"{lContext}: info may just contain A-Z, a-z, 0-9 and -, but is '{lInfo}'");
             if (ReadObject(iDevice, "build", lContext, iRequired: true) is JsonObject lBuild)
                 ReadBuild(lEntry, lBuild, lContext);

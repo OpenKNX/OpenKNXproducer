@@ -17,6 +17,8 @@
     { "id": "REG1-Eth", "info": "LAN", "typo": 1, "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" } },
     { "id": "REG1-Eth", "info": "WIFI", "typo": 1, "build": { "pioEnv": "release_ETH", "featureSet": "esp32-ip" } },
     { "id": "MY-DEVICE", "info": "A", "name": "My device", "no": "0xF004", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_A", "featureSet": "esp32-ip" } },
-    { "id": "MY-DEVICE", "info": "B", "name": "My device", "no": "0xF005", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_B", "featureSet": "esp32-ip" } }
+    { "id": "MY-DEVICE", "info": "B", "name": "My device", "no": "0xF005", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_B", "featureSet": "esp32-ip" } },
+    { "id": "SHELLY-PLUG-S-GEN3", "info": "", "build": { "pioEnv": "release_EMPTY_INFO", "featureSet": "esp32-ip" } },
+    { "id": "", "name": "Empty id", "no": "0xF006", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_EMPTY_ID", "featureSet": "esp32-ip" } }
   ]
 }
