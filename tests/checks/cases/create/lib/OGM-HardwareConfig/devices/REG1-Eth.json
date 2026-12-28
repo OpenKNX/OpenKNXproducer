@@ -1,0 +1,8 @@
+{
+  "$schema": "./schema.json",
+  "OpenKnxContentType": "OpenKNX/Device",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "id": "REG1-Eth",
+  "name": "OpenKNX REG1 LAN Gateway",
+  "no": "0x0430"
+}

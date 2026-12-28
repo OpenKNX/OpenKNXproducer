@@ -1,0 +1,304 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace OpenKNXproducer
+{
+    /// <summary>One entry of <OAM>.build.json, this is one firmware for one device</summary>
+    class HardwareEntry
+    {
+        public JsonObject Json;               // unchanged original, the proposal is based on it
+        public string Id = "", Name = "", Info = "", Image = "", Text = "", Url = "", PioEnv = "";
+        public int Number;                    // DEVICE_NO
+        public string[] OnlyFor = [];         // empty: all build kinds
+        public JsonObject HwConfig = new();
+        public readonly List<(uint Id, Regex Regex)> NoWarn = [];
+
+        public string Title => Info == "" ? Name : $"{Name} ({Info})";
+
+        public int Key => Number | InfoCheck << 16;
+
+        private int InfoCheck
+        {
+            get
+            {
+                if (Info == "") return 0;
+                int lCheck = (int)(HardwareFile.Fnv1a(Info) & 0x7FFF);
+                return lCheck == 0 ? 1 : lCheck;
+            }
+        }
+
+        public bool IsSuppressed(uint iWarnId, string iMessage)
+        {
+            return NoWarn.Any(lNoWarn => lNoWarn.Id == iWarnId && (lNoWarn.Regex == null || lNoWarn.Regex.IsMatch(iMessage)));
+        }
+    }
+
+    /// <summary>A device of the device registry OGM-HardwareConfig</summary>
+    record HardwareDevice(string Id, string Name, int Number);
+
+    /// <summary>
+    /// Reads <OAM>.build.json and the device registry. Errors of the structure are reported with
+    /// HardwareConfig.Fail, just a file which is not valid JSON stops processing.
+    /// </summary>
+    static class HardwareFile
+    {
+        private const string cContentType = "OpenKNX/ApplicationBuild";
+        private static readonly string[] sFileFields = ["$schema", "OpenKnxContentType", "OpenKnxFormatVersion", "devices"];
+        private static readonly string[] sDeviceFields = ["id", "no", "name", "info", "image", "text", "url", "build", "hwConfig", "removed", "nowarn"];
+        private static readonly string[] sBuildFields = ["pioEnv", "featureSet", "firmwareName", "productName", "fixedName", "onlyFor", "debugFor"];
+        private static readonly string[] sNoWarnFields = ["id", "regex"];
+
+        /// <summary>
+        /// Name of the OAM and build kind, both are part of the name of the main XML, like Shelly-Release
+        /// </summary>
+        public static string FindOamName(string iXmlFileName, out string oBuildKind)
+        {
+            string lDir = Path.GetDirectoryName(Path.GetFullPath(iXmlFileName));
+            string[] lParts = Path.GetFileNameWithoutExtension(iXmlFileName).Split('-');
+            string Prefix(int iLength) => string.Join('-', lParts.Take(iLength));
+            bool Exists(int iLength, string iExtension) => File.Exists(Path.Combine(lDir, Prefix(iLength) + iExtension));
+
+            // the longest name with a build JSON
+            int lLength = lParts.Length;
+            while (lLength > 0 && !Exists(lLength, ".build.json")) lLength--;
+            if (lLength == 0)
+            {
+                // without build JSON the shortest name with an XML, the XML itself does not count
+                lLength = 1;
+                while (lLength < lParts.Length && !Exists(lLength, ".xml")) lLength++;
+                if (lLength == lParts.Length && lLength > 1 && lParts[^1] is "Dev" or "Release" or "Beta") lLength--;
+            }
+            oBuildKind = lLength < lParts.Length ? string.Join('-', lParts.Skip(lLength)) : "Beta";
+            return Prefix(lLength);
+        }
+
+        /// <summary>FNV-1a with 32 bit over UTF-8</summary>
+        public static uint Fnv1a(string iText)
+        {
+            uint lHash = 2166136261;
+            foreach (byte lByte in Encoding.UTF8.GetBytes(iText))
+                lHash = unchecked((lHash ^ lByte) * 16777619);
+            return lHash;
+        }
+
+        private static JsonNode Parse(string iFileName)
+        {
+            try
+            {
+                // ReadAllText removes a BOM
+                return JsonNode.Parse(File.ReadAllText(iFileName), documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false });
+            }
+            catch (JsonException e)
+            {
+                // the line number of the exception starts with 0, so we replace its position information
+                string lMessage = e.Message.Split(" LineNumber:")[0];
+                string lLine = e.LineNumber.HasValue ? $", line {e.LineNumber + 1}" : "";
+                throw new DocumentException($"File {iFileName} is not valid JSON{lLine}: {lMessage}", e);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw new DocumentException(e.Message, e);
+            }
+        }
+
+        /// <summary>
+        /// Devices of the first lib/OGM-HardwareConfig/devices from iDir upwards, empty if there is none
+        /// </summary>
+        public static List<HardwareDevice> ReadRegistry(string iDir)
+        {
+            List<HardwareDevice> lResult = [];
+            for (DirectoryInfo lDir = new(iDir); lDir != null; lDir = lDir.Parent)
+            {
+                string lDevices = Path.Combine(lDir.FullName, "lib", "OGM-HardwareConfig", "devices");
+                if (!Directory.Exists(lDevices)) continue;
+                foreach (string lFileName in Directory.GetFiles(lDevices, "*.json").Order(StringComparer.Ordinal))
+                {
+                    if (Path.GetFileName(lFileName) == "schema.json") continue;
+                    if (Parse(lFileName) is not JsonObject lDevice) continue;
+                    string lId = GetString(lDevice["id"]);
+                    int lNumber = ParseNumber(GetString(lDevice["no"]));
+                    if (lId != null && lNumber > 0)
+                        lResult.Add(new HardwareDevice(lId, GetString(lDevice["name"]) ?? "", lNumber));
+                }
+                break;
+            }
+            return lResult;
+        }
+
+        /// <summary>
+        /// Entries of the build JSON as they are written there, without any information of the registry.
+        /// Each entry comes with its label for messages.
+        /// </summary>
+        public static List<(HardwareEntry Entry, string Label)> ReadEntries(string iFileName)
+        {
+            List<(HardwareEntry, string)> lResult = [];
+            string lFile = Path.GetFileName(iFileName);
+            if (Parse(iFileName) is not JsonObject lRoot)
+            {
+                HardwareConfig.Fail($"{lFile}: the content has to be an object");
+                return lResult;
+            }
+            CheckFields(lRoot, sFileFields, lFile, "");
+            ReadString(lRoot, "$schema", lFile);
+            if (ReadString(lRoot, "OpenKnxContentType", lFile, iRequired: true) is string lType && lType != cContentType)
+                HardwareConfig.Fail($"{lFile}: OpenKnxContentType has to be '{cContentType}', but is '{lType}'");
+            ReadString(lRoot, "OpenKnxFormatVersion", lFile, iRequired: true);
+            if (lRoot["devices"] is not JsonArray lDevices || lDevices.Count == 0)
+            {
+                HardwareConfig.Fail($"{lFile}: devices has to be an array with at least one device");
+                return lResult;
+            }
+            for (int lIndex = 0; lIndex < lDevices.Count; lIndex++)
+            {
+                if (lDevices[lIndex] is not JsonObject lDevice)
+                {
+                    HardwareConfig.Fail($"{lFile}: devices[{lIndex}] has to be an object");
+                    continue;
+                }
+                string lLabel = GetString(lDevice["id"]) ?? GetString(lDevice["no"]) ?? $"devices[{lIndex}]";
+                lResult.Add((ReadEntry(lDevice, $"Device '{lLabel}'"), lLabel));
+            }
+            return lResult;
+        }
+
+        private static HardwareEntry ReadEntry(JsonObject iDevice, string iContext)
+        {
+            HardwareEntry lEntry = new() { Json = iDevice };
+            CheckFields(iDevice, sDeviceFields, iContext, "");
+            lEntry.Id = ReadString(iDevice, "id", iContext) ?? "";
+            lEntry.Name = ReadString(iDevice, "name", iContext) ?? "";
+            lEntry.Image = ReadString(iDevice, "image", iContext) ?? "";
+            lEntry.Text = ReadString(iDevice, "text", iContext) ?? "";
+            lEntry.Url = ReadString(iDevice, "url", iContext) ?? "";
+            if (!iDevice.ContainsKey("id") && !iDevice.ContainsKey("no"))
+                HardwareConfig.Fail($"{iContext}: id or no is required");
+            if (ReadString(iDevice, "no", iContext) is string lNumber)
+            {
+                lEntry.Number = ParseNumber(lNumber);
+                if (lEntry.Number == 0)
+                    HardwareConfig.Fail($"{iContext}: no has to be like 0x0400 (4 hex digits with capital letters, not 0x0000 or 0xFFFF), but is '{lNumber}'");
+            }
+            if (ReadString(iDevice, "info", iContext) is string lInfo)
+            {
+                if (Regex.IsMatch(lInfo, @"^[A-Za-z0-9-]+\z"))
+                    lEntry.Info = lInfo;
+                else
+                    HardwareConfig.Fail($"{iContext}: info may just contain A-Z, a-z, 0-9 and -, but is '{lInfo}'");
+            }
+            if (ReadObject(iDevice, "build", iContext, iRequired: true) is JsonObject lBuild)
+                ReadBuild(lEntry, lBuild, iContext);
+            lEntry.HwConfig = ReadObject(iDevice, "hwConfig", iContext) ?? new JsonObject();
+            ReadObject(iDevice, "removed", iContext);
+            ReadNoWarn(lEntry, iDevice, iContext);
+            return lEntry;
+        }
+
+        private static void ReadBuild(HardwareEntry iEntry, JsonObject iBuild, string iContext)
+        {
+            const string cPath = "build.";
+            CheckFields(iBuild, sBuildFields, iContext, cPath);
+            iEntry.PioEnv = ReadString(iBuild, "pioEnv", iContext, cPath, true) ?? "";
+            ReadString(iBuild, "featureSet", iContext, cPath, true);
+            ReadString(iBuild, "firmwareName", iContext, cPath);
+            ReadString(iBuild, "productName", iContext, cPath);
+            if (iBuild.TryGetPropertyValue("fixedName", out JsonNode lFixedName) && lFixedName?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+                HardwareConfig.Fail($"{iContext}: {cPath}fixedName has to be true or false");
+            iEntry.OnlyFor = ReadBuildKinds(iBuild, "onlyFor", iContext);
+            ReadBuildKinds(iBuild, "debugFor", iContext);
+        }
+
+        // one build kind or an array of build kinds
+        private static string[] ReadBuildKinds(JsonObject iBuild, string iName, string iContext)
+        {
+            if (!iBuild.TryGetPropertyValue(iName, out JsonNode lNode)) return [];
+            if (GetString(lNode) is string lKind) return [lKind];
+            if (lNode is JsonArray lArray && lArray.Count > 0 && lArray.All(lItem => GetString(lItem) != null))
+                return lArray.Select(GetString).ToArray();
+            HardwareConfig.Fail($"{iContext}: build.{iName} has to be a string or an array of strings");
+            return [];
+        }
+
+        private static void ReadNoWarn(HardwareEntry iEntry, JsonObject iDevice, string iContext)
+        {
+            if (!iDevice.TryGetPropertyValue("nowarn", out JsonNode lNode)) return;
+            if (lNode is not JsonArray lArray)
+            {
+                HardwareConfig.Fail($"{iContext}: nowarn has to be an array");
+                return;
+            }
+            foreach (JsonNode lItem in lArray)
+            {
+                if (lItem is not JsonObject lNoWarn)
+                {
+                    HardwareConfig.Fail($"{iContext}: each nowarn has to be an object");
+                    continue;
+                }
+                CheckFields(lNoWarn, sNoWarnFields, iContext, "nowarn.");
+                string lPattern = ReadString(lNoWarn, "regex", iContext, "nowarn.");
+                if (lNoWarn["id"] is not JsonValue lValue || lValue.GetValueKind() != JsonValueKind.Number || !uint.TryParse(lValue.ToJsonString(), out uint lId))
+                {
+                    HardwareConfig.Fail($"{iContext}: nowarn.id has to be the number of a warning");
+                    continue;
+                }
+                try
+                {
+                    iEntry.NoWarn.Add((lId, lPattern == null ? null : new Regex(lPattern)));
+                }
+                catch (ArgumentException)
+                {
+                    HardwareConfig.Fail($"{iContext}: nowarn.regex '{lPattern}' is not a valid regular expression");
+                }
+            }
+        }
+
+        private static void CheckFields(JsonObject iObject, string[] iKnown, string iContext, string iPath)
+        {
+            foreach (var lProperty in iObject)
+                if (!iKnown.Contains(lProperty.Key))
+                    HardwareConfig.Fail($"{iContext}: unknown field '{iPath}{lProperty.Key}'");
+        }
+
+        // null, if the field is missing or has the wrong type
+        private static string ReadString(JsonObject iObject, string iName, string iContext, string iPath = "", bool iRequired = false)
+        {
+            if (!iObject.TryGetPropertyValue(iName, out JsonNode lNode))
+            {
+                if (iRequired) HardwareConfig.Fail($"{iContext}: {iPath}{iName} is missing");
+                return null;
+            }
+            string lResult = GetString(lNode);
+            if (lResult == null) HardwareConfig.Fail($"{iContext}: {iPath}{iName} has to be a string");
+            return lResult;
+        }
+
+        private static JsonObject ReadObject(JsonObject iObject, string iName, string iContext, bool iRequired = false)
+        {
+            if (!iObject.TryGetPropertyValue(iName, out JsonNode lNode))
+            {
+                if (iRequired) HardwareConfig.Fail($"{iContext}: {iName} is missing");
+                return null;
+            }
+            if (lNode is not JsonObject lResult)
+            {
+                HardwareConfig.Fail($"{iContext}: {iName} has to be an object");
+                return null;
+            }
+            return lResult;
+        }
+
+        private static string GetString(JsonNode iNode)
+        {
+            return iNode is JsonValue lValue && lValue.TryGetValue(out string lResult) ? lResult : null;
+        }
+
+        // 0 for an invalid number
+        private static int ParseNumber(string iNumber)
+        {
+            if (iNumber == null || !Regex.IsMatch(iNumber, @"^0x[0-9A-F]{4}\z")) return 0;
+            int lResult = Convert.ToInt32(iNumber, 16);
+            return lResult == 0xFFFF ? 0 : lResult;
+        }
+    }
+}

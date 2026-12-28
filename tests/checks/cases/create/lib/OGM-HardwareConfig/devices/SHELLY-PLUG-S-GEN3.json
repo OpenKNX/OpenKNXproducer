@@ -1,0 +1,8 @@
+{
+  "$schema": "./schema.json",
+  "OpenKnxContentType": "OpenKNX/Device",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "id": "SHELLY-PLUG-S-GEN3",
+  "name": "Shelly Plug S MTR Gen3",
+  "no": "0x2511"
+}

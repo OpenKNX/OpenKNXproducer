@@ -1,0 +1,17 @@
+{
+  "OpenKnxContentType": "OpenKNX/Device",
+  "OpenKnxFormatVersion": 1,
+  "comment": "unknown",
+  "devices": [
+    5,
+    { "build": { "pioEnv": "release_NOTHING", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Base", "no": 1024, "name": null, "build": { "featureSet": "esp32-ip", "onlyfor": "Big" } },
+    { "id": "REG1-Eth" },
+    { "no": "0x25aa", "build": { "pioEnv": "release_LOWER_CASE", "featureSet": "esp32-ip" } },
+    { "id": "SHELLY-PLUS-1", "info": "a b", "hwConfig": [], "removed": 1, "build": { "pioEnv": "release_PLUS_1", "featureSet": "esp32-ip" } },
+    { "id": "REG1-LAN-SEN-Multi", "build": { "pioEnv": "release_SEN", "featureSet": "esp32-ip", "onlyFor": 1, "fixedName": "yes" },
+      "nowarn": [ { "regex": "(" }, { "id": 16, "regex": "(" }, { "id": 16, "text": "x" } ] },
+    { "id": "DEV-A", "name": "A", "no": "0xF001", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_A", "featureSet": "esp32-ip" } },
+    { "id": "DEV-B", "name": "B", "no": "0xF001", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_B", "featureSet": "esp32-ip" } }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "devices": [
+    { "id": "REG1-Base" }
+    { "id": "REG1-Eth" }
+  ]
+}

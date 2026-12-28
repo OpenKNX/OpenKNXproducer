@@ -130,6 +130,7 @@ namespace OpenKNXproducer
             CheckUnreplacedConfig();
             CheckScriptFunctions();
             CheckModuleVersions();
+            HardwareConfig.WriteMessages(mCheck);
             WriteAdditionalMessages();
 
             // cleanup

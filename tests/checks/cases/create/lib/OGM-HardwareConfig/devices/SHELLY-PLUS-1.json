@@ -1,0 +1,8 @@
+{
+  "$schema": "./schema.json",
+  "OpenKnxContentType": "OpenKNX/Device",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "id": "SHELLY-PLUS-1",
+  "name": "Shelly Plus 1",
+  "no": "0x2501"
+}

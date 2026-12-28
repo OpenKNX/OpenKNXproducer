@@ -1,0 +1,19 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    { "no": "0x2511", "build": { "pioEnv": "release_SHELLY_PLUG_S_GEN3", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Base", "build": { "pioEnv": "release_X", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Base", "no": "0x2511", "build": { "pioEnv": "release_REG1_BASE_2", "featureSet": "esp32-ip" } },
+    { "id": "SHELLY-PLUS-1", "build": { "pioEnv": "release_SHELLY_PLUS_1", "featureSet": "esp32-ip" }, "hwConfg": { "SWA_VisibleChannels": 1 } },
+    { "id": "NO-NAME", "no": "0xF003", "build": { "pioEnv": "release_NO_NAME", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Eth", "build": { "pioEnv": "release_X", "featureSet": "esp32-ip" } },
+    { "id": "MY-DEVICE", "name": "My device", "no": "0x2511", "info": "FW498", "build": { "pioEnv": "release_MY_DEVICE_1", "featureSet": "esp32-ip" } },
+    { "id": "MY-DEVICE", "name": "My device", "no": "0x2511", "info": "FW1044", "build": { "pioEnv": "release_MY_DEVICE_2", "featureSet": "esp32-ip" } },
+    { "id": "REG1-LAN-SEN-Multi", "build": { "pioEnv": "release_SEN_MULTI", "featureSet": "esp32-ip" } },
+    { "id": "REG1-LAN-SEN-Multi", "info": "WIFI", "build": { "pioEnv": "release_SEN_MULTI_WIFI", "featureSet": "esp32-ip" } },
+    { "id": "QUIET-DEVICE", "name": "Quiet device", "no": "0xF002", "build": { "pioEnv": "release_QUIET", "featureSet": "esp32-ip" },
+      "nowarn": [ { "id": 15, "regex": "QUIET" } ], "removed": { "SWA_OldParameter": 3 }, "hwConfig": { "SWA_VisibleChannels": 1 } }
+  ]
+}

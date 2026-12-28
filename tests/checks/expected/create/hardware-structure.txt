@@ -1,0 +1,64 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency...
+  --> Channel number for Channel WrongNumber should be same as module prefix, but is XYZ. Use Number="%PREFIX%"
+- Channel-in-Channel prevention... OK
+- Unused config entries...
+  --> WARN 001: Config name %MID% with value %AID%_RS-04-00000 was never replaced
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Hardware configuration...
+  --> hardware-structure.build.json: unknown field 'comment'
+  --> hardware-structure.build.json: OpenKnxContentType has to be 'OpenKNX/ApplicationBuild', but is 'OpenKNX/Device'
+  --> hardware-structure.build.json: OpenKnxFormatVersion has to be a string
+  --> hardware-structure.build.json: devices[0] has to be an object
+  --> Device 'devices[1]': id or no is required
+  --> Device 'REG1-Base': name has to be a string
+  --> Device 'REG1-Base': no has to be a string
+  --> Device 'REG1-Base': unknown field 'build.onlyfor'
+  --> Device 'REG1-Base': build.pioEnv is missing
+  --> Device 'REG1-Eth': build is missing
+  --> Device '0x25aa': no has to be like 0x0400 (4 hex digits with capital letters, not 0x0000 or 0xFFFF), but is '0x25aa'
+  --> Device 'SHELLY-PLUS-1': info may just contain A-Z, a-z, 0-9 and -, but is 'a b'
+  --> Device 'SHELLY-PLUS-1': hwConfig has to be an object
+  --> Device 'SHELLY-PLUS-1': removed has to be an object
+  --> Device 'REG1-LAN-SEN-Multi': build.fixedName has to be true or false
+  --> Device 'REG1-LAN-SEN-Multi': build.onlyFor has to be a string or an array of strings
+  --> Device 'REG1-LAN-SEN-Multi': nowarn.id has to be the number of a warning
+  --> Device 'REG1-LAN-SEN-Multi': nowarn.regex '(' is not a valid regular expression
+  --> Device 'REG1-LAN-SEN-Multi': unknown field 'nowarn.text'
+  --> Device 'DEV-B': no 0xF001 is already used by 'DEV-A'
+- Further messages during document processing... NONE
+Exit code: 1

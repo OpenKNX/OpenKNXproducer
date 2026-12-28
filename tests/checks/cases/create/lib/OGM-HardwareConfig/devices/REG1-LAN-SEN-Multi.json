@@ -1,0 +1,8 @@
+{
+  "$schema": "./schema.json",
+  "OpenKnxContentType": "OpenKNX/Device",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "id": "REG1-LAN-SEN-Multi",
+  "name": "OpenKNX REG1 Multisensor LAN",
+  "no": "0x0455"
+}

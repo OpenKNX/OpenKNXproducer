@@ -1,0 +1,2 @@
+--> File stop-hardware-json.build.json is not valid JSON, line 5: '{' is invalid after a value. Expected either ',', '}', or ']'.
+Exit code: 2

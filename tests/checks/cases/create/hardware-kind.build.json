@@ -1,0 +1,9 @@
+﻿{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    { "id": "REG1-Base", "build": { "pioEnv": "release_REG1_BASE", "featureSet": "rp2040-tp", "onlyFor": "Big", "debugFor": ["Big"] } },
+    { "id": "REG1-Eth", "build": { "pioEnv": "release_REG1_ETH", "featureSet": "rp2040-ip", "onlyFor": ["Beta"] } }
+  ]
+}

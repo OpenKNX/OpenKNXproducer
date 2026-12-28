@@ -470,6 +470,7 @@ namespace OpenKNXproducer
             string lBaggageDirName = Path.Combine(WorkingDir, lInclude.BaggagesName);
             if (Directory.Exists(lBaggageDirName)) Directory.Delete(lBaggageDirName, true);
             if (opts.Debug) TemplateApplication.IsDebugMode = true;
+            HardwareConfig.Load(opts.XmlFileName);
             bool lWithVersions = lInclude.Expand();
             // We restore the original namespace in File
             lInclude.SetNamespace();
