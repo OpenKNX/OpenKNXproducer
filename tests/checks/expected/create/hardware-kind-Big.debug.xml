@@ -50,7 +50,7 @@
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099702" Name="BASE_HwAppliedState" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099703" Name="BASE_HwAppliedDevice" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099704" Name="BASE_HwPageTitle" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="" Value="Hardware" Access="None" />
-              <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="        Letztes Ergebnis" Value="-" Access="Read" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="     Letztes Ergebnis" Value="-" Access="Read" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099706" Name="BASE_HwUnknown" ParameterType="M-00FA_A-0001-01-0000_PT-HwUnknown" Text="" Value="" Access="Read" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000001" Name="MOD_VisibleChannels" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="1" Value="4" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000002" Name="MOD_JustInBeta" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="2" Value="2" />
@@ -266,8 +266,8 @@ function BASE_hwNoAnswer() {
                     <Row Id="M-00FA_A-0001-01-0000_PB-3_R-3" Name="BASE_Row3" />
                   </Rows>
                   <Columns>
-                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-1" Name="BASE_Col1" Width="5%" />
-                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-2" Name="BASE_Col2" Width="40%" />
+                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-1" Name="BASE_Col1" Width="3%" />
+                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-2" Name="BASE_Col2" Width="42%" />
                     <Column Id="M-00FA_A-0001-01-0000_PB-3_C-3" Name="BASE_Col3" Width="55%" />
                   </Columns>
                   <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="1." Cell="1,1" />
@@ -293,7 +293,7 @@ function BASE_hwNoAnswer() {
                 </ParameterBlock>
                 <!-- not part of the grid, because ETS does not wrap a text in a cell. Its name starts with blanks, so it is below the texts above.
                      It is the only place where an abort is visible without a connected device, because then there is no progress -->
-                <!-- ParameterRefRef BASE_HwResult '        Letztes Ergebnis'-->
+                <!-- ParameterRefRef BASE_HwResult '     Letztes Ergebnis'-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
                 <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-7" Text="" />
                 <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-8" Text="Aktuelles Gerät" UIHint="Headline" />

@@ -47,7 +47,7 @@
               <Parameter Id="%AID%_P-0099702" Name="HwAppliedState" ParameterType="%AID%_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099703" Name="HwAppliedDevice" ParameterType="%AID%_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099704" Name="HwPageTitle" ParameterType="%AID%_PT-HwText" Text="" Value="Hardware" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
-              <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="        Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="     Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099706" Name="HwUnknown" ParameterType="%AID%_PT-HwUnknown" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
               <!-- template: one per picture -->
               <Parameter Id="%AID%_P-0097%HwNumber%" Name="HwPicture%HwNumber%" ParameterType="%AID%_PT-HwPicture%HwNumber%" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" op:hardwarePart="image" />
@@ -103,8 +103,8 @@
                     <Row Id="%AID%_PB-nnn_R-3" Name="Row3" />
                   </Rows>
                   <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="5%" />
-                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="40%" />
+                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="3%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="42%" />
                     <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="55%" />
                   </Columns>
                   <ParameterSeparator Id="%AID%_PS-nnn" Text="1." Cell="1,1" />
