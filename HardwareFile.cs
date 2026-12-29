@@ -67,6 +67,7 @@ namespace OpenKNXproducer
             "esp32-ip", "esp32-tp", "esp32-tpip", "esp32-iptp",
             "rp2040-ip", "rp2040-tp", "rp2040-tpip", "rp2040-iptp",
             "rp2350-ip", "rp2350-tp", "rp2350-tpip", "rp2350-iptp",
+            "esp8266-ip",
             "bin", "uf2", "esp32"
         ];
 

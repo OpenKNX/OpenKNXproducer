@@ -72,7 +72,7 @@ Sanity checks...
   --> Device 'CONTROL': text contains the character U+001B, which is not allowed in XML
   --> Device 'CONTROL': url contains the character U+FFFE, which is not allowed in XML
   --> Device 'LONG-NAME': name may have at most 100 characters, but it has 101
-  --> Device 'REG1-Eth (BUILD)': build.featureSet 'esp8266' is unknown, use one of esp32-ip, esp32-tp, esp32-tpip, esp32-iptp, rp2040-ip, rp2040-tp, rp2040-tpip, rp2040-iptp, rp2350-ip, rp2350-tp, rp2350-tpip, rp2350-iptp, bin, uf2, esp32
+  --> Device 'REG1-Eth (BUILD)': build.featureSet 'esp8266-tp' is unknown, use one of esp32-ip, esp32-tp, esp32-tpip, esp32-iptp, rp2040-ip, rp2040-tp, rp2040-tpip, rp2040-iptp, rp2350-ip, rp2350-tp, rp2350-tpip, rp2350-iptp, esp8266-ip, bin, uf2, esp32
   --> Device 'REG1-Eth (BUILD)': build.onlyFor must not be empty
   --> Device 'REG1-Eth (BUILD)': build.debugFor may just contain A-Z, a-z, 0-9 and -, but is ''
   --> Device 'REG1-Eth (KINDS)': build.onlyFor may just contain A-Z, a-z, 0-9 and -, but is 'Big One'
