@@ -32,7 +32,12 @@
               </ParameterType>
               <!-- template: one per picture -->
               <ParameterType Id="%AID%_PT-HwPicture%HwNumber%" Name="HwPicture%HwNumber%" op:hardwareConfig="true" op:hardwarePart="image">
-                <TypePicture RefId="%HwPictureFile%" HorizontalAlignment="Left" />
+                <TypePicture RefId="%HwPictureFile%" HorizontalAlignment="Middle" />
+              </ParameterType>
+              <!-- picture for "Alles" and as long as the values are not taken over -->
+              <ParameterType Id="%AID%_PT-HwUnknown" Name="HwUnknown" op:hardwareConfig="true">
+                <!-- a picture in Common, but this file has no baggages -->
+                <TypeText SizeInBit="1600" />
               </ParameterType>
             </ParameterTypes>
             <Parameters>
@@ -43,6 +48,7 @@
               <Parameter Id="%AID%_P-0099703" Name="HwAppliedDevice" ParameterType="%AID%_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099704" Name="HwPageTitle" ParameterType="%AID%_PT-HwText" Text="" Value="Hardware" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099706" Name="HwUnknown" ParameterType="%AID%_PT-HwUnknown" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
               <!-- template: one per picture -->
               <Parameter Id="%AID%_P-0097%HwNumber%" Name="HwPicture%HwNumber%" ParameterType="%AID%_PT-HwPicture%HwNumber%" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" op:hardwarePart="image" />
               <!-- template: one per device with a url. It is editable, because ETS does not allow to copy the text of a readonly field -->
@@ -56,6 +62,7 @@
               <ParameterRef Id="%AID%_P-0099703_R-009970301" RefId="%AID%_P-0099703" op:hardwareConfig="true" />
               <ParameterRef Id="%AID%_P-0099704_R-009970401" RefId="%AID%_P-0099704" op:hardwareConfig="true" />
               <ParameterRef Id="%AID%_P-0099705_R-009970501" RefId="%AID%_P-0099705" op:hardwareConfig="true" />
+              <ParameterRef Id="%AID%_P-0099706_R-009970601" RefId="%AID%_P-0099706" op:hardwareConfig="true" />
               <!-- templates: one per picture, one per device with a url -->
               <ParameterRef Id="%AID%_P-0097%HwNumber%_R-0097%HwNumber%01" RefId="%AID%_P-0097%HwNumber%" op:hardwareConfig="true" op:hardwarePart="image" />
               <ParameterRef Id="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" RefId="%AID%_P-0098%HwNumber%" op:hardwareConfig="true" op:hardwarePart="url" />
@@ -89,49 +96,99 @@
                 <ParameterRefRef RefId="%AID%_P-0099704_R-009970401" />
 
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Gerät auswählen" UIHint="Headline" />
-                <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" />
-                <ParameterBlock Id="%AID%_PB-nnn" Name="HwButtons" Inline="true" Layout="Grid">
+                <ParameterBlock Id="%AID%_PB-nnn" Name="HwSteps" Inline="true" Layout="Grid">
                   <Rows>
                     <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                    <Row Id="%AID%_PB-nnn_R-2" Name="Row2" />
+                    <Row Id="%AID%_PB-nnn_R-3" Name="Row3" />
                   </Rows>
                   <Columns>
                     <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="50%" />
                     <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="50%" />
                   </Columns>
-                  <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" Cell="1,1" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="1. Gerät bestimmen" Cell="1,1" />
                   <Button Id="%AID%_B-%TT%00004" Text="Vom Gerät lesen" Name="HwRead" Cell="1,2" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="    oder selbst auswählen" Cell="2,1" />
+                  <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" Cell="2,2" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="2. Hardware-Werte setzen" Cell="3,1" />
+                  <Button Id="%AID%_B-%TT%00003" Text="Werte der gewählten Hardware übernehmen" Name="HwApply" Cell="3,2" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
                 </ParameterBlock>
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Beide Knöpfe überschreiben geänderte Hardware-Werte." />
+                <!-- the only place where an abort is visible without a connected device, because then there is no progress -->
+                <ParameterRefRef RefId="%AID%_P-0099705_R-009970501" />
+
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Aktuelles Gerät" UIHint="Headline" />
+                <!-- the device is just shown if its values are taken over. Pictures need the full width, ETS does not scale them -->
                 <choose ParamRefId="%AID%_P-0099701_R-009970101">
-                  <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
+                  <!-- "Alles", OpenKNXproducer uses the state 0 for it -->
+                  <when test="0">
+                    <choose ParamRefId="%AID%_P-0099702_R-009970201">
+                      <when test="!=0">
+                        <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="%AID%_PB-nnn" Name="HwPending0" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
+                          </Columns>
+                          <ParameterRefRef RefId="%AID%_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
+                      </when>
+                      <when default="true">
+                        <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Alles: Es ist kein bestimmtes Gerät gewählt." />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Es gelten die Standardwerte der Applikation. Eventuell werden Module und Kanäle angezeigt, die das Gerät nicht hat." />
+                        <ParameterBlock Id="%AID%_PB-nnn" Name="HwPicture0" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
+                          </Columns>
+                          <ParameterRefRef RefId="%AID%_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
+                      </when>
+                    </choose>
+                  </when>
+                  <!-- template: one per device of the dropdown.
                        The placeholder HwPicture is the HwNumber of the first device with the same picture -->
                   <when test="%HwKey%">
                     <choose ParamRefId="%AID%_P-0099702_R-009970201">
                       <when test="!=%HwState%">
                         <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="%AID%_PB-nnn" Name="HwPending%HwKey%" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
+                          </Columns>
+                          <ParameterRefRef RefId="%AID%_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
                       </when>
                       <when default="true">
                         <Assign TargetParamRefRef="%AID%_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwName%" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText1%" op:hardwarePart="text1" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText2%" op:hardwarePart="text2" />
+                        <ParameterBlock Id="%AID%_PB-nnn" Name="HwPicture%HwKey%" Inline="true" Layout="Grid" op:hardwarePart="image">
+                          <Rows>
+                            <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
+                          </Columns>
+                          <ParameterRefRef RefId="%AID%_P-0097%HwPicture%_R-0097%HwPicture%01" Cell="1,1" />
+                        </ParameterBlock>
+                        <ParameterRefRef RefId="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" op:hardwarePart="url" />
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Die URL lässt sich nur kopieren, nicht ändern." UIHint="Information" op:hardwarePart="url" />
                       </when>
                     </choose>
-                    <ParameterBlock Id="%AID%_PB-nnn" Name="HwPicture%HwKey%" Inline="true" Layout="Grid" op:hardwarePart="image">
-                      <Rows>
-                        <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
-                      </Rows>
-                      <Columns>
-                        <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="100%" />
-                      </Columns>
-                      <ParameterRefRef RefId="%AID%_P-0097%HwPicture%_R-0097%HwPicture%01" Cell="1,1" />
-                    </ParameterBlock>
-                    <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText1%" op:hardwarePart="text1" />
-                    <ParameterSeparator Id="%AID%_PS-nnn" Text="%HwText2%" op:hardwarePart="text2" />
-                    <ParameterRefRef RefId="%AID%_P-0098%HwNumber%_R-0098%HwNumber%01" op:hardwarePart="url" />
-                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Die URL lässt sich nur kopieren, nicht ändern." UIHint="Information" op:hardwarePart="url" />
                   </when>
                 </choose>
-                <!-- an abort is not visible without a connected device, because then there is no progress. Nothing depends on this line -->
-                <ParameterRefRef RefId="%AID%_P-0099705_R-009970501" />
               </ParameterBlock>
               <ParameterBlock Id="%AID%_PB-nnn" Name="Extended" Text="Erweitert">
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Erweitert" UIHint="Headline" />

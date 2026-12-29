@@ -36,6 +36,10 @@
               <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwUrl" Name="HwUrl">
                 <TypeText SizeInBit="2040" />
               </ParameterType>
+              <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwUnknown" Name="HwUnknown">
+                <!-- a picture in Common, but this file has no baggages -->
+                <TypeText SizeInBit="1600" />
+              </ParameterType>
               <ParameterType Id="M-00FA_A-0001-01-0000_PT-NumChannels" Name="NumChannels">
                 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="4" />
               </ParameterType>
@@ -47,6 +51,7 @@
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099703" Name="BASE_HwAppliedDevice" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099704" Name="BASE_HwPageTitle" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="" Value="Hardware" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099706" Name="BASE_HwUnknown" ParameterType="M-00FA_A-0001-01-0000_PT-HwUnknown" Text="" Value="" Access="Read" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000001" Name="MOD_VisibleChannels" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="1" Value="4" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000002" Name="MOD_JustInBeta" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="2" Value="2" />
             </Parameters>
@@ -57,6 +62,7 @@
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099703_R-009970301" RefId="M-00FA_A-0001-01-0000_P-0099703" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099704_R-009970401" RefId="M-00FA_A-0001-01-0000_P-0099704" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099705_R-009970501" RefId="M-00FA_A-0001-01-0000_P-0099705" />
+              <ParameterRef Id="M-00FA_A-0001-01-0000_P-0099706_R-009970601" RefId="M-00FA_A-0001-01-0000_P-0099706" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-4000001_R-400000101" RefId="M-00FA_A-0001-01-0000_P-4000001" />
               <ParameterRef Id="M-00FA_A-0001-01-0000_P-4000002_R-400000201" RefId="M-00FA_A-0001-01-0000_P-4000002" />
             </ParameterRefs>
@@ -133,37 +139,20 @@ function BASE_hwRestore(device, changes) {
         BASE_hwParam(device, changes[i][0]).value = changes[i][1];
 }
 
-// shows why nothing was done
+// shows the result of a button
 function BASE_hwReport(device, progress, text) {
     BASE_hwParam(device, "BASE_HwResult").value = text.substring(0, 200);
     BASE_hwProgress(progress, 100, text);
 }
 
-// sets dropdown and message after the error e, all other values are the old ones
-function BASE_hwFailed(device, progress, e, key, fallback, pending) {
+// button "Werte der gewählten Hardware übernehmen"
+function BASE_hwApply(device, online, progress, context) {
     var select = BASE_hwParam(device, "BASE_HwDevice");
-    var text = BASE_hwError(e);
-    // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
-    var aborted = text.indexOf("AbortActivityCalculationException") &gt;= 0;
-    // the message on the page may be cut off
-    if (!aborted)
-        Log.error("Hardware: " + text);
-    if (pending &amp;&amp; !aborted) {
-        // the dropdown differs from the applied device now, so the page shows its hint
-        select.value = key;
-        BASE_hwReport(device, progress, pending);
-        return;
-    }
-    // an update may have removed the previous device, then the dropdown has no such entry
-    select.value = BASE_hwDevices[fallback] ? fallback : 0;
-    BASE_hwReport(device, progress, aborted ? "Abgebrochen, es wurde nichts geändert."
-        : "Fehler, alte Werte und Auswahl wiederhergestellt. Grund: " + text);
-}
-
-// takes over the values of the device with the dropdown value key, after an abort the dropdown shows fallback.
-// verb is used in the messages of success, pending is the message if ETS refuses the values during an online action
-function BASE_hwTake(device, progress, key, fallback, verb, pending) {
+    var key = Number(select.value);
+    var previous = Number(BASE_hwParam(device, "BASE_HwAppliedDevice").value);
     var hardware = BASE_hwDevices[key];
+    if (!hardware)
+        throw new Error("Hardware: keine Daten zu Nummer " + key);
 
     BASE_hwProgress(progress, 10, hardware.name + " wird übernommen...");
     var changes = [];
@@ -174,33 +163,34 @@ function BASE_hwTake(device, progress, key, fallback, verb, pending) {
             BASE_hwSet(device, name, value === undefined ? BASE_hwDefaults[name] : value, changes);
         }
         var count = changes.length;
-        // nothing to do, if the user has selected the device
-        BASE_hwSet(device, "BASE_HwDevice", key, changes);
         BASE_hwSet(device, "BASE_HwAppliedState", hardware.state, changes);
         BASE_hwSet(device, "BASE_HwAppliedDevice", key, changes);
-        BASE_hwParam(device, "BASE_HwResult").value = hardware.name + " " + verb + ", " + count + " Werte geändert.";
+        BASE_hwParam(device, "BASE_HwResult").value = hardware.name + " übernommen, " + count + " Werte geändert.";
     } catch (e) {
         // if this fails, the error is passed on to ETS, which reverts everything
         BASE_hwRestore(device, changes);
-        BASE_hwFailed(device, progress, e, key, fallback, pending);
+        // an update may have removed the previous device, then the dropdown has no such entry
+        select.value = BASE_hwDevices[previous] ? previous : 0;
+        var text = BASE_hwError(e);
+        // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
+        if (text.indexOf("AbortActivityCalculationException") &gt;= 0) {
+            BASE_hwReport(device, progress, "Abgebrochen, es wurde nichts geändert.");
+            return;
+        }
+        // the message on the page may be cut off
+        if (typeof Log != "undefined")
+            Log.error("Hardware: " + text);
+        BASE_hwReport(device, progress, "Fehler, alte Werte und Auswahl wiederhergestellt. Grund: " + text);
         return;
     }
-    BASE_hwProgress(progress, 100, hardware.name + " " + verb + ".");
+    BASE_hwProgress(progress, 100, hardware.name + " übernommen.");
 }
 
-// button "Werte aus gewählter Hardware übernehmen"
-function BASE_hwApply(device, online, progress, context) {
-    var key = Number(BASE_hwParam(device, "BASE_HwDevice").value);
-    var previous = Number(BASE_hwParam(device, "BASE_HwAppliedDevice").value);
-    if (!BASE_hwDevices[key])
-        throw new Error("Hardware: keine Daten zu Nummer " + key);
-    BASE_hwTake(device, progress, key, previous, "übernommen");
-}
-
-// button "Vom Gerät lesen": asks the device for its hardware and takes over its values.
+// button "Vom Gerät lesen": asks the device for its hardware and selects it in the dropdown. It does not take over the values,
+// because ETS6 locks the device until the end of an online action, even without connection: it neither asks about linked
+// group addresses nor is it able to unlink them.
 // Errors are not passed on to ETS, otherwise ETS also reverts the message.
 function BASE_hwRead(device, online, progress, context) {
-    var previous = Number(BASE_hwParam(device, "BASE_HwDevice").value);
     var resp;
 
     BASE_hwProgress(progress, 1, "Frage das Gerät...");
@@ -239,30 +229,13 @@ function BASE_hwRead(device, online, progress, context) {
         for (var other in BASE_hwDevices)
             if (BASE_hwDevices[other].no == number)
                 text = "Von Gerät " + hex + " steht diese Firmware-Variante nicht in der Liste.";
-        BASE_hwReport(device, progress, text + " Es wurde nichts geändert.");
+        BASE_hwReport(device, progress, text + " Es wurde nichts geändert. Bitte die Hardware von Hand auswählen, im Zweifel „Alles“.");
         return;
     }
-    // ETS6 locks the device until the end of the online action, even without connection. Parameters may be written, but unlinking
-    // group addresses is an error. Then the user has to press the other button, any other error appears there, too
-    var pending = BASE_hwDevices[key].name + " erkannt. Bitte noch „Werte aus gewählter Hardware übernehmen“ drücken,"
-        + " nur dort kann die ETS nach verknüpften Gruppenadressen fragen.";
-    var started = false, finished = false;
-    function BASE_hwReadTake() {
-        started = true;
-        BASE_hwTake(device, progress, key, previous, "gelesen und übernommen", pending);
-        finished = true;
-    }
-    try {
-        // one step for undo, ETS opens a transaction just for buttons without EventHandlerOnline
-        device.withUndo("Hardware vom Gerät übernehmen", BASE_hwReadTake);
-    } catch (e) {
-        if (!started)
-            BASE_hwReadTake(); // ETS before 6.1.1 has no withUndo
-        else if (finished)
-            BASE_hwFailed(device, progress, e, key, previous, pending); // error at the end of the transaction, ETS has reverted it
-        else
-            throw e;
-    }
+    BASE_hwParam(device, "BASE_HwDevice").value = key;
+    var taken = Number(BASE_hwParam(device, "BASE_HwAppliedState").value) == BASE_hwDevices[key].state;
+    BASE_hwReport(device, progress, BASE_hwDevices[key].name + " erkannt. "
+        + (taken ? "Die Werte sind schon übernommen." : "Bitte noch die Werte übernehmen."));
 }
 
 function BASE_hwNoAnswer() {
@@ -286,49 +259,93 @@ function BASE_hwNoAnswer() {
                 <!-- ParameterRefRef BASE_HwPageTitle ''-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099704_R-009970401" />
                 <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-1" Text="Gerät auswählen" UIHint="Headline" />
-                <!-- ParameterRefRef BASE_HwDevice 'Gerätetyp'-->
-                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101" />
-                <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="BASE_HwButtons" Inline="true" Layout="Grid">
+                <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-3" Name="BASE_HwSteps" Inline="true" Layout="Grid">
                   <Rows>
                     <Row Id="M-00FA_A-0001-01-0000_PB-3_R-1" Name="BASE_Row1" />
+                    <Row Id="M-00FA_A-0001-01-0000_PB-3_R-2" Name="BASE_Row2" />
+                    <Row Id="M-00FA_A-0001-01-0000_PB-3_R-3" Name="BASE_Row3" />
                   </Rows>
                   <Columns>
                     <Column Id="M-00FA_A-0001-01-0000_PB-3_C-1" Name="BASE_Col1" Width="50%" />
                     <Column Id="M-00FA_A-0001-01-0000_PB-3_C-2" Name="BASE_Col2" Width="50%" />
                   </Columns>
-                  <Button Id="M-00FA_A-0001-01-0000_B-1000003" Text="Werte aus gewählter Hardware übernehmen" Name="BASE_HwApply" Cell="1,1" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="1. Gerät bestimmen" Cell="1,1" />
                   <Button Id="M-00FA_A-0001-01-0000_B-1000004" Text="Vom Gerät lesen" Name="BASE_HwRead" Cell="1,2" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="    oder selbst auswählen" Cell="2,1" />
+                  <!-- ParameterRefRef BASE_HwDevice 'Gerätetyp'-->
+                  <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101" Cell="2,2" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="2. Hardware-Werte setzen" Cell="3,1" />
+                  <Button Id="M-00FA_A-0001-01-0000_B-1000003" Text="Werte der gewählten Hardware übernehmen" Name="BASE_HwApply" Cell="3,2" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
                 </ParameterBlock>
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="Beide Knöpfe überschreiben geänderte Hardware-Werte." />
+                <!-- the only place where an abort is visible without a connected device, because then there is no progress -->
+                <!-- ParameterRefRef BASE_HwResult 'Letztes Ergebnis'-->
+                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Aktuelles Gerät" UIHint="Headline" />
+                <!-- the device is just shown if its values are taken over. Pictures need the full width, ETS does not scale them -->
                 <!-- choose BASE_HwDevice 'Gerätetyp'-->
                 <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101">
-                  <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
-                       The placeholder HwPicture is the HwNumber of the first device with the same picture -->
+                  <!-- "Alles", OpenKNXproducer uses the state 0 for it -->
                   <when test="0">
                     <!-- choose BASE_HwAppliedState 'HW-Stand'-->
                     <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
                       <when test="!=0">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-7" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="BASE_HwPending0" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="M-00FA_A-0001-01-0000_PB-4_R-1" Name="BASE_Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="M-00FA_A-0001-01-0000_PB-4_C-1" Name="BASE_Col1" Width="100%" />
+                          </Columns>
+                          <!-- ParameterRefRef BASE_HwUnknown ''-->
+                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
                       </when>
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-8" Text="Alles: Es ist kein bestimmtes Gerät gewählt." />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-9" Text="Es gelten die Standardwerte der Applikation. Eventuell werden Module und Kanäle angezeigt, die das Gerät nicht hat." />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="BASE_HwPicture0" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="M-00FA_A-0001-01-0000_PB-5_R-1" Name="BASE_Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="M-00FA_A-0001-01-0000_PB-5_C-1" Name="BASE_Col1" Width="100%" />
+                          </Columns>
+                          <!-- ParameterRefRef BASE_HwUnknown ''-->
+                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
                       </when>
                     </choose>
                   </when>
+                  <!-- template: one per device of the dropdown.
+                       The placeholder HwPicture is the HwNumber of the first device with the same picture -->
                   <when test="1024">
                     <!-- choose BASE_HwAppliedState 'HW-Stand'-->
                     <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
                       <when test="!=18652613">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-10" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-6" Name="BASE_HwPending1024" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="M-00FA_A-0001-01-0000_PB-6_R-1" Name="BASE_Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="M-00FA_A-0001-01-0000_PB-6_C-1" Name="BASE_Col1" Width="100%" />
+                          </Columns>
+                          <!-- ParameterRefRef BASE_HwUnknown ''-->
+                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
                       </when>
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-11" Text="OpenKNX REG1 Basismodul" />
                       </when>
                     </choose>
                   </when>
@@ -338,28 +355,36 @@ function BASE_hwNoAnswer() {
                       <when test="!=2067868366">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-12" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-7" Name="BASE_HwPending9473" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="M-00FA_A-0001-01-0000_PB-7_R-1" Name="BASE_Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="M-00FA_A-0001-01-0000_PB-7_C-1" Name="BASE_Col1" Width="100%" />
+                          </Columns>
+                          <!-- ParameterRefRef BASE_HwUnknown ''-->
+                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
                       </when>
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-13" Text="Shelly Plus 1" />
                       </when>
                     </choose>
                   </when>
                 </choose>
-                <!-- an abort is not visible without a connected device, because then there is no progress. Nothing depends on this line -->
-                <!-- ParameterRefRef BASE_HwResult 'Letztes Ergebnis'-->
-                <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
               </ParameterBlock>
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="BASE_Extended" Text="Erweitert">
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Erweitert" UIHint="Headline" />
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-8" Name="BASE_Extended" Text="Erweitert">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-14" Text="Erweitert" UIHint="Headline" />
               </ParameterBlock>
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="Error" Text="Error">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-9" Name="Error" Text="Error">
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000099_R-100009901" />
               </ParameterBlock>
             </Channel>
             <Channel Id="M-00FA_A-0001-01-0000_CH-MOD" Number="MOD" Name="MOD_Main" Text="Module">
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-6" Name="MOD_Values" Text="Values">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-10" Name="MOD_Values" Text="Values">
                 <!-- ParameterRefRef MOD_VisibleChannels '1'-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-4000001_R-400000101" />
                 <!-- ParameterRefRef MOD_JustInBeta '2'-->

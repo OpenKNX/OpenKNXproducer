@@ -15,6 +15,7 @@ namespace OpenKNXproducer
         private const string cKey = "%HwKey%";
         private const string cState = "%HwState%";
         private const string cNumber = "%HwNumber%";
+        private const string cName = "%HwName%";
         private const string cPicture = "%HwPicture%";
         private const string cPictureFile = "%HwPictureFile%";
         private const string cText1 = "%HwText1%";
@@ -37,7 +38,7 @@ namespace OpenKNXproducer
 
         /// <summary>The parts of the hardware page which are filled</summary>
         /// <param name="Everything">Entry "Alles" of the dropdown</param>
-        /// <param name="Device">Template with the content for one entry of the dropdown</param>
+        /// <param name="Device">Template with the content for one device of the dropdown, "Alles" has its own content</param>
         /// <param name="Templates">Templates in Static, they are copied for each picture or url</param>
         private record HardwarePage(XmlNode Everything, XmlNode Device, XmlNode Script, List<XmlElement> Templates)
         {
@@ -172,7 +173,6 @@ namespace OpenKNXproducer
         {
             // "Alles" is a device without any values, so the script sets all defaults
             List<string> lDevices = [GetScriptDevice(0, 0, "", iPage.Everything.NodeAttr("Text"), 0, new())];
-            AddDevice(iPage.Device, 0, 0, []);
             XmlNode lLast = iPage.Everything;
             int lNumber = 0;
             Dictionary<Picture, string> lPictureNumbers = [];
@@ -203,7 +203,7 @@ namespace OpenKNXproducer
                 }
 
                 int lState = State(lEntry);
-                AddDevice(iPage.Device, lEntry.Key, lState, lParts);
+                AddDevice(iPage.Device, lEntry, lState, lParts);
                 lDevices.Add(GetScriptDevice(lEntry.Key, lEntry.Number, lEntry.Info, lEntry.Title, lState, HardwareParameters.Values(lEntry)));
             }
             string lDefaults = GetScriptValues(HardwareParameters.All.Select(lParameter => (lParameter.Name, lParameter.Default)));
@@ -211,11 +211,11 @@ namespace OpenKNXproducer
         }
 
         /// <param name="iParts">Value for each optional part of the device, all others are removed</param>
-        private static void AddDevice(XmlNode iTemplate, int iKey, int iState, Dictionary<string, string> iParts)
+        private static void AddDevice(XmlNode iTemplate, HardwareEntry iEntry, int iState, Dictionary<string, string> iParts)
         {
             // copies are inserted in front of the template, so they have the same order as the dropdown
             XmlNode lDevice = iTemplate.ParentNode.InsertBefore(iTemplate.CloneNode(true), iTemplate);
-            Replace(lDevice, cKey, iKey.ToString());
+            Replace(lDevice, cKey, iEntry.Key.ToString());
             Replace(lDevice, cState, iState.ToString());
             foreach (XmlElement lPart in FindParts(lDevice))
             {
@@ -225,6 +225,7 @@ namespace OpenKNXproducer
                 else if (lName == cPartUrl) Replace(lPart, cNumber, lValue);
                 else InsertText(lPart, lName == cPartText1 ? cText1 : cText2, lValue);
             }
+            InsertText(lDevice, cName, iEntry.Title);
         }
 
         // ParameterType, Parameter and ParameterRef for a picture, the Ids of the baggage are calculated later on
