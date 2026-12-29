@@ -140,8 +140,8 @@ function BASE_hwReport(device, progress, text) {
 }
 
 // takes over the values of the device with the dropdown value key, after an abort the dropdown shows fallback.
-// verb is used in the messages of success
-function BASE_hwTake(device, progress, key, fallback, verb) {
+// verb is used in the messages of success, pending is the message if ETS refuses the values during an online action
+function BASE_hwTake(device, progress, key, fallback, verb, pending) {
     var select = BASE_hwParam(device, "BASE_HwDevice");
     var hardware = BASE_hwDevices[key];
 
@@ -162,11 +162,18 @@ function BASE_hwTake(device, progress, key, fallback, verb) {
     } catch (e) {
         // if this fails, the error is passed on to ETS, which reverts everything
         BASE_hwRestore(device, changes);
-        // an update may have removed the previous device, then the dropdown has no such entry
-        select.value = BASE_hwDevices[fallback] ? fallback : 0;
         // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
         var text = BASE_hwError(e);
-        text = text.indexOf("AbortActivityCalculationException") &gt;= 0 ? "Abgebrochen, es wurde nichts geändert."
+        var aborted = text.indexOf("AbortActivityCalculationException") &gt;= 0;
+        if (pending &amp;&amp; !aborted) {
+            // the dropdown differs from the applied device now, so the page shows its hint
+            select.value = key;
+            BASE_hwReport(device, progress, pending);
+            return;
+        }
+        // an update may have removed the previous device, then the dropdown has no such entry
+        select.value = BASE_hwDevices[fallback] ? fallback : 0;
+        text = aborted ? "Abgebrochen, es wurde nichts geändert."
             : "Fehler, alte Werte und Auswahl wiederhergestellt. Grund: " + text;
         BASE_hwReport(device, progress, text);
         return;
@@ -228,7 +235,11 @@ function BASE_hwRead(device, online, progress, context) {
         BASE_hwReport(device, progress, text + " Es wurde nichts geändert.");
         return;
     }
-    BASE_hwTake(device, progress, key, previous, "gelesen und übernommen");
+    // ETS6 does not ask about linked group addresses during an online action, there unlinking them is an error.
+    // So the user has to press the other button, any other error appears there, too
+    BASE_hwTake(device, progress, key, previous, "gelesen und übernommen", BASE_hwDevices[key].name
+        + " erkannt. Bitte noch „Werte aus gewählter Hardware übernehmen“ drücken,"
+        + " nur dort kann die ETS nach verknüpften Gruppenadressen fragen.");
 }
 
 function BASE_hwNoAnswer() {
