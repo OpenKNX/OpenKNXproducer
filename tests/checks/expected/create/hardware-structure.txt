@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 20 of 20 devices
   --> hardware-structure.build.json: unknown field 'comment'
   --> hardware-structure.build.json: OpenKnxContentType has to be 'OpenKNX/ApplicationBuild', but is 'OpenKNX/Device'
   --> hardware-structure.build.json: OpenKnxFormatVersion 'v2.0.0' is not supported, this producer supports just v1
@@ -69,6 +70,12 @@ Sanity checks...
   --> Device 'CONTROL': name contains the character U+0007, which is not allowed in XML
   --> Device 'CONTROL': text contains the character U+001B, which is not allowed in XML
   --> Device 'CONTROL': url contains the character U+FFFE, which is not allowed in XML
+  --> Device 'LONG-NAME': name may have at most 100 characters, but it has 101
+  --> Device 'REG1-Eth (BUILD)': build.featureSet 'esp8266' is unknown, use one of esp32-ip, esp32-tp, esp32-tpip, esp32-iptp, rp2040-ip, rp2040-tp, rp2040-tpip, rp2040-iptp, rp2350-ip, rp2350-tp, rp2350-tpip, rp2350-iptp, bin, uf2, esp32
+  --> Device 'REG1-Eth (BUILD)': build.onlyFor must not be empty
+  --> Device 'REG1-Eth (BUILD)': build.debugFor may just contain A-Z, a-z, 0-9 and -, but is ''
+  --> Device 'REG1-Eth (KINDS)': build.onlyFor may just contain A-Z, a-z, 0-9 and -, but is 'Big One'
+  --> Device 'REG1-Eth (KINDS)': build.debugFor has to be a string or an array of strings
   --> Device 'DEV-B': no 0xF001 is already used by 'DEV-A'
   --> Device 'REG1-Eth (WIFI)': pioEnv 'release_ETH' is already used by 'REG1-Eth (LAN)'
   --> Device 'MY-DEVICE': no 0xF005 differs from 0xF004 in a previous entry

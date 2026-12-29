@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 11 of 12 devices
   --> WARN 018: Image Images/wide.png is 501 pixels wide, ETS shows just the first 500 pixels
   --> WARN 018: Image Images/inactive.png is 600 pixels wide, ETS shows just the first 500 pixels
 - Further messages during document processing... NONE

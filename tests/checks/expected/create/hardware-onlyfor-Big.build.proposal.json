@@ -1,0 +1,34 @@
+{
+  "$schema": "../build.schema.json",
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    {
+      "id": "REG1-Base",
+      "build": { "pioEnv": "release_BASE", "featureSet": "rp2040-tp", "onlyFor": "Beta" },
+      "nowarn": [
+        { "id": 16 }
+      ],
+      "hwConfig": {
+        "MOD_VisibleChannels": 2,
+        "MOD_HasRelais": 0,
+        "MOD_JustInBeta": 1
+      }
+    },
+    {
+      "id": "REG1-Eth",
+      "build": { "pioEnv": "release_ETH", "featureSet": "rp2040-ip", "onlyFor": [ "Big" ] },
+      "hwConfig": {
+        "MOD_VisibleChannels": 8,
+        "MOD_HasRelais": true,
+        "MOD_NotMarked": true,
+        "MOD_HighValue": 8,
+        "MOD_TwoRefs": true,
+        "MOD_NotInDynamic": true,
+        "MOD_JustInBig": 8,
+        "BUZZ_VisibleChannels": 1,
+        "MOD_New": 7
+      }
+    }
+  ]
+}

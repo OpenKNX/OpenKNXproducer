@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 13 of 14 devices
   --> Device 'SHELLY-PLUS-1': unknown field 'hwConfg'
   --> Device 'REG1-Base': id belongs to 0x0400, but no is 0x2511
   --> Device 'REG1-Base' is defined more than once, use info to distinguish several firmwares
@@ -48,7 +49,8 @@ Sanity checks...
   --> WARN 015: Device 'MY-DEVICE' is not part of the device registry
   --> Device 'MY-DEVICE': no 0x2511 is already used by 'SHELLY-PLUG-S-GEN3'
   --> Device 'MY-DEVICE': info 'FW498' and 'FW1044' have the same check number, choose a different info
-  --> WARN 017: Module SWA is not part of this application, its hardware values are ignored
+  --> Device 'SAME-2 (WIFI)': name 'Same (WIFI)' is already used by 'SAME-1'
+  --> WARN 017: Module SWA is not part of this application or its prefix is misspelled, its hardware values are ignored
 - Further messages during document processing... NONE
 Exit code: 1
 Proposal file: hardware-entries.build.proposal.json

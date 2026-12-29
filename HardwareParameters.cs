@@ -197,7 +197,7 @@ namespace OpenKNXproducer
     }
 
     /// <summary>
-    /// Finds all hardware parameters in the resolved document and checks the values of all devices.
+    /// Finds all hardware parameters in the resolved document and checks the values of all devices for the current build kind.
     /// Hardware parameters are marked with op:hardwareDefault or used in the hwConfig of any device.
     /// </summary>
     static class HardwareParameters
@@ -216,12 +216,13 @@ namespace OpenKNXproducer
         private static readonly Dictionary<string, HardwareParameter> sFound = new(StringComparer.Ordinal);
 
         /// <summary>
-        /// All marked parameters and all which are used in a hwConfig, in the order of the document. Module switches are at the end
+        /// All marked parameters and all which are used in a hwConfig, in the order of the document. Module switches are at the end.
+        /// Devices for other build kinds just add parameters which a script can set here
         /// </summary>
         public static List<HardwareParameter> All { get; } = [];
 
         /// <summary>
-        /// Removes op:hardwareDefault from the document and checks the hwConfig of all devices
+        /// Removes op:hardwareDefault from the document and checks the hwConfig of all devices for the current build kind
         /// </summary>
         public static void Collect(ProcessInclude iInclude)
         {
@@ -236,11 +237,14 @@ namespace OpenKNXproducer
 
             ReadDocument(iInclude);
             HashSet<string> lUsedNames = new(StringComparer.Ordinal);
-            foreach (HardwareEntry lEntry in HardwareConfig.Entries)
+            foreach (HardwareEntry lEntry in HardwareConfig.ActiveEntries)
                 foreach (var lValue in lEntry.HwConfig)
                     if (CheckValue(lEntry, lValue.Key, lValue.Value)) lUsedNames.Add(lValue.Key);
+            HashSet<string> lDynamicRefs = HardwareConfig.HasDevices ? GetDynamicRefs(iInclude) : [];
+            foreach (HardwareEntry lEntry in HardwareConfig.Entries.Where(lEntry => !HardwareConfig.IsActive(lEntry)))
+                lUsedNames.UnionWith(Values(lEntry).Keys.Where(lName => lDynamicRefs.Contains(Find(lName).RefId)));
             CollectParameters(lUsedNames);
-            if (HardwareConfig.HasDevices) CheckDynamic(iInclude);
+            if (HardwareConfig.HasDevices) CheckDynamic(lDynamicRefs);
         }
 
         // the attribute is not part of the ETS xsd
@@ -346,7 +350,7 @@ namespace OpenKNXproducer
             {
                 string lModule = FindMissingModule(iName);
                 if (lModule != "")
-                    HardwareConfig.Warn(17, iEntry, "Module {0} is not part of this application, its hardware values are ignored", lModule);
+                    HardwareConfig.Warn(17, iEntry, "Module {0} is not part of this application or its prefix is misspelled, its hardware values are ignored", lModule);
                 else
                     HardwareConfig.Fail("Device '{0}': unknown parameter {1}", iEntry.Label, iName);
                 return false;
@@ -357,7 +361,7 @@ namespace OpenKNXproducer
             if (lParameter.TypeError != null) return false;
             // module switches are generated, so nobody can mark them
             if (!lParameter.IsMarked && !iName.StartsWith(cModuleSwitch, StringComparison.Ordinal))
-                HardwareConfig.Warn(16, iEntry, "Parameter {0} is used as hardware value, but it is not marked with op:hardwareDefault", iName);
+                HardwareConfig.Warn(16, iEntry, "Parameter {0} is used as hardware value, but it is not marked with op:hardwareDefault (ask the module developer or suppress it with op:nowarn)", iName);
             return true;
         }
 
@@ -399,17 +403,23 @@ namespace OpenKNXproducer
             All.AddRange(lSwitches);
         }
 
-        // ETS does not know parameters which are not part of Dynamic, so a script cannot set them
-        private static void CheckDynamic(ProcessInclude iInclude)
+        // Ids of all ParameterRefs which are used in Dynamic
+        private static HashSet<string> GetDynamicRefs(ProcessInclude iInclude)
         {
-            HashSet<string> lUsedRefs = new(StringComparer.Ordinal);
+            HashSet<string> lResult = new(StringComparer.Ordinal);
             XmlNode lDynamic = iInclude.SelectSingleNode("//ApplicationProgram/Dynamic");
             if (lDynamic != null)
                 foreach (var (lAttribute, lNodes) in lDynamic.ElementsByAttribute("RefId", "ParamRefId", "TargetParamRefRef", "SourceParamRefRef"))
                     foreach (XmlNode lNode in lNodes)
-                        if (lNode.Name is "ParameterRefRef" or "choose" or "Assign") lUsedRefs.Add(lNode.NodeAttr(lAttribute));
+                        if (lNode.Name is "ParameterRefRef" or "choose" or "Assign") lResult.Add(lNode.NodeAttr(lAttribute));
+            return lResult;
+        }
+
+        // ETS does not know parameters which are not part of Dynamic, so a script cannot set them
+        private static void CheckDynamic(HashSet<string> iDynamicRefs)
+        {
             foreach (HardwareParameter lParameter in All)
-                if (!lUsedRefs.Contains(lParameter.RefId))
+                if (!iDynamicRefs.Contains(lParameter.RefId))
                     HardwareConfig.Fail("Parameter {0} is a hardware parameter, but it is not used in the dynamic part", lParameter.Name);
         }
     }

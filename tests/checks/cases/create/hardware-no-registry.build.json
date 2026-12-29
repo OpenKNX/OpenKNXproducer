@@ -1,0 +1,10 @@
+{
+  "OpenKnxContentType": "OpenKNX/ApplicationBuild",
+  "OpenKnxFormatVersion": "v1.0.0",
+  "devices": [
+    { "id": "MY-DEVICE", "name": "My device", "no": "0xF001", "build": { "pioEnv": "release_MY_DEVICE", "featureSet": "rp2040-tp" } },
+    { "id": "REG1-Base", "build": { "pioEnv": "release_BASE", "featureSet": "rp2040-tp" } },
+    { "no": "0x0430", "build": { "pioEnv": "release_ETH", "featureSet": "rp2040-ip" } },
+    { "id": "NO-NAME", "no": "0xF002", "build": { "pioEnv": "release_NO_NAME", "featureSet": "rp2040-tp" } }
+  ]
+}

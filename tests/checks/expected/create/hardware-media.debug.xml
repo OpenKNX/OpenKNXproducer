@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Picture, text and url of the devices in hardware-media.build.json are inserted: equal pictures just once, different pictures with the
-     same name twice, texts in one or two parts. The last device is for another build kind, so it is just checked. There is no Baggages element.
-     The missing ParameterRef just prevents the knxprod file. -->
+     same name twice, texts in one or two parts without white space at their ends. The device BIG is for another build kind, so it is just checked. There is no
+     Baggages element. The missing ParameterRef just prevents the knxprod file. -->
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="OpenKNXproducer" ToolVersion="*">
   <op:minOpenKNXproducerVersion value="4.5.0" />
   <ManufacturerData>
@@ -32,6 +32,9 @@
                   <Enumeration Text="Shelly Plus 1 (WIFI)" Value="1992828161" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-1992828161" />
                   <Enumeration Text="OpenKNX REG1 LAN Gateway (JPEG)" Value="253953072" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-253953072" />
                   <Enumeration Text="OpenKNX REG1 LAN Gateway (NOTHING)" Value="497681456" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-497681456" />
+                  <Enumeration Text="OpenKNX REG1 LAN Gateway (BLANKS)" Value="1756759088" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-1756759088" />
+                  <Enumeration Text="OpenKNX REG1 LAN Gateway (TRAILING)" Value="1754596400" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-1754596400" />
+                  <Enumeration Text="OpenKNX REG1 LAN Gateway (JUST-BLANKS)" Value="231015472" Id="M-00FA_A-0001-01-0000_PT-HwDevice_EN-231015472" />
                 </TypeRestriction>
               </ParameterType>
               <ParameterType Id="M-00FA_A-0001-01-0000_PT-HwNumber" Name="HwNumber">
@@ -134,7 +137,10 @@ var BASE_hwDevices = {
 "9473":{"no":9473,"info":"","name":"Shelly Plus 1","state":18652613,"values":{}},
 "1992828161":{"no":9473,"info":"WIFI","name":"Shelly Plus 1 (WIFI)","state":18652613,"values":{}},
 "253953072":{"no":1072,"info":"JPEG","name":"OpenKNX REG1 LAN Gateway (JPEG)","state":18652613,"values":{}},
-"497681456":{"no":1072,"info":"NOTHING","name":"OpenKNX REG1 LAN Gateway (NOTHING)","state":18652613,"values":{}}
+"497681456":{"no":1072,"info":"NOTHING","name":"OpenKNX REG1 LAN Gateway (NOTHING)","state":18652613,"values":{}},
+"1756759088":{"no":1072,"info":"BLANKS","name":"OpenKNX REG1 LAN Gateway (BLANKS)","state":18652613,"values":{}},
+"1754596400":{"no":1072,"info":"TRAILING","name":"OpenKNX REG1 LAN Gateway (TRAILING)","state":18652613,"values":{}},
+"231015472":{"no":1072,"info":"JUST-BLANKS","name":"OpenKNX REG1 LAN Gateway (JUST-BLANKS)","state":18652613,"values":{}}
 };
 
               function BASE_Nop(input, output, context) { }
@@ -226,7 +232,8 @@ function BASE_hwApply(device, online, progress, context) {
     } catch (e) {
         // if this fails, the error is passed on to ETS, which reverts everything
         BASE_hwRestore(device, changes);
-        select.value = previous;
+        // an update may have removed the previous device, then the dropdown has no such entry
+        select.value = BASE_hwDevices[previous] ? previous : 0;
         // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
         var text = BASE_hwError(e);
         text = text.indexOf("AbortActivityCalculationException") &gt;= 0 ? "Abgebrochen, es wurde nichts geändert."
@@ -485,13 +492,58 @@ function BASE_hwApply(device, online, progress, context) {
                       </when>
                     </choose>
                   </when>
+                  <when test="1756759088">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=18652613">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-25" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                    <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-26" Text="dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" />
+                    <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-27" Text="eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" />
+                  </when>
+                  <when test="1754596400">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=18652613">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-28" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                    <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-29" Text="fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" />
+                  </when>
+                  <when test="231015472">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=18652613">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-30" Text="Die Werte der gewählten Hardware sind noch nicht übernommen." UIHint="Information" />
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                      </when>
+                    </choose>
+                  </when>
                 </choose>
                 <!-- an abort is not visible without a connected device, because then there is no progress. Nothing depends on this line -->
                 <!-- ParameterRefRef BASE_HwResult 'Letztes Ergebnis'-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
               </ParameterBlock>
               <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-10" Name="BASE_Extended" Text="Erweitert">
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-25" Text="Erweitert" UIHint="Headline" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-31" Text="Erweitert" UIHint="Headline" />
               </ParameterBlock>
               <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-11" Name="Error" Text="Error">
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000099_R-100009901" />

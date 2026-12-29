@@ -12,6 +12,7 @@ namespace OpenKNXproducer
 
         private bool mFail;
         private bool mWarn;
+        private bool mInfo;
 
         private bool mFailAny;
 
@@ -26,6 +27,7 @@ namespace OpenKNXproducer
         {
             mFail = false;
             mWarn = false;
+            mInfo = false;
         }
 
         public static bool AddNoWarn(uint iId, string iRegex)
@@ -41,12 +43,25 @@ namespace OpenKNXproducer
             return iParams.Length == 0 ? iFormat : string.Format(iFormat, iParams);
         }
 
+        // the first message of a check starts in a new line, without any message there is an OK
+        private bool HasOutput => mFail || mWarn || mInfo;
+
+        /// <summary>
+        /// Information about the result of a check, it replaces the OK
+        /// </summary>
+        public void WriteInfo(string iMessage)
+        {
+            if (!HasOutput) Console.WriteLine();
+            Console.WriteLine("  " + iMessage);
+            mInfo = true;
+        }
+
         public void WriteFail(string iFormat, params object[] iParams)
         {
             string lMessage = FormatMessage(iFormat, iParams);
             if (!sDuplicateMessages.Contains(lMessage))
             {
-                if (!mFail && !mWarn) Console.WriteLine();
+                if (!HasOutput) Console.WriteLine();
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("  --> " + lMessage);
                 Console.ResetColor();
@@ -65,7 +80,7 @@ namespace OpenKNXproducer
             else lSuppress = CheckWarnSuppress(iWarnId, lMessage);
             if (!lSuppress)
             {
-                if (!mFail && !mWarn) Console.WriteLine();
+                if (!HasOutput) Console.WriteLine();
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine(lMessage);
                 Console.ResetColor();
@@ -101,7 +116,7 @@ namespace OpenKNXproducer
         public void Finish(string iOk = "OK")
         {
 
-            if (!mFail && !mWarn)
+            if (!HasOutput)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine(" " + iOk);

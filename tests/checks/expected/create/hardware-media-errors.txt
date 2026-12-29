@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 10 of 11 devices
   --> Device 'REG1-Eth (NO-BLANK)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'ftp://x.de'
   --> Device 'REG1-Eth (SECOND-PART)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'https://x.de/a b'
   --> Device 'REG1-Eth (LONG)': url has to start with http:// or https://, without blanks and with at most 255 characters, but is 'https://x.de/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'

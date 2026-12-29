@@ -50,15 +50,25 @@ namespace OpenKNXproducer
     static class HardwareFile
     {
         private const string cContentType = "OpenKNX/ApplicationBuild";
-        // patterns of build.schema.json
+        /// <summary>Folder of the device registry, it is searched in all directories from the main XML upwards</summary>
+        public const string cRegistryDir = "lib/OGM-HardwareConfig/devices";
+        // Fields, patterns, lengths and feature sets are the same as in OGM-Common/scripts/setup/build.schema.json, always change both files
         private const string cNamePattern = @"^[A-Za-z0-9-]+\z";
         private const string cVersionPattern = @"^v[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z";
         private const string cUrlPattern = @"^https?://\S+\z";
         private const int cMaxUrlLength = 255;
+        private const int cMaxNameLength = 100;
         private static readonly string[] sFileFields = ["$schema", "OpenKnxContentType", "OpenKnxFormatVersion", "devices"];
         private static readonly string[] sDeviceFields = ["id", "no", "name", "info", "image", "text", "url", "build", "hwConfig", "removed", "nowarn"];
         private static readonly string[] sBuildFields = ["pioEnv", "featureSet", "firmwareName", "productName", "fixedName", "onlyFor", "debugFor"];
         private static readonly string[] sNoWarnFields = ["id", "regex"];
+        private static readonly string[] sFeatureSets =
+        [
+            "esp32-ip", "esp32-tp", "esp32-tpip", "esp32-iptp",
+            "rp2040-ip", "rp2040-tp", "rp2040-tpip", "rp2040-iptp",
+            "rp2350-ip", "rp2350-tp", "rp2350-tpip", "rp2350-iptp",
+            "bin", "uf2", "esp32"
+        ];
 
         /// <summary>
         /// Name of the OAM and build kind, both are part of the name of the main XML, like Shelly-Release
@@ -133,15 +143,15 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
-        /// Devices of the first lib/OGM-HardwareConfig/devices from iDir upwards, empty if there is none
+        /// Devices of the first device registry from iDir upwards, null if there is none
         /// </summary>
         public static List<HardwareDevice> ReadRegistry(string iDir)
         {
-            List<HardwareDevice> lResult = [];
             for (DirectoryInfo lDir = new(iDir); lDir != null; lDir = lDir.Parent)
             {
-                string lDevices = Path.Combine(lDir.FullName, "lib", "OGM-HardwareConfig", "devices");
+                string lDevices = Path.Combine(lDir.FullName, cRegistryDir);
                 if (!Directory.Exists(lDevices)) continue;
+                List<HardwareDevice> lResult = [];
                 foreach (string lFileName in Directory.GetFiles(lDevices, "*.json").Order(StringComparer.Ordinal))
                 {
                     if (Path.GetFileName(lFileName) == "schema.json") continue;
@@ -151,9 +161,9 @@ namespace OpenKNXproducer
                     if (lId != null && lNumber > 0)
                         lResult.Add(new HardwareDevice(lId, GetString(lDevice["name"]) ?? "", lNumber));
                 }
-                break;
+                return lResult;
             }
-            return lResult;
+            return null;
         }
 
         /// <summary>
@@ -213,6 +223,8 @@ namespace OpenKNXproducer
                 HardwareConfig.Fail($"{lContext}: id may just contain A-Z, a-z, 0-9 and -, but is '{lId}'");
             lEntry.Name = ReadString(iDevice, "name", lContext) ?? "";
             CheckNotEmpty(iDevice, "name", lContext);
+            if (lEntry.Name.Length > cMaxNameLength)
+                HardwareConfig.Fail($"{lContext}: name may have at most {cMaxNameLength} characters, but it has {lEntry.Name.Length}");
             lEntry.Image = ReadString(iDevice, "image", lContext) ?? "";
             lEntry.Text = ReadString(iDevice, "text", lContext) ?? "";
             lEntry.Url = ReadString(iDevice, "url", lContext) ?? "";
@@ -247,7 +259,8 @@ namespace OpenKNXproducer
             CheckFields(iBuild, sBuildFields, iContext, cPath);
             iEntry.PioEnv = ReadString(iBuild, "pioEnv", iContext, cPath, true) ?? "";
             CheckNotEmpty(iBuild, "pioEnv", iContext, cPath);
-            ReadString(iBuild, "featureSet", iContext, cPath, true);
+            if (ReadString(iBuild, "featureSet", iContext, cPath, true) is string lFeatureSet && !sFeatureSets.Contains(lFeatureSet))
+                HardwareConfig.Fail($"{iContext}: {cPath}featureSet '{lFeatureSet}' is unknown, use one of {string.Join(", ", sFeatureSets)}");
             ReadString(iBuild, "firmwareName", iContext, cPath);
             ReadString(iBuild, "productName", iContext, cPath);
             if (iBuild.TryGetPropertyValue("fixedName", out JsonNode lFixedName) && lFixedName?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
@@ -260,11 +273,17 @@ namespace OpenKNXproducer
         private static string[] ReadBuildKinds(JsonObject iBuild, string iName, string iContext)
         {
             if (!iBuild.TryGetPropertyValue(iName, out JsonNode lNode)) return [];
-            if (GetString(lNode) is string lKind) return [lKind];
-            if (lNode is JsonArray lArray && lArray.Count > 0 && lArray.All(lItem => GetString(lItem) != null))
-                return lArray.Select(GetString).ToArray();
-            HardwareConfig.Fail($"{iContext}: build.{iName} has to be a string or an array of strings");
-            return [];
+            string[] lResult = lNode is JsonArray lArray ? lArray.Select(GetString).ToArray() : [GetString(lNode)];
+            if (lResult.Length == 0)
+                HardwareConfig.Fail($"{iContext}: build.{iName} must not be empty");
+            if (lResult.Contains(null))
+            {
+                HardwareConfig.Fail($"{iContext}: build.{iName} has to be a string or an array of strings");
+                return [];
+            }
+            foreach (string lKind in lResult.Where(lKind => !Regex.IsMatch(lKind, cNamePattern)))
+                HardwareConfig.Fail($"{iContext}: build.{iName} may just contain A-Z, a-z, 0-9 and -, but is '{lKind}'");
+            return lResult;
         }
 
         private static void ReadNoWarn(HardwareEntry iEntry, JsonObject iDevice, string iContext)

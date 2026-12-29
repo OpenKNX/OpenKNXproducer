@@ -39,7 +39,8 @@ Sanity checks...
 - Not replaced config entries... OK
 - Integrity of script methods... OK
 - Minimal required module versions... OK
-- Hardware configuration... OK
+- Hardware configuration...
+  Hardware page for build kind 'Beta': 3 of 4 devices
 - Further messages during document processing... NONE
 Exit code: 1
 Proposal file: hardware-valid.build.proposal.json

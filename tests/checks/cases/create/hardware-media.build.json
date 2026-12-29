@@ -64,6 +64,24 @@
       "text": "Just for Big",
       "url": "https://x.de/big",
       "build": { "pioEnv": "release_BIG", "featureSet": "esp32-ip", "onlyFor": "Big" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "BLANKS",
+      "text": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd   \n  eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee \r\n ",
+      "build": { "pioEnv": "release_BLANKS", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "TRAILING",
+      "text": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff \n",
+      "build": { "pioEnv": "release_TRAILING", "featureSet": "esp32-ip" }
+    },
+    {
+      "id": "REG1-Eth",
+      "info": "JUST-BLANKS",
+      "text": " \n ",
+      "build": { "pioEnv": "release_JUST_BLANKS", "featureSet": "esp32-ip" }
     }
   ]
 }

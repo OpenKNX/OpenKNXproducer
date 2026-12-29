@@ -23,8 +23,16 @@ namespace OpenKNXproducer
         public static string CurrentDir { get; private set; } = "";
         public static List<HardwareEntry> Entries { get; } = [];
 
-        public static IEnumerable<HardwareEntry> ActiveEntries =>
-            Entries.Where(lEntry => lEntry.OnlyFor.Length == 0 || lEntry.OnlyFor.Contains(BuildKind, StringComparer.OrdinalIgnoreCase));
+        /// <summary>Devices which are part of the hardware page</summary>
+        public static IEnumerable<HardwareEntry> ActiveEntries => Entries.Where(IsActive);
+
+        /// <summary>
+        /// The device is meant for the current build kind. hwConfig of all others belongs to another application, so it is not checked
+        /// </summary>
+        public static bool IsActive(HardwareEntry iEntry)
+        {
+            return iEntry.OnlyFor.Length == 0 || iEntry.OnlyFor.Contains(BuildKind, StringComparer.OrdinalIgnoreCase);
+        }
 
         public static void Load(string iXmlFileName)
         {
@@ -44,22 +52,27 @@ namespace OpenKNXproducer
             Document = lDocument;
             CheckDevices(lEntries, HardwareFile.ReadRegistry(CurrentDir));
             Entries.AddRange(lEntries);
+            if (HasDevices && !ActiveEntries.Any())
+                Warn(19, null, "No device in {0} is meant for build kind '{1}', the hardware page just contains 'Alles'", Path.GetFileName(lFileName), BuildKind);
         }
 
-        // matches all entries with the device registry and checks that they are unique
+        // matches all entries with the device registry (null, if there is none) and checks that they are unique
         private static void CheckDevices(List<HardwareEntry> iEntries, List<HardwareDevice> iRegistry)
         {
+            List<HardwareDevice> lRegistry = iRegistry ?? [];
             Dictionary<string, string> lPioEnvs = new(StringComparer.Ordinal);
             // unregistered devices by number
             Dictionary<int, string> lOwnNumbers = [];
             List<HardwareEntry> lPrevious = [];
+            // texts of the dropdown
+            Dictionary<string, string> lTitles = new(StringComparer.Ordinal);
             foreach (HardwareEntry lEntry in iEntries)
             {
                 // messages about the device as such are the same for all its firmwares
                 string lDeviceName = lEntry.DeviceName;
                 HardwareDevice lDevice = lEntry.Id != ""
-                    ? iRegistry.FirstOrDefault(lItem => lItem.Id == lEntry.Id)
-                    : iRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number);
+                    ? lRegistry.FirstOrDefault(lItem => lItem.Id == lEntry.Id)
+                    : lRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number);
                 if (lDevice != null)
                 {
                     if (lEntry.Number != 0 && lEntry.Number != lDevice.Number)
@@ -72,14 +85,16 @@ namespace OpenKNXproducer
                 {
                     // without id and a valid number there is already a message
                     if (lEntry.Id != "" || lEntry.Number != 0)
-                        Fail("Device '{0}' is not part of the device registry, it needs id, no and name", lDeviceName);
+                        Fail(iRegistry == null
+                            ? "Device registry {1} not found, it is necessary for devices without id, no and name" // the same for all devices, so it appears once
+                            : "Device '{0}' is not part of the device registry, it needs id, no and name", lDeviceName, HardwareFile.cRegistryDir);
                 }
                 else
                 {
                     Warn(15, lEntry, "Device '{0}' is not part of the device registry", lDeviceName);
                     if (lEntry.Number != 0)
                     {
-                        string lOwner = iRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number)?.Id;
+                        string lOwner = lRegistry.FirstOrDefault(lItem => lItem.Number == lEntry.Number)?.Id;
                         if (lOwner == null && !lOwnNumbers.TryAdd(lEntry.Number, lEntry.Id) && lOwnNumbers[lEntry.Number] != lEntry.Id)
                             lOwner = lOwnNumbers[lEntry.Number];
                         if (lOwner != null)
@@ -94,6 +109,9 @@ namespace OpenKNXproducer
                         Fail("Device '{0}' is defined more than once, use info to distinguish several firmwares", lDeviceName);
                     else if (lSameDevice.FirstOrDefault(lItem => lItem.Key == lEntry.Key) is HardwareEntry lOther)
                         Fail("Device '{0}': info '{1}' and '{2}' have the same check number, choose a different info", lDeviceName, lOther.Info, lEntry.Info);
+                    // the user cannot distinguish equal texts of the dropdown
+                    if (lEntry.Name != "" && IsActive(lEntry) && !lTitles.TryAdd(lEntry.Title, lEntry.Label) && !lSameDevice.Any(lItem => lItem.Info == lEntry.Info))
+                        Fail("Device '{0}': name '{1}' is already used by '{2}'", lEntry.Label, lEntry.Title, lTitles[lEntry.Title]);
                     // one device has just one DEVICE_NO, for registered devices it is the one of the registry
                     if (lEntry.Number != 0 && lSameDevice.FirstOrDefault(lItem => lItem.Number != 0 && lItem.Number != lEntry.Number) is HardwareEntry lFirst)
                         Fail("Device '{0}': no 0x{1:X4} differs from 0x{2:X4} in a previous entry", lDeviceName, lEntry.Number, lFirst.Number);
@@ -126,6 +144,8 @@ namespace OpenKNXproducer
         {
             if (!HasFile) return;
             iCheck.Start("- Hardware configuration...");
+            // onlyFor is compared with the name of the main XML, so a typo there or in onlyFor removes devices without an error
+            if (HasDevices) iCheck.WriteInfo($"Hardware page for build kind '{BuildKind}': {ActiveEntries.Count()} of {Entries.Count} devices");
             foreach (var lMessage in sMessages)
                 lMessage(iCheck);
             iCheck.Finish();

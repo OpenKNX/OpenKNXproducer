@@ -74,6 +74,14 @@ $lWork = Join-Path $lCache "work"
 if (Test-Path $lWork) { Remove-Item -Recurse -Force $lWork }
 Copy-Item (Join-Path $lRoot "cases") $lWork -Recurse
 
+# the original is part of another repository, which might be missing or on another branch, so this is just a hint
+$lScript = "Hardware.script.js"
+$lOriginal = Join-Path $lRoot "../../../OGM-Common/src/$lScript"
+if (Test-Path $lOriginal) {
+    $lTexts = $lOriginal, (Join-Path $lRoot "cases/create/$lScript") | ForEach-Object { [System.IO.File]::ReadAllText($_).Replace("`r`n", "`n") }
+    if ($lTexts[0] -cne $lTexts[1]) { Write-Host "NOTE: cases/create/$lScript differs from OGM-Common/src/$lScript, please update the copy" -ForegroundColor Yellow }
+}
+
 $lFailed = @()
 foreach ($lCase in $lCases) {
     $lVerb = $lCase.Directory.Name
@@ -91,11 +99,14 @@ foreach ($lCase in $lCases) {
         if ($lCase.BaseName -eq "stop-missing-file") { Remove-Item (Join-Path $lWorkDir $lCase.Name) }
     }
     Get-ChildItem $lWorkDir -Filter "*.build.proposal.json" | Remove-Item
+    # the device registry is found in all directories above the document, so we have to hide it
+    if ($lCase.BaseName -eq "hardware-no-registry") { Rename-Item (Join-Path $lWorkDir "lib") "lib-hidden" }
     $lProcess = Start-Process dotnet -ArgumentList "`"$lBin/OpenKNXproducer.dll`" $lVerb $lArguments" `
         -WorkingDirectory $lWorkDir -NoNewWindow -PassThru `
         -RedirectStandardOutput "$lActual.console.log" -RedirectStandardError "$lActual.error.log"
     $null = $lProcess.Handle # otherwise the exit code is not available later on
     $lProcess.WaitForExit() # much faster than the parameter -Wait
+    if ($lCase.BaseName -eq "hardware-no-registry") { Rename-Item (Join-Path $lWorkDir "lib-hidden") "lib" }
     $lOutput = Get-CheckOutput ([System.IO.File]::ReadAllLines("$lActual.console.log")) $lProcess.ExitCode
     if ($lVerb -eq "baggages") {
         foreach ($lFile in Get-ChildItem $lHelpDir -File | Sort-Object Name) {

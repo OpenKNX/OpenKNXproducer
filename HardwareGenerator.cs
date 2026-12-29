@@ -78,7 +78,7 @@ namespace OpenKNXproducer
             {
                 HardwarePage lPage = HardwarePage.Find(iInclude);
                 if (lPage == null)
-                    HardwareConfig.Fail("The hardware page is missing. Update OGM-Common or include the pages of its channel in your application");
+                    HardwareConfig.Fail("The hardware page is missing. Update OGM-Common or include //Dynamic/Channel/* of Common.share.xml in your application");
                 else
                     FillPage(iInclude, lPage, lPictures);
             }
@@ -107,19 +107,23 @@ namespace OpenKNXproducer
         }
 
         /// <summary>
-        /// Splits a text at a line break or at a blank, if it is too long for one ParameterSeparator. This character is removed
+        /// Splits a text at a line break or at a blank, if it is too long for one ParameterSeparator.
+        /// White space around the split and at the end of the text is removed
         /// </summary>
-        /// <returns>one or two parts, null if the text does not fit</returns>
+        /// <returns>one or two parts, none if the text is just white space, null if it does not fit</returns>
         public static string[] SplitText(string iText)
         {
-            string lText = iText.Replace("\r\n", "\n");
+            string lText = iText.Replace("\r\n", "\n").TrimEnd();
+            if (lText == "") return [];
             if (lText.Length <= cMaxTextLength) return [lText];
             foreach (char lSeparator in "\n ")
             {
                 // the separator itself may follow directly after the longest possible part
                 int lPos = lText.LastIndexOf(lSeparator, cMaxTextLength);
-                if (lPos <= 0 || lText.Length - lPos - 1 > cMaxTextLength) continue;
-                return lPos == lText.Length - 1 ? [lText[..lPos]] : [lText[..lPos], lText[(lPos + 1)..]];
+                if (lPos < 0) continue;
+                string lFirst = lText[..lPos].TrimEnd();
+                string lSecond = lText[lPos..].TrimStart();
+                if (lFirst != "" && lSecond.Length <= cMaxTextLength) return [lFirst, lSecond];
             }
             return null;
         }
@@ -189,12 +193,9 @@ namespace OpenKNXproducer
                     if (lPictureNumbers.TryAdd(lPicture, lDeviceNumber)) AddPicture(iInclude, iPage.Templates, lDeviceNumber, lPicture);
                     lParts[cPartImage] = lPictureNumbers[lPicture];
                 }
-                if (lEntry.Text != "")
-                {
-                    string[] lTexts = SplitText(lEntry.Text);
-                    lParts[cPartText1] = lTexts[0];
-                    if (lTexts.Length > 1) lParts[cPartText2] = lTexts[1];
-                }
+                string[] lTexts = SplitText(lEntry.Text);
+                if (lTexts.Length > 0) lParts[cPartText1] = lTexts[0];
+                if (lTexts.Length > 1) lParts[cPartText2] = lTexts[1];
                 if (lEntry.Url != "")
                 {
                     AddUrl(iPage.Templates, lDeviceNumber, lEntry.Url);

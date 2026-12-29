@@ -20,6 +20,10 @@
     { "id": "MY-DEVICE", "info": "B", "name": "My device", "no": "0xF005", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_MY_B", "featureSet": "esp32-ip" } },
     { "id": "SHELLY-PLUG-S-GEN3", "info": "", "build": { "pioEnv": "release_EMPTY_INFO", "featureSet": "esp32-ip" } },
     { "id": "", "name": "Empty id", "no": "0xF006", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_EMPTY_ID", "featureSet": "esp32-ip" } },
-    { "id": "CONTROL", "name": "a\u0007b", "no": "0xF007", "text": "\u001b[31mred", "url": "https://x.de/\ufffe", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_CONTROL", "featureSet": "esp32-ip" } }
+    { "id": "CONTROL", "name": "a\u0007b", "no": "0xF007", "text": "\u001b[31mred", "url": "https://x.de/\ufffe", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_CONTROL", "featureSet": "esp32-ip" } },
+    { "id": "LONG-NAME", "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNX", "no": "0xF008", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_LONG", "featureSet": "esp32-ip" } },
+    { "id": "NAME-100", "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN", "no": "0xF009", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_100", "featureSet": "esp32-ip" } },
+    { "id": "REG1-Eth", "info": "BUILD", "build": { "pioEnv": "release_BUILD", "featureSet": "esp8266", "onlyFor": [], "debugFor": "" } },
+    { "id": "REG1-Eth", "info": "KINDS", "build": { "pioEnv": "release_KINDS", "featureSet": "esp32-iptp", "onlyFor": [ "Beta", "Big One" ], "debugFor": [ 1 ] } }
   ]
 }

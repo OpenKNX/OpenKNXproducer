@@ -7,7 +7,8 @@ namespace OpenKNXproducer
 {
     /// <summary>
     /// Writes <OAM>.build.proposal.json: the build JSON, completed by all marked parameters and with parameters which do not
-    /// exist any more moved to "removed". The developer takes it over by hand, the build JSON itself is never changed.
+    /// exist any more moved to "removed". Devices for other build kinds stay unchanged, this application does not know their
+    /// parameters. The developer takes it over by hand, the build JSON itself is never changed.
     /// Without build JSON it contains a sample entry, but just for documents which require a producer knowing this file.
     /// </summary>
     static class HardwareProposal
@@ -42,8 +43,12 @@ namespace OpenKNXproducer
                 return;
 
             if (lDocument["devices"] is JsonArray lDevices)
-                foreach (JsonObject lDevice in lDevices.OfType<JsonObject>())
-                    Update(lDevice);
+            {
+                // the sample has no entry
+                bool[] lIsActive = HardwareConfig.Entries.Select(HardwareConfig.IsActive).DefaultIfEmpty(true).ToArray();
+                foreach (var (lDevice, lUpdate) in lDevices.OfType<JsonObject>().Zip(lIsActive))
+                    if (lUpdate) Update(lDevice);
+            }
 
             StringBuilder lText = new();
             Format(lText, lDocument, "", false);

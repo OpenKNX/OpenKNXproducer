@@ -40,7 +40,8 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
-  --> The hardware page is missing. Update OGM-Common or include the pages of its channel in your application
+  Hardware page for build kind 'Page': 1 of 1 devices
+  --> The hardware page is missing. Update OGM-Common or include //Dynamic/Channel/* of Common.share.xml in your application
 - Further messages during document processing... NONE
 Exit code: 1
 Proposal file: hardware-old-common.build.proposal.json

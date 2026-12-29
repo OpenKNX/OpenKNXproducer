@@ -150,7 +150,8 @@ function BASE_hwApply(device, online, progress, context) {
     } catch (e) {
         // if this fails, the error is passed on to ETS, which reverts everything
         BASE_hwRestore(device, changes);
-        select.value = previous;
+        // an update may have removed the previous device, then the dropdown has no such entry
+        select.value = BASE_hwDevices[previous] ? previous : 0;
         // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
         var text = BASE_hwError(e);
         text = text.indexOf("AbortActivityCalculationException") &gt;= 0 ? "Abgebrochen, es wurde nichts geändert."

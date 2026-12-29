@@ -57,6 +57,15 @@ This tool also creates a header file with defines for all parameter and communic
 
 An application may support several devices, which differ in the number of channels or in the available modules. The file `<OAM>.build.json` next to the main XML describes all these devices and their values. There is one file for all build kinds: `Shelly.build.json` belongs to `Shelly.xml` and `Shelly-Release.xml`. Without this file nothing changes in the result. Its format is described by `build.schema.json` and `Hardwarekonfiguration.md` in OGM-Common.
 
+The build kind is derived from the name of the main XML: `Shelly.xml` is `Beta`, otherwise it is the part after the name of the OAM, so `Shelly-Release.xml` is `Release` and `Shelly-Dev.xml` is `Dev`. The hardware page contains the devices without `onlyFor` and those whose `onlyFor` contains this build kind. `create` prints the result:
+
+```
+- Hardware configuration...
+  Hardware page for build kind 'Dev': 1 of 3 devices
+```
+
+If a device is missing in ETS, compare its `onlyFor` with this build kind. `hwConfig` is just checked for the devices of the current build kind.
+
 ```json
 "hwConfig": {
   "SWA_VisibleChannels": 2,
@@ -65,7 +74,7 @@ An application may support several devices, which differ in the number of channe
 }
 ```
 
-Each run of `create` writes `<OAM>.build.proposal.json` next to it, also if there are errors. It contains the build JSON, completed by all parameters marked with `op:hardwareDefault` and their defaults. Parameters which do not exist any more are moved to `removed`, but not those of modules which are not part of the application. The developer takes over the changes by hand, the producer never changes `<OAM>.build.json`. Without a build JSON the proposal contains a sample entry, it is just written for documents whose `op:minOpenKNXproducerVersion` is at least 4.6.0. The proposal does not belong into the repository, add this line to `.gitignore`:
+Each run of `create` writes `<OAM>.build.proposal.json` next to it, also if there are errors. It contains the build JSON, completed by all parameters marked with `op:hardwareDefault` and their defaults. Parameters which do not exist any more are moved to `removed`, but not those of modules which are not part of the application. Devices for other build kinds stay unchanged. The developer takes over the changes by hand, the producer never changes `<OAM>.build.json`. Without a build JSON the proposal contains a sample entry, it is just written for documents whose `op:minOpenKNXproducerVersion` is at least 4.6.0. The proposal does not belong into the repository, add this line to `.gitignore`:
 
 ```
 **/*.build.proposal.json
@@ -88,14 +97,15 @@ Following attributes are used in the XML files of modules, the producer removes 
 | `op:hardwareConfig="true"` | The element is just used with a build JSON, otherwise it is removed |
 | `op:hardwarePart` | `image`, `text1`, `text2` or `url`: the element is just used for devices with this information |
 
-Wrong values are errors, additionally there are the following warnings. They can be suppressed with `op:nowarn` for all devices or with `nowarn` in the build JSON for one device.
+Wrong values are errors, additionally there are the following warnings. They can be suppressed with `op:nowarn` for all devices or with `nowarn` in the build JSON for one device. A warning about a parameter or module used by several devices appears just once, with `nowarn` it disappears if all of them suppress it.
 
 | Warning | Meaning |
 |---|---|
 | 15 | The device is not part of the device registry OGM-HardwareConfig |
-| 16 | A parameter in `hwConfig` is not marked with `op:hardwareDefault` |
-| 17 | The module of a parameter in `hwConfig` is not part of the application, its values are ignored |
+| 16 | A parameter in `hwConfig` is not marked with `op:hardwareDefault`. Ask the module developer to mark it or suppress the warning |
+| 17 | The module of a parameter in `hwConfig` is not part of the application or its prefix is misspelled, its values are ignored |
 | 18 | The image is wider than 500 pixels |
+| 19 | No device is meant for the current build kind, the hardware page just contains "Alles". It can just be suppressed with `op:nowarn` |
 
 
 ### Tipps

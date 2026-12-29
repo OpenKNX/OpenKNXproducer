@@ -42,13 +42,7 @@
         { "id": 16 }
       ],
       "hwConfig": {
-        "MOD_JustInBig": 4,
-        "MOD_VisibleChannels": 4,
-        "MOD_HasRelais": true,
-        "MOD_Text": "Standard \"a\\b\"",
-        "MOD_Float": 1.5,
-        "MOD_Color": "#FF0000",
-        "MOD_TwoRefs:2": 3
+        "MOD_JustInBig": 4
       }
     },
     {

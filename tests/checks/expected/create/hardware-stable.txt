@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 2 of 2 devices
   --> Parameter MOD_NobodyChoosesRef has more than one ParameterRef, use MOD_NobodyChoosesRef:1, MOD_NobodyChoosesRef:2 or MOD_NobodyChoosesRef:3
   --> Parameter MOD_NotUsed is a hardware parameter, but it is not used in the dynamic part
 - Further messages during document processing... NONE

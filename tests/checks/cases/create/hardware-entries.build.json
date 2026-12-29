@@ -14,6 +14,9 @@
     { "id": "REG1-LAN-SEN-Multi", "build": { "pioEnv": "release_SEN_MULTI", "featureSet": "esp32-ip" } },
     { "id": "REG1-LAN-SEN-Multi", "info": "WIFI", "build": { "pioEnv": "release_SEN_MULTI_WIFI", "featureSet": "esp32-ip" } },
     { "id": "QUIET-DEVICE", "name": "Quiet device", "no": "0xF002", "build": { "pioEnv": "release_QUIET", "featureSet": "esp32-ip" },
-      "nowarn": [ { "id": 15, "regex": "QUIET" } ], "removed": { "SWA_OldParameter": 3 }, "hwConfig": { "SWA_VisibleChannels": 1 } }
+      "nowarn": [ { "id": 15, "regex": "QUIET" } ], "removed": { "SWA_OldParameter": 3 }, "hwConfig": { "SWA_VisibleChannels": 1 } },
+    { "id": "SAME-1", "name": "Same (WIFI)", "no": "0xF010", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_SAME_1", "featureSet": "esp32-ip" } },
+    { "id": "SAME-2", "name": "Same", "no": "0xF011", "info": "WIFI", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_SAME_2", "featureSet": "esp32-ip" } },
+    { "id": "SAME-3", "name": "Same (WIFI)", "no": "0xF012", "nowarn": [ { "id": 15 } ], "build": { "pioEnv": "release_SAME_3", "featureSet": "esp32-ip", "onlyFor": "Big" } }
   ]
 }

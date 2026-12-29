@@ -40,6 +40,7 @@ Sanity checks...
 - Integrity of script methods... OK
 - Minimal required module versions... OK
 - Hardware configuration...
+  Hardware page for build kind 'Beta': 7 of 7 devices
   --> Device 'REG1-Eth (BROKEN)': hwConfig has to be an object
   --> Device 'REG1-Base': unknown parameter MOD_Unknown
   --> Device 'REG1-Base': value 9 of MOD_VisibleChannels has to be between 1 and 4
@@ -49,9 +50,9 @@ Sanity checks...
   --> Device 'REG1-Base': value 'red' of MOD_Color is not a color, use #RRGGBB
   --> Device 'REG1-Base': MOD_Picture is a picture, it cannot be used as hardware value
   --> Parameter MOD_TwoRefs has more than one ParameterRef, use MOD_TwoRefs:1 or MOD_TwoRefs:2
-  --> WARN 016: Parameter MOD_NotMarked is used as hardware value, but it is not marked with op:hardwareDefault
+  --> WARN 016: Parameter MOD_NotMarked is used as hardware value, but it is not marked with op:hardwareDefault (ask the module developer or suppress it with op:nowarn)
   --> Device 'REG1-Base': value 5 of MOD_f2Channel has to be between 1 and 4
-  --> WARN 017: Module BUZZ is not part of this application, its hardware values are ignored
+  --> WARN 017: Module BUZZ is not part of this application or its prefix is misspelled, its hardware values are ignored
   --> Device 'REG1-Base (TYPE)': value true of MOD_VisibleChannels is only allowed for parameters with 1 bit
   --> Device 'REG1-Base (TYPE)': value false of MOD_Mode is only allowed for parameters with 1 bit
   --> Device 'REG1-Base (TYPE)': value 5 of MOD_Text has to be a text

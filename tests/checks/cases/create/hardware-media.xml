@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Picture, text and url of the devices in hardware-media.build.json are inserted: equal pictures just once, different pictures with the
-     same name twice, texts in one or two parts. The last device is for another build kind, so it is just checked. There is no Baggages element.
-     The missing ParameterRef just prevents the knxprod file. -->
+     same name twice, texts in one or two parts without white space at their ends. The device BIG is for another build kind, so it is just checked. There is no
+     Baggages element. The missing ParameterRef just prevents the knxprod file. -->
 <KNX xmlns="http://knx.org/xml/project/20" xmlns:op="http://github.com/OpenKNX/OpenKNXproducer">
   <op:minOpenKNXproducerVersion value="4.5.0" />
   <op:define prefix="BASE" ModuleType="10" share="hardware-page.include" NumChannels="0" KoOffset="1" header="BASE.h">
