@@ -62,14 +62,17 @@ function BASE_hwRestore(device, changes) {
         BASE_hwParam(device, changes[i][0]).value = changes[i][1];
 }
 
-// button "Werte aus gewählter Hardware übernehmen"
-function BASE_hwApply(device, online, progress, context) {
+// shows why nothing was done
+function BASE_hwReport(device, progress, text) {
+    BASE_hwParam(device, "BASE_HwResult").value = text.substring(0, 200);
+    BASE_hwProgress(progress, 100, text);
+}
+
+// takes over the values of the device with the dropdown value key, after an abort the dropdown shows fallback.
+// verb is used in the messages of success
+function BASE_hwTake(device, progress, key, fallback, verb) {
     var select = BASE_hwParam(device, "BASE_HwDevice");
-    var key = Number(select.value);
-    var previous = Number(BASE_hwParam(device, "BASE_HwAppliedDevice").value);
     var hardware = BASE_hwDevices[key];
-    if (!hardware)
-        throw new Error("Hardware: keine Daten zu Nummer " + key);
 
     BASE_hwProgress(progress, 10, hardware.name + " wird übernommen...");
     var changes = [];
@@ -80,21 +83,83 @@ function BASE_hwApply(device, online, progress, context) {
             BASE_hwSet(device, name, value === undefined ? BASE_hwDefaults[name] : value, changes);
         }
         var count = changes.length;
+        // nothing to do, if the user has selected the device
+        BASE_hwSet(device, "BASE_HwDevice", key, changes);
         BASE_hwSet(device, "BASE_HwAppliedState", hardware.state, changes);
         BASE_hwSet(device, "BASE_HwAppliedDevice", key, changes);
-        BASE_hwParam(device, "BASE_HwResult").value = hardware.name + " übernommen, " + count + " Werte geändert.";
+        BASE_hwParam(device, "BASE_HwResult").value = hardware.name + " " + verb + ", " + count + " Werte geändert.";
     } catch (e) {
         // if this fails, the error is passed on to ETS, which reverts everything
         BASE_hwRestore(device, changes);
         // an update may have removed the previous device, then the dropdown has no such entry
-        select.value = BASE_hwDevices[previous] ? previous : 0;
+        select.value = BASE_hwDevices[fallback] ? fallback : 0;
         // ETS throws AbortActivityCalculationException, if the user answers "no" to the question about group addresses
         var text = BASE_hwError(e);
         text = text.indexOf("AbortActivityCalculationException") >= 0 ? "Abgebrochen, es wurde nichts geändert."
             : "Fehler, alte Werte und Auswahl wiederhergestellt. Grund: " + text;
-        BASE_hwParam(device, "BASE_HwResult").value = text.substring(0, 200);
-        BASE_hwProgress(progress, 100, text);
+        BASE_hwReport(device, progress, text);
         return;
     }
-    BASE_hwProgress(progress, 100, hardware.name + " übernommen.");
+    BASE_hwProgress(progress, 100, hardware.name + " " + verb + ".");
+}
+
+// button "Werte aus gewählter Hardware übernehmen"
+function BASE_hwApply(device, online, progress, context) {
+    var key = Number(BASE_hwParam(device, "BASE_HwDevice").value);
+    var previous = Number(BASE_hwParam(device, "BASE_HwAppliedDevice").value);
+    if (!BASE_hwDevices[key])
+        throw new Error("Hardware: keine Daten zu Nummer " + key);
+    BASE_hwTake(device, progress, key, previous, "übernommen");
+}
+
+// button "Vom Gerät lesen": asks the device for its hardware and takes over its values.
+// Errors are not passed on to ETS, otherwise ETS also reverts the message.
+function BASE_hwRead(device, online, progress, context) {
+    var previous = Number(BASE_hwParam(device, "BASE_HwDevice").value);
+    var resp;
+
+    BASE_hwProgress(progress, 1, "Frage das Gerät...");
+    try {
+        online.connect();
+        try {
+            resp = online.invokeFunctionProperty(158, 4, [0]);
+        } finally {
+            // the connection is closed before any parameter is written, an answer counts even if this fails
+            try { online.disconnect(); } catch (e) { }
+        }
+    } catch (e) {
+        BASE_hwReport(device, progress, BASE_hwNoAnswer() + " Grund: " + BASE_hwError(e));
+        return;
+    }
+
+    // resp may be a byte array of .NET, so there are just length and []
+    // [0, format version, DEVICE_NO high, DEVICE_NO low, check number of info high, low], without DEVICE_NO just [1]
+    if (resp && resp.length >= 1 && resp[0] != 0) {
+        BASE_hwReport(device, progress, "Die Firmware nennt keine Gerätenummer. Es wurde nichts geändert.");
+        return;
+    }
+    var number = (resp && resp.length >= 6) ? resp[2] * 256 + resp[3] : 0;
+    // 0 is no device number, it must not select "Alles"
+    if (!number) {
+        BASE_hwReport(device, progress, BASE_hwNoAnswer());
+        return;
+    }
+
+    // same value as in the dropdown
+    var key = number + (resp[4] * 256 + resp[5]) * 65536;
+    if (!BASE_hwDevices[key]) {
+        var hex = "000" + number.toString(16).toUpperCase();
+        hex = "0x" + hex.substring(hex.length - 4);
+        var text = "Das Gerät mit der Nummer " + hex + " steht nicht in der Liste.";
+        for (var other in BASE_hwDevices)
+            if (BASE_hwDevices[other].no == number)
+                text = "Von Gerät " + hex + " steht diese Firmware-Variante nicht in der Liste.";
+        BASE_hwReport(device, progress, text + " Es wurde nichts geändert.");
+        return;
+    }
+    BASE_hwTake(device, progress, key, previous, "gelesen und übernommen");
+}
+
+function BASE_hwNoAnswer() {
+    return "Keine gültige Antwort vom Gerät. Ist es verbunden und die Firmware aktuell?";
 }

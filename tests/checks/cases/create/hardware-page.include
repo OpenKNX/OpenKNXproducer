@@ -90,8 +90,18 @@
 
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Gerät auswählen" UIHint="Headline" />
                 <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" />
-                <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Der Knopf überschreibt geänderte Hardware-Werte." />
+                <ParameterBlock Id="%AID%_PB-nnn" Name="HwButtons" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="50%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="50%" />
+                  </Columns>
+                  <Button Id="%AID%_B-%TT%00003" Text="Werte aus gewählter Hardware übernehmen" Name="HwApply" Cell="1,1" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                  <Button Id="%AID%_B-%TT%00004" Text="Vom Gerät lesen" Name="HwRead" Cell="1,2" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
+                </ParameterBlock>
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Beide Knöpfe überschreiben geänderte Hardware-Werte." />
                 <choose ParamRefId="%AID%_P-0099701_R-009970101">
                   <!-- template: one per entry of the dropdown, "Alles" is a device with key 0 and state 0. Pictures need the full width, ETS does not scale them.
                        The placeholder HwPicture is the HwNumber of the first device with the same picture -->
