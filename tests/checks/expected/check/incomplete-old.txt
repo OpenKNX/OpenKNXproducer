@@ -39,6 +39,7 @@ Sanity checks...
 - HelpContext-Ids... OK
 - Icon-Ids... OK
 - Baggage-File-Existence... OK
+- Baggage-File-Names... OK
 - Application data...
   --> ApplicationProgram.ApplicationNumber is incorrect or could not be parsed
   --> ApplicationProgram.ApplicationVersion is incorrect or could not be parsed

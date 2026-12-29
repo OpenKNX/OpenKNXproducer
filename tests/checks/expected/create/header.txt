@@ -37,6 +37,7 @@ Sanity checks...
 - HelpContext-Ids... OK
 - Icon-Ids... OK
 - Baggage-File-Existence... OK
+- Baggage-File-Names... OK
 - Application data... OK
 - Memory size... OK
 - Channel-Number-Prefix consistency... OK

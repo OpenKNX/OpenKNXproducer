@@ -1,0 +1,47 @@
+Sanity checks...
+- Minimal required OpenKNXproducer version... OK
+- Id-Homogeneity... OK
+- Id-Uniqueness... OK
+- ParameterType-Id-Syntax... OK
+- Id-R_Suffix-Uniqueness... OK
+- RefId-Integrity... OK
+- ParamRefId-Integrity... OK
+- AllocatorRefId-Integrity... OK
+- BaseValue-Integrity... OK
+- BaseOffset-Integrity... OK
+- TextParameterRefId-Integrity... OK
+- SourceParamRefRef-Integrity... OK
+- TargetParamRefRef-Integrity... OK
+- ParameterType-Integrity... OK
+- Union-Integrity... OK
+- Parameter-Name-Uniqueness... OK
+- Parameter-Value-Integrity... OK
+- ParameterRef-Value-Integrity... OK
+- ComObject-Name-Uniqueness... OK
+- ComObject-Number-Uniqueness... OK
+- ComObject-ObjectSize-Integrity... OK
+- ComObjectRef-ObjectSize-Integrity... OK
+- RefId-Id-Comparison... OK
+- RefId-RefRef-Comparison... OK
+- Id-Namespace... OK
+- Id-Format... OK
+- Serial number... OK
+- HelpContext-Ids... OK
+- Icon-Ids... OK
+- Baggage-File-Existence... OK
+- Baggage-File-Names...
+  --> File 00/FA/with-hyphen.png: ETS sorts it differently and might report an invalid signature of the knxprod. Please rename it, allowed are just A-Z, a-z, 0-9, underscore, dot and blank
+  --> File 00/FA/Icon(2).png: ETS sorts it differently and might report an invalid signature of the knxprod. Please rename it, allowed are just A-Z, a-z, 0-9, underscore, dot and blank
+  --> File 00/FA/A+B/Plus.png: ETS sorts it differently and might report an invalid signature of the knxprod. Please rename it, allowed are just A-Z, a-z, 0-9, underscore, dot and blank
+  --> File 00/FA/help_x.zip next to 00/FA/Help.zip: ETS sorts it differently and might report an invalid signature of the knxprod. Please rename one of them, the first difference must not be an underscore against a dot or a directory
+  --> File 00/FA/Hardware_x.png next to 00/FA/Hardware/0FF.png: ETS sorts it differently and might report an invalid signature of the knxprod. Please rename one of them, the first difference must not be an underscore against a dot or a directory
+- Application data... OK
+- Memory size... OK
+- Channel-Number-Prefix consistency... OK
+- Channel-in-Channel prevention... OK
+- Unused config entries... OK
+- Not replaced config entries... OK
+- Integrity of script methods... OK
+- Minimal required module versions... OK
+- Further messages during document processing... NONE
+Exit code: 0

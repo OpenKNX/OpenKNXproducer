@@ -31,6 +31,7 @@ The exit code is 0 if everything is identical, otherwise 1.
 - For some documents there is also an expected `debug.xml`, because the checks change the document (values are corrected, comments are added and `op:` attributes are removed) or because the generated content is tested (`module-prefix`).
 - For some documents there is an expected `<document>.build.proposal.json`, it is compared byte by byte (without build JSON the line endings are ignored). The output also names every written proposal (after the OAM, not the document) and every build JSON which was changed.
 - `hardware-media` copies the pictures of `cases/create/Images` to its baggages. The output names all copied files, the name of a picture depends on its content. The `debug.xml` contains `TimeInfo="*"` instead of the time when a file was copied.
+- `baggage-names` contains names which .NET and ETS sort differently. All files exist in `baggage-names.baggages`, files with "ok" in their names must not be reported.
 - `hardware-no-registry` runs without the device registry `cases/create/lib/OGM-HardwareConfig`, the script hides it.
 - `cases/create/Hardware.script.js` is a copy of the file in OGM-Common. If this repository exists next to this one, the script prints a note if both files differ.
 - `header-signed` and `header-types` have an expected header file (`.h`), because the generated macros are tested.

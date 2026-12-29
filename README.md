@@ -116,6 +116,8 @@ If all sanity checks were OK and the knxprod file was created, there might be st
 - if there is a problem importing the knxprod file into the product catalog (import function in ETS), there is usually a problem with Parameters-, ParameterTypes-, ComObjects-Section or the document structure itself.
 - if import was successful, but you cannot add the device to your project, usually there is a problem in Dynamic-, ParameterRef-, ComObjectRef-Section.
 
+Names of baggage files (`TargetPath` and `Name`) may just contain `A-Z`, `a-z`, `0-9`, underscore, dot and blank. In addition, the first difference of two names must not be an underscore against a dot or a directory (e.g. `Help.zip` and `Help_x.zip` or `Hardware/` and `Hardware_x.png`). ETS sorts such files differently and refuses the knxprod file with "no valid signature", so this is an error in the sanity checks.
+
 If you find a situation, which is not yet checked but leads to errors in ETS, report a issue and I will add a new check or just create a pull request. Thank you. 
 
 ##

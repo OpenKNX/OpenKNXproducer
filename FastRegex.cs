@@ -89,5 +89,8 @@ namespace OpenKNXproducer
 
         [GeneratedRegex(@"calcMessage\s*\(\s*""([^""]*)""\s*\)")]
         public static partial Regex JavaScriptCalcMessageId();
+
+        [GeneratedRegex(@"^[A-Za-z0-9_. \\]*\z")]
+        public static partial Regex BaggagePath();
     }
 }

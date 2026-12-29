@@ -122,6 +122,7 @@ namespace OpenKNXproducer
             CheckHelpContextIds();
             CheckIconIds();
             CheckBaggageFiles();
+            CheckBaggageNames();
             CheckApplicationData();
             CheckMemorySize();
             CheckChannelNumber();
@@ -1055,6 +1056,42 @@ namespace OpenKNXproducer
                     mCheck.WriteFail("File {0} not found in baggage dir", lFileName);
             }
             mCheck.Finish();
+        }
+
+        /// <summary>
+        /// The signature of a knxprod depends on the order of its files. ETS uses the sort order of Windows (NLS), .NET uses ICU on all
+        /// systems. The order is only the same for letters, digits, blank, underscore and dot, and even there an underscore is sorted
+        /// before a dot and a backslash by one of them and after it by the other one. ETS refuses a knxprod with a different order.
+        /// </summary>
+        private void CheckBaggageNames()
+        {
+            const string lReason = "ETS sorts it differently and might report an invalid signature of the knxprod";
+            mCheck.Start("- Baggage-File-Names...");
+            List<string> lPaths = [];
+            foreach (XmlNode lNode in mXml.SelectNodes("//Baggage[@TargetPath]"))
+            {
+                string lPath = (lNode.NodeAttr("TargetPath").Replace('/', '\\') + "\\" + lNode.NodeAttr("Name")).TrimStart('\\');
+                if (lPaths.Contains(lPath, StringComparer.OrdinalIgnoreCase)) continue;
+                if (!FastRegex.BaggagePath().IsMatch(lPath))
+                    mCheck.WriteFail("File {0}: {1}. Please rename it, allowed are just A-Z, a-z, 0-9, underscore, dot and blank", lPath, lReason);
+                foreach (string lOther in lPaths)
+                    if (IsSortedDifferently(lPath, lOther))
+                        mCheck.WriteFail("File {0} next to {1}: {2}. Please rename one of them, the first difference must not be an underscore against a dot or a directory", lPath, lOther, lReason);
+                lPaths.Add(lPath);
+            }
+            mCheck.Finish();
+        }
+
+        // the first difference decides, upper and lower case are the same
+        private static bool IsSortedDifferently(string iPath1, string iPath2)
+        {
+            int lPos = 0;
+            int lLength = Math.Min(iPath1.Length, iPath2.Length);
+            while (lPos < lLength && char.ToUpperInvariant(iPath1[lPos]) == char.ToUpperInvariant(iPath2[lPos])) lPos++;
+            if (lPos == lLength) return false;
+            char lChar1 = iPath1[lPos];
+            char lChar2 = iPath2[lPos];
+            return (lChar1 == '_' && lChar2 is '.' or '\\') || (lChar2 == '_' && lChar1 is '.' or '\\');
         }
 
         private void CheckApplicationData()
