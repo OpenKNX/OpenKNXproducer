@@ -63,7 +63,7 @@
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099702" Name="BASE_HwAppliedState" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099703" Name="BASE_HwAppliedDevice" ParameterType="M-00FA_A-0001-01-0000_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099704" Name="BASE_HwPageTitle" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="" Value="Hardware" Access="None" />
-              <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" />
+              <Parameter Id="M-00FA_A-0001-01-0000_P-0099705" Name="BASE_HwResult" ParameterType="M-00FA_A-0001-01-0000_PT-HwText" Text="        Letztes Ergebnis" Value="-" Access="Read" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-0099706" Name="BASE_HwUnknown" ParameterType="M-00FA_A-0001-01-0000_PT-HwUnknown" Text="" Value="" Access="Read" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000001" Name="MOD_VisibleChannels" ParameterType="M-00FA_A-0001-01-0000_PT-NumChannels" Text="1" Value="4" />
               <Parameter Id="M-00FA_A-0001-01-0000_P-4000002" Name="MOD_HasRelais" ParameterType="M-00FA_A-0001-01-0000_PT-CheckBox" Text="2" Value="1" />
@@ -172,7 +172,7 @@ function BASE_hwReport(device, progress, text) {
     BASE_hwProgress(progress, 100, text);
 }
 
-// button "Werte der gewählten Hardware übernehmen"
+// button "Hardware-Werte übernehmen"
 function BASE_hwApply(device, online, progress, context) {
     var select = BASE_hwParam(device, "BASE_HwDevice");
     var key = Number(select.value);
@@ -293,22 +293,37 @@ function BASE_hwNoAnswer() {
                     <Row Id="M-00FA_A-0001-01-0000_PB-3_R-3" Name="BASE_Row3" />
                   </Rows>
                   <Columns>
-                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-1" Name="BASE_Col1" Width="50%" />
-                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-2" Name="BASE_Col2" Width="50%" />
+                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-1" Name="BASE_Col1" Width="5%" />
+                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-2" Name="BASE_Col2" Width="40%" />
+                    <Column Id="M-00FA_A-0001-01-0000_PB-3_C-3" Name="BASE_Col3" Width="55%" />
                   </Columns>
-                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="1. Gerät bestimmen" Cell="1,1" />
-                  <Button Id="M-00FA_A-0001-01-0000_B-1000004" Text="Vom Gerät lesen" Name="BASE_HwRead" Cell="1,2" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
-                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="    oder selbst auswählen" Cell="2,1" />
-                  <!-- ParameterRefRef BASE_HwDevice 'Gerätetyp'-->
-                  <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101" Cell="2,2" />
-                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="2. Hardware-Werte setzen" Cell="3,1" />
-                  <Button Id="M-00FA_A-0001-01-0000_B-1000003" Text="Werte der gewählten Hardware übernehmen" Name="BASE_HwApply" Cell="3,2" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-2" Text="1." Cell="1,1" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-3" Text="Gerät bestimmen" Cell="1,2" />
+                  <Button Id="M-00FA_A-0001-01-0000_B-1000004" Text="Vom Gerät lesen" Name="BASE_HwRead" Cell="1,3" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-4" Text="oder selbst auswählen" Cell="2,2" />
+                  <!-- ETS draws a button with a margin, but not a dropdown. The outer columns make both equally wide -->
+                  <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="BASE_HwSelect" Inline="true" Layout="Grid" Cell="2,3">
+                    <Rows>
+                      <Row Id="M-00FA_A-0001-01-0000_PB-4_R-1" Name="BASE_Row1" />
+                    </Rows>
+                    <Columns>
+                      <Column Id="M-00FA_A-0001-01-0000_PB-4_C-1" Name="BASE_Col1" Width="1%" />
+                      <Column Id="M-00FA_A-0001-01-0000_PB-4_C-2" Name="BASE_Col2" Width="98%" />
+                      <Column Id="M-00FA_A-0001-01-0000_PB-4_C-3" Name="BASE_Col3" Width="1%" />
+                    </Columns>
+                    <!-- ParameterRefRef BASE_HwDevice 'Gerätetyp'-->
+                    <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101" Cell="1,2" />
+                  </ParameterBlock>
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="2." Cell="3,1" />
+                  <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Hardware-Werte setzen" Cell="3,2" />
+                  <Button Id="M-00FA_A-0001-01-0000_B-1000003" Text="Hardware-Werte übernehmen" Name="BASE_HwApply" Cell="3,3" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
                 </ParameterBlock>
-                <!-- the only place where an abort is visible without a connected device, because then there is no progress -->
-                <!-- ParameterRefRef BASE_HwResult 'Letztes Ergebnis'-->
+                <!-- not part of the grid, because ETS does not wrap a text in a cell. Its name starts with blanks, so it is below the texts above.
+                     It is the only place where an abort is visible without a connected device, because then there is no progress -->
+                <!-- ParameterRefRef BASE_HwResult '        Letztes Ergebnis'-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099705_R-009970501" />
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-5" Text="" />
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-6" Text="Aktuelles Gerät" UIHint="Headline" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-7" Text="" />
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-8" Text="Aktuelles Gerät" UIHint="Headline" />
                 <!-- the device is just shown if its values are taken over. Pictures need the full width, ETS does not scale them -->
                 <!-- choose BASE_HwDevice 'Gerätetyp'-->
                 <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099701_R-009970101">
@@ -319,13 +334,13 @@ function BASE_hwNoAnswer() {
                       <when test="!=0">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-7" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
-                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-4" Name="BASE_HwPending0" Inline="true" Layout="Grid">
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-9" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="BASE_HwPending0" Inline="true" Layout="Grid">
                           <Rows>
-                            <Row Id="M-00FA_A-0001-01-0000_PB-4_R-1" Name="BASE_Row1" />
+                            <Row Id="M-00FA_A-0001-01-0000_PB-5_R-1" Name="BASE_Row1" />
                           </Rows>
                           <Columns>
-                            <Column Id="M-00FA_A-0001-01-0000_PB-4_C-1" Name="BASE_Col1" Width="100%" />
+                            <Column Id="M-00FA_A-0001-01-0000_PB-5_C-1" Name="BASE_Col1" Width="100%" />
                           </Columns>
                           <!-- ParameterRefRef BASE_HwUnknown ''-->
                           <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
@@ -334,14 +349,14 @@ function BASE_hwNoAnswer() {
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-8" Text="Alles: Es ist kein bestimmtes Gerät gewählt." />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-9" Text="Es gelten die Standardwerte der Applikation. Eventuell werden Module und Kanäle angezeigt, die das Gerät nicht hat." />
-                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-5" Name="BASE_HwPicture0" Inline="true" Layout="Grid">
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-10" Text="Alles: Es ist kein bestimmtes Gerät gewählt." />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-11" Text="Es gelten die Standardwerte der Applikation. Eventuell werden Module und Kanäle angezeigt, die das Gerät nicht hat." />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-6" Name="BASE_HwPicture0" Inline="true" Layout="Grid">
                           <Rows>
-                            <Row Id="M-00FA_A-0001-01-0000_PB-5_R-1" Name="BASE_Row1" />
+                            <Row Id="M-00FA_A-0001-01-0000_PB-6_R-1" Name="BASE_Row1" />
                           </Rows>
                           <Columns>
-                            <Column Id="M-00FA_A-0001-01-0000_PB-5_C-1" Name="BASE_Col1" Width="100%" />
+                            <Column Id="M-00FA_A-0001-01-0000_PB-6_C-1" Name="BASE_Col1" Width="100%" />
                           </Columns>
                           <!-- ParameterRefRef BASE_HwUnknown ''-->
                           <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
@@ -357,33 +372,8 @@ function BASE_hwNoAnswer() {
                       <when test="!=1315858081">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-10" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
-                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-6" Name="BASE_HwPending1109" Inline="true" Layout="Grid">
-                          <Rows>
-                            <Row Id="M-00FA_A-0001-01-0000_PB-6_R-1" Name="BASE_Row1" />
-                          </Rows>
-                          <Columns>
-                            <Column Id="M-00FA_A-0001-01-0000_PB-6_C-1" Name="BASE_Col1" Width="100%" />
-                          </Columns>
-                          <!-- ParameterRefRef BASE_HwUnknown ''-->
-                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
-                        </ParameterBlock>
-                      </when>
-                      <when default="true">
-                        <!-- Assign-Target BASE_HwPageTitle ''-->
-                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-11" Text="OpenKNX REG1 Multisensor LAN" />
-                      </when>
-                    </choose>
-                  </when>
-                  <when test="1992819797">
-                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
-                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
-                      <when test="!=1440434305">
-                        <!-- Assign-Target BASE_HwPageTitle ''-->
-                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
                         <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-12" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
-                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-7" Name="BASE_HwPending1992819797" Inline="true" Layout="Grid">
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-7" Name="BASE_HwPending1109" Inline="true" Layout="Grid">
                           <Rows>
                             <Row Id="M-00FA_A-0001-01-0000_PB-7_R-1" Name="BASE_Row1" />
                           </Rows>
@@ -397,18 +387,18 @@ function BASE_hwNoAnswer() {
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-13" Text="OpenKNX REG1 Multisensor LAN (WIFI)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-13" Text="OpenKNX REG1 Multisensor LAN" />
                       </when>
                     </choose>
                   </when>
-                  <when test="61441">
+                  <when test="1992819797">
                     <!-- choose BASE_HwAppliedState 'HW-Stand'-->
                     <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
-                      <when test="!=40827275">
+                      <when test="!=1440434305">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
                         <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-14" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
-                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-8" Name="BASE_HwPending61441" Inline="true" Layout="Grid">
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-8" Name="BASE_HwPending1992819797" Inline="true" Layout="Grid">
                           <Rows>
                             <Row Id="M-00FA_A-0001-01-0000_PB-8_R-1" Name="BASE_Row1" />
                           </Rows>
@@ -422,21 +412,46 @@ function BASE_hwNoAnswer() {
                       <when default="true">
                         <!-- Assign-Target BASE_HwPageTitle ''-->
                         <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
-                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-15" Text="Test &amp; &quot;Co&quot; &lt;ä&gt;" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-15" Text="OpenKNX REG1 Multisensor LAN (WIFI)" />
+                      </when>
+                    </choose>
+                  </when>
+                  <when test="61441">
+                    <!-- choose BASE_HwAppliedState 'HW-Stand'-->
+                    <choose ParamRefId="M-00FA_A-0001-01-0000_P-0099702_R-009970201">
+                      <when test="!=40827275">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware (nicht übernommen)" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-16" Text="Die Werte der gewählten Hardware sind noch nicht übernommen. Beim Übernehmen werden selbst geänderte Hardware-Werte überschrieben." UIHint="Information" />
+                        <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-9" Name="BASE_HwPending61441" Inline="true" Layout="Grid">
+                          <Rows>
+                            <Row Id="M-00FA_A-0001-01-0000_PB-9_R-1" Name="BASE_Row1" />
+                          </Rows>
+                          <Columns>
+                            <Column Id="M-00FA_A-0001-01-0000_PB-9_C-1" Name="BASE_Col1" Width="100%" />
+                          </Columns>
+                          <!-- ParameterRefRef BASE_HwUnknown ''-->
+                          <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-0099706_R-009970601" Cell="1,1" />
+                        </ParameterBlock>
+                      </when>
+                      <when default="true">
+                        <!-- Assign-Target BASE_HwPageTitle ''-->
+                        <Assign TargetParamRefRef="M-00FA_A-0001-01-0000_P-0099704_R-009970401" Value="Hardware" />
+                        <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-17" Text="Test &amp; &quot;Co&quot; &lt;ä&gt;" />
                       </when>
                     </choose>
                   </when>
                 </choose>
               </ParameterBlock>
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-9" Name="BASE_Extended" Text="Erweitert">
-                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-16" Text="Erweitert" UIHint="Headline" />
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-10" Name="BASE_Extended" Text="Erweitert">
+                <ParameterSeparator Id="M-00FA_A-0001-01-0000_PS-18" Text="Erweitert" UIHint="Headline" />
               </ParameterBlock>
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-10" Name="Error" Text="Error">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-11" Name="Error" Text="Error">
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-1000099_R-100009901" />
               </ParameterBlock>
             </Channel>
             <Channel Id="M-00FA_A-0001-01-0000_CH-MOD" Number="MOD" Name="MOD_Main" Text="Module">
-              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-11" Name="MOD_Values" Text="Values">
+              <ParameterBlock Id="M-00FA_A-0001-01-0000_PB-12" Name="MOD_Values" Text="Values">
                 <!-- ParameterRefRef MOD_VisibleChannels '1'-->
                 <ParameterRefRef RefId="M-00FA_A-0001-01-0000_P-4000001_R-400000101" />
                 <!-- ParameterRefRef MOD_HasRelais '2'-->

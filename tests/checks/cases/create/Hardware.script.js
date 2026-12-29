@@ -68,7 +68,7 @@ function BASE_hwReport(device, progress, text) {
     BASE_hwProgress(progress, 100, text);
 }
 
-// button "Werte der gewählten Hardware übernehmen"
+// button "Hardware-Werte übernehmen"
 function BASE_hwApply(device, online, progress, context) {
     var select = BASE_hwParam(device, "BASE_HwDevice");
     var key = Number(select.value);

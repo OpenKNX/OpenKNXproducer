@@ -47,7 +47,7 @@
               <Parameter Id="%AID%_P-0099702" Name="HwAppliedState" ParameterType="%AID%_PT-HwNumber" Text="HW-Stand" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099703" Name="HwAppliedDevice" ParameterType="%AID%_PT-HwNumber" Text="Übernommene Hardware" Value="0" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099704" Name="HwPageTitle" ParameterType="%AID%_PT-HwText" Text="" Value="Hardware" Access="None" op:configTransfer="never" op:hardwareConfig="true" />
-              <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
+              <Parameter Id="%AID%_P-0099705" Name="HwResult" ParameterType="%AID%_PT-HwText" Text="        Letztes Ergebnis" Value="-" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
               <Parameter Id="%AID%_P-0099706" Name="HwUnknown" ParameterType="%AID%_PT-HwUnknown" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" />
               <!-- template: one per picture -->
               <Parameter Id="%AID%_P-0097%HwNumber%" Name="HwPicture%HwNumber%" ParameterType="%AID%_PT-HwPicture%HwNumber%" Text="" Value="" Access="Read" op:configTransfer="never" op:hardwareConfig="true" op:hardwarePart="image" />
@@ -103,17 +103,32 @@
                     <Row Id="%AID%_PB-nnn_R-3" Name="Row3" />
                   </Rows>
                   <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="50%" />
-                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="50%" />
+                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="5%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="40%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="55%" />
                   </Columns>
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="1. Gerät bestimmen" Cell="1,1" />
-                  <Button Id="%AID%_B-%TT%00004" Text="Vom Gerät lesen" Name="HwRead" Cell="1,2" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="    oder selbst auswählen" Cell="2,1" />
-                  <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" Cell="2,2" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="2. Hardware-Werte setzen" Cell="3,1" />
-                  <Button Id="%AID%_B-%TT%00003" Text="Werte der gewählten Hardware übernehmen" Name="HwApply" Cell="3,2" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="1." Cell="1,1" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Gerät bestimmen" Cell="1,2" />
+                  <Button Id="%AID%_B-%TT%00004" Text="Vom Gerät lesen" Name="HwRead" Cell="1,3" EventHandler="BASE_hwRead" EventHandlerParameters="{}" EventHandlerOnline="ConnectionOriented" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="oder selbst auswählen" Cell="2,2" />
+                  <!-- ETS draws a button with a margin, but not a dropdown. The outer columns make both equally wide -->
+                  <ParameterBlock Id="%AID%_PB-nnn" Name="HwSelect" Inline="true" Layout="Grid" Cell="2,3">
+                    <Rows>
+                      <Row Id="%AID%_PB-nnn_R-1" Name="Row1" />
+                    </Rows>
+                    <Columns>
+                      <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="1%" />
+                      <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="98%" />
+                      <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="1%" />
+                    </Columns>
+                    <ParameterRefRef RefId="%AID%_P-0099701_R-009970101" Cell="1,2" />
+                  </ParameterBlock>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="2." Cell="3,1" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Hardware-Werte setzen" Cell="3,2" />
+                  <Button Id="%AID%_B-%TT%00003" Text="Hardware-Werte übernehmen" Name="HwApply" Cell="3,3" EventHandler="BASE_hwApply" EventHandlerParameters="{}" />
                 </ParameterBlock>
-                <!-- the only place where an abort is visible without a connected device, because then there is no progress -->
+                <!-- not part of the grid, because ETS does not wrap a text in a cell. Its name starts with blanks, so it is below the texts above.
+                     It is the only place where an abort is visible without a connected device, because then there is no progress -->
                 <ParameterRefRef RefId="%AID%_P-0099705_R-009970501" />
 
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="" />
