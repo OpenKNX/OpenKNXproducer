@@ -269,8 +269,8 @@ function BASE_hwRead(device, online, progress, context) {
         BASE_hwReport(device, progress, text + " Es wurde nichts geändert.");
         return;
     }
-    // Without a transaction ETS6 does not ask about linked group addresses during an online action, unlinking them is an error.
-    // Then the user has to press the other button, any other error appears there, too
+    // ETS6 locks the device until the end of the online action, even without connection. Parameters may be written, but unlinking
+    // group addresses is an error. Then the user has to press the other button, any other error appears there, too
     var pending = BASE_hwDevices[key].name + " erkannt. Bitte noch „Werte aus gewählter Hardware übernehmen“ drücken,"
         + " nur dort kann die ETS nach verknüpften Gruppenadressen fragen.";
     var started = false, finished = false;
@@ -280,7 +280,7 @@ function BASE_hwRead(device, online, progress, context) {
         finished = true;
     }
     try {
-        // ETS opens a transaction just for buttons without EventHandlerOnline
+        // one step for undo, ETS opens a transaction just for buttons without EventHandlerOnline
         device.withUndo("Hardware vom Gerät übernehmen", BASE_hwReadTake);
     } catch (e) {
         if (!started)
